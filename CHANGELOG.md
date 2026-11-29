@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.17](https://github.com/NYT87/magomap/compare/magomap-v0.1.16...magomap-v0.1.17) (2026-11-29)
+
+
+### Features
+
+* **extension:** say when the tab's Kakao Map isn't linked to the extension's account ([60dbe48](https://github.com/NYT87/magomap/commit/60dbe488908310eccf839b36f9ff73d06435685b))
+* **extension:** say when the tab's Kakao Map isn't linked to the extension's account ([88736f0](https://github.com/NYT87/magomap/commit/88736f046922a9334e8d1d3e13ae8b1044f9e520)), closes [#98](https://github.com/NYT87/magomap/issues/98)
+* **extension:** sign in first, a header with the status, and an account page ([64cb1b0](https://github.com/NYT87/magomap/commit/64cb1b076b233f3d73f43e31d8cafe8382c12cd5))
+* **extension:** sign in first, a header with the status, and an account page ([55cf3d5](https://github.com/NYT87/magomap/commit/55cf3d575ce28d7e204fad8b7c3be939a3ffe906)), closes [#98](https://github.com/NYT87/magomap/issues/98)
+
 ## [0.1.16](https://github.com/NYT87/magomap/compare/magomap-v0.1.15...magomap-v0.1.16) (2026-11-29)
 
 
