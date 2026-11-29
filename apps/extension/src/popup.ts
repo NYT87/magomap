@@ -5,7 +5,7 @@
  * set as text, never as HTML. Typed text is kept as a draft per place until it's saved.
  */
 import "./popup.css";
-import type { EditAnswer, MagomapPart, PopupState } from "./popupJobs";
+import type { AccountAnswer, EditAnswer, MagomapPart, PopupState } from "./popupJobs";
 
 /** magomap's origin for this build (vite.config.ts `define`, from origins.ts's apiOrigin). */
 declare const __MAGOMAP_ORIGIN__: string;
@@ -57,6 +57,11 @@ function strokeIcon(d: string): SVGSVGElement {
   return svg;
 }
 
+/** The account icon: a person. */
+function accountIcon(): SVGSVGElement {
+  return strokeIcon("M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 20a7.5 7.5 0 0 1 15 0");
+}
+
 /** The + that opens an add form. */
 function plusIcon(): SVGSVGElement {
   return strokeIcon("M12 5v14M5 12h14");
@@ -99,11 +104,18 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
     return wrap;
   };
 
+  // The header: what's happening on the left, her account on the right.
   const status = el("p", { className: "status", id: "status" });
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
+  const accountButton = el("button", { type: "button", className: "icon" });
+  accountButton.setAttribute("aria-label", t("account"));
+  accountButton.title = t("account");
+  accountButton.append(accountIcon());
+  accountButton.hidden = true;
+  accountButton.addEventListener("click", () => void showAccount());
   const main = el("main");
-  doc.body.replaceChildren(main, status);
+  doc.body.replaceChildren(el("header", { className: "top" }, status, accountButton), main);
   const say = (message: string) => {
     status.textContent = message;
   };
@@ -146,8 +158,9 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
 
   async function afterEdit(key: string, answer: EditAnswer) {
     if (!answer.ok) {
-      say(editError(answer));
+      // Redrawn first: drawing clears the header's status.
       await render({ refresh: answer.error === "note_changed" });
+      say(editError(answer));
       return;
     }
     await render();
@@ -306,22 +319,6 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
       { className: "magomap" },
       el("h2", { textContent: t("magomapPart") }),
     );
-    if (!state.signedIn) {
-      section.append(
-        el("p", { className: "muted", textContent: t("signInHint") }),
-        button(
-          t("signIn"),
-          async () => {
-            const answer = await send<{ ok: boolean; error?: string }>({ type: "popup.signIn" });
-            if (answer?.ok) await render();
-            else if (answer?.error === "not_invited") say(t("notInvited"));
-            else if (answer?.error !== "cancelled") say(t("magomapUnavailable"));
-          },
-          "primary",
-        ),
-      );
-      return section;
-    }
     const loading = () => el("p", { className: "muted", textContent: t("loading") });
     const linksList = el("div", {}, loading());
     const notesList = el("div", {}, loading());
@@ -477,13 +474,32 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
       main.replaceChildren(el("h1", { textContent: t("noPlace") }));
       return;
     }
-    if (!main.firstChild)
-      main.replaceChildren(el("p", { className: "muted", textContent: t("reading") }));
+    say(t("reading"));
     const state = await send<PopupState>({
       type: "popup.state",
       tabId,
       ...(o.refresh ? { refresh: true } : {}),
     });
+    say("");
+    accountButton.hidden = !state?.signedIn;
+    if (!state?.signedIn) {
+      // Sign-in comes first: nothing else is shown until she has signed in.
+      main.replaceChildren(
+        el("h1", { textContent: "magomap" }),
+        el("p", { className: "muted", textContent: t("signInFirst") }),
+        button(
+          t("signIn"),
+          async () => {
+            const answer = await send<{ ok: boolean; error?: string }>({ type: "popup.signIn" });
+            if (answer?.ok) await render();
+            else if (answer?.error === "not_invited") say(t("notInvited"));
+            else if (answer?.error !== "cancelled") say(t("magomapUnavailable"));
+          },
+          "primary",
+        ),
+      );
+      return;
+    }
     if (!state?.place && state?.unsaved) {
       main.replaceChildren(
         el("h1", { textContent: state.unsaved }),
@@ -508,12 +524,6 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
       {},
       open,
       button(t("refresh"), () => void render({ refresh: true })),
-      state.signedIn
-        ? button(t("signOut"), async () => {
-            await send({ type: "popup.signOut" });
-            await render();
-          })
-        : null,
     );
     main.replaceChildren(
       el("h1", { textContent: state.place.title || key }),
@@ -522,6 +532,37 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
       footer,
     );
     if (state.pending) showWarning(key);
+  }
+
+  /** The account page: who she is, which Kakao account the extension uses, and signing out. */
+  async function showAccount(): Promise<void> {
+    const answer = await send<AccountAnswer>({ type: "popup.account" });
+    const rows = el("dl", { className: "account" });
+    const row = (label: string, value: string) =>
+      rows.append(el("dt", { textContent: label }), el("dd", { textContent: value }));
+    if (answer?.ok) {
+      row(t("signedInAs"), answer.name ?? "—");
+      if (answer.kakaoTail) row(t("kakaoAccount"), `${t("kakaoEnding")} ${answer.kakaoTail}`);
+    }
+    row(t("version"), answer?.version ?? "");
+    const open = el("a", { textContent: t("openMagomap") });
+    open.href = MAGOMAP;
+    open.target = "_blank";
+    open.rel = "noopener noreferrer";
+    main.replaceChildren(
+      el("h1", { textContent: t("account") }),
+      rows,
+      el(
+        "footer",
+        {},
+        open,
+        button(t("signOut"), async () => {
+          await send({ type: "popup.signOut" });
+          await render();
+        }),
+        button(t("back"), () => void render()),
+      ),
+    );
   }
 
   await render();

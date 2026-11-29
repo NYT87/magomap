@@ -131,7 +131,9 @@ describe("the toolbar button", () => {
 describe("the popup's messages", () => {
   const POPUP = "chrome-extension://eccgkehfioodkgllihgbgkgfcifmghif/popup.html";
 
-  function popupStub(o: { url?: string; title?: string; kakaoTabs?: TabInfo[] } = {}) {
+  function popupStub(
+    o: { url?: string; title?: string; kakaoTabs?: TabInfo[]; signedIn?: boolean } = {},
+  ) {
     let listener:
       | ((
           m: unknown,
@@ -139,8 +141,8 @@ describe("the popup's messages", () => {
           r: (a: unknown) => void,
         ) => boolean | undefined)
       | undefined;
-    const kv = () => {
-      const data: Record<string, unknown> = {};
+    const kv = (initial: Record<string, unknown> = {}) => {
+      const data: Record<string, unknown> = { ...initial };
       return {
         get: async (k: string) => (k in data ? { [k]: data[k] } : {}),
         set: async (items: Record<string, unknown>) => {
@@ -155,6 +157,7 @@ describe("the popup's messages", () => {
     const api: PopupApi = {
       runtime: {
         id: "eccgkehfioodkgllihgbgkgfcifmghif",
+        getManifest: () => ({ version: "0.1.9" }),
         getURL: (path) => `chrome-extension://eccgkehfioodkgllihgbgkgfcifmghif/${path}`,
         onMessage: {
           addListener: (added) => {
@@ -175,7 +178,12 @@ describe("the popup's messages", () => {
         onUpdated: { addListener: () => {}, removeListener: () => {} },
       },
       scripting: { executeScript },
-      storage: { session: kv(), local: kv() },
+      storage: {
+        session: kv(),
+        local: kv(
+          o.signedIn ? { session: { token: "t".repeat(32), expiresAt: 9e12, userId: "u1" } } : {},
+        ),
+      },
       identity: {
         getRedirectURL: (p) => `https://x.chromiumapp.org/${p}`,
         launchWebAuthFlow: async () => undefined,
@@ -220,6 +228,7 @@ describe("the popup's messages", () => {
 
   it("a place page's state reads in her most recent Kakao Map tab", async () => {
     const { send, executeScript } = popupStub({
+      signedIn: true,
       url: "https://place.map.kakao.com/26338954",
       title: "협재 카페 | 카카오맵",
       kakaoTabs: [
@@ -246,13 +255,20 @@ describe("the popup's messages", () => {
   });
 
   it("finds the open place in the page's own context (it reads the page's request records)", async () => {
-    const { send, executeScript } = popupStub({ url: "https://map.kakao.com/" });
+    const { send, executeScript } = popupStub({ url: "https://map.kakao.com/", signedIn: true });
     await send(
       { type: "popup.state", tabId: 3 },
       { id: "eccgkehfioodkgllihgbgkgfcifmghif", url: POPUP },
     );
     const [first] = executeScript.mock.calls[0] ?? [];
     expect(first).toMatchObject({ target: { tabId: 3 }, world: "MAIN" });
+  });
+
+  it("the account page's message answers, with the version", async () => {
+    const { send } = popupStub();
+    expect(
+      await send({ type: "popup.account" }, { id: "eccgkehfioodkgllihgbgkgfcifmghif", url: POPUP }),
+    ).toEqual({ ok: false, error: "signed_out", version: "0.1.9" });
   });
 
   it("refuses a malformed message", async () => {

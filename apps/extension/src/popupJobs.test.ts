@@ -102,6 +102,11 @@ function setup(
       status: 200,
       body: { placeId: `p_kakao_${K}`, links: [], visitNotes: [] },
     }),
+    "GET /api/me": () => ({
+      ok: true,
+      status: 200,
+      body: { userId: "u1", displayName: "수지", identities: [{ provider: "kakao" }] },
+    }),
     "POST /api/sync/push": (b) => ({
       ok: true,
       status: 200,
@@ -159,7 +164,9 @@ function setup(
     },
     magomap: {
       session: async () =>
-        o.signedIn === false ? null : { token: "t", expiresAt: NOW * 2, userId: "u1" },
+        o.signedIn === false
+          ? null
+          : { token: "t", expiresAt: NOW * 2, userId: "u1", kakaoUserId: "4897793509" },
       request: async (path, init = {}) => {
         const method = init.method ?? "GET";
         const body = typeof init.body === "string" ? JSON.parse(init.body) : undefined;
@@ -174,6 +181,7 @@ function setup(
       signOut: async () => undefined,
     },
     now: () => NOW,
+    version: "0.1.9",
     uuid: () => "0b6f4a8e-2c1d-4e5f-8a9b-0c1d2e3f4a5b",
   };
   return { jobs: createPopupJobs(deps), log, session, local, badge, bodies };
@@ -184,6 +192,17 @@ describe("popup state", () => {
     const { jobs, log } = setup();
     await jobs.state(TAB);
     expect(log.filter((l) => /^(find|read) /.test(l))).toEqual([`find ${TAB}`, `read ${TAB}`]);
+  });
+
+  it("signed out, state checks nothing in the tab: sign-in comes first", async () => {
+    const { jobs, log } = setup({ signedIn: false });
+    expect(await jobs.state(TAB)).toEqual({
+      signedIn: false,
+      place: null,
+      kakao: null,
+      pending: false,
+    });
+    expect(log.some((l) => l.startsWith("find") || l.startsWith("read"))).toBe(false);
   });
 
   it("state on a non-Kakao tab is null and reads nothing", async () => {
@@ -754,6 +773,25 @@ describe("links and diary notes", () => {
     expect(await setup({ signedIn: false }).jobs.magomap(K)).toEqual({
       ok: false,
       error: "signed_out",
+    });
+  });
+});
+
+describe("the account page", () => {
+  it("answers her name, the end of the Kakao account the extension signed in with, and the version", async () => {
+    expect(await setup().jobs.account()).toEqual({
+      ok: true,
+      name: "수지",
+      kakaoTail: "3509",
+      version: "0.1.9",
+    });
+  });
+
+  it("signed out has nothing to show", async () => {
+    expect(await setup({ signedIn: false }).jobs.account()).toEqual({
+      ok: false,
+      error: "signed_out",
+      version: "0.1.9",
     });
   });
 });

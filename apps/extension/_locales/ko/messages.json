@@ -142,5 +142,29 @@
   },
   "kakaoNow": {
     "message": "지금 카카오맵 메모:"
+  },
+  "account": {
+    "message": "계정"
+  },
+  "back": {
+    "message": "뒤로"
+  },
+  "signedInAs": {
+    "message": "magomap 이름"
+  },
+  "kakaoAccount": {
+    "message": "카카오 계정"
+  },
+  "kakaoEnding": {
+    "message": "끝자리"
+  },
+  "version": {
+    "message": "확장 프로그램 버전"
+  },
+  "openMagomap": {
+    "message": "magomap 열기"
+  },
+  "signInFirst": {
+    "message": "카카오로 로그인하면 카카오맵 장소의 리스트와 메모를 볼 수 있어요."
   }
 }

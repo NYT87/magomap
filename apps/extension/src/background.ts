@@ -460,6 +460,7 @@ interface KeyValueArea {
 export interface PopupApi {
   runtime: {
     id: string;
+    getManifest: () => { version: string };
     getURL: (path: string) => string;
     onMessage: {
       addListener: (
@@ -578,6 +579,7 @@ export function installPopup(
     magomap,
     now: o.now ?? Date.now,
     uuid: o.uuid ?? (() => crypto.randomUUID()),
+    version: api.runtime.getManifest().version,
   });
 
   const handle = (m: Record<string, unknown>): Promise<unknown> | unknown => {
@@ -588,6 +590,8 @@ export function installPopup(
         return isTabId(m.tabId) ? jobs.state(m.tabId, { refresh: m.refresh === true }) : invalid;
       case "popup.magomap":
         return key ? jobs.magomap(key) : invalid;
+      case "popup.account":
+        return jobs.account();
       case "popup.signIn":
         return magomap.signIn();
       case "popup.signOut":

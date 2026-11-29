@@ -81,6 +81,8 @@ const typeNote = async (value: string) => {
   await flush();
 };
 
+const accountButton = () =>
+  document.querySelector<HTMLButtonElement>(`header button[aria-label='${en.account.message}']`);
 const plusButton = (label: string) =>
   document.querySelector<HTMLButtonElement>(`.section-head button[aria-label='${label}']`);
 
@@ -89,16 +91,74 @@ afterEach(() => {
 });
 
 describe("the popup", () => {
-  it("signed out shows Sign in with Kakao and the Kakao part still shows the place", async () => {
-    const { api } = stub({
-      "popup.state": placeState({ signedIn: false }),
-      "popup.magomap": { ok: false, error: "signed_out" },
+  it("signed out shows only the sign-in screen", async () => {
+    const { api, sent } = stub({
+      "popup.state": { signedIn: false, place: null, kakao: null, pending: false },
+      "popup.signIn": { ok: true },
     });
     await startPopup(document, api);
     await flush();
     expect(button(en.signIn.message)).toBeTruthy();
-    expect(text()).toContain("제주");
-    expect(noteInput()?.value).toBe("창가 자리");
+    expect(text()).toContain(en.signInFirst.message);
+    expect(document.querySelectorAll("li[data-folder]").length).toBe(0);
+    expect(accountButton()?.hidden).toBe(true);
+    button(en.signIn.message)?.click();
+    await flush();
+    expect(sent.some((m) => m.type === "popup.signIn")).toBe(true);
+  });
+
+  it("the header has the status on the left and an account button on the right", async () => {
+    const { api } = stub({
+      "popup.state": placeState(),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+    });
+    await startPopup(document, api);
+    await flush();
+    const header = document.querySelector("header");
+    expect(header?.querySelector("[aria-live='polite']")).toBeTruthy();
+    expect(accountButton()?.closest("header")).toBe(header);
+    expect(accountButton()?.hidden).toBe(false);
+  });
+
+  it("the header says when it is reading Kakao Map, and clears once done", async () => {
+    let release: (v: unknown) => void = () => {};
+    const { api } = stub({
+      "popup.state": () => new Promise((r) => (release = r)),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+    });
+    void startPopup(document, api);
+    await flush();
+    const status = () => document.querySelector("header [role='status']")?.textContent;
+    expect(status()).toBe(en.reading.message);
+    release(placeState());
+    await flush();
+    await flush();
+    expect(status()).toBe("");
+  });
+
+  it("the account button opens the account page: her name, Kakao account, version, sign out, and back", async () => {
+    const { api, sent } = stub({
+      "popup.state": placeState(),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+      "popup.account": { ok: true, name: "수지", kakaoTail: "3509", version: "0.1.9" },
+      "popup.signOut": { ok: true },
+    });
+    await startPopup(document, api);
+    await flush();
+    accountButton()?.click();
+    await flush();
+    expect(document.querySelector("h1")?.textContent).toBe(en.account.message);
+    expect(text()).toContain("수지");
+    expect(text()).toContain("3509");
+    expect(text()).toContain("0.1.9");
+    button(en.back.message)?.click();
+    await flush();
+    expect(document.querySelector("h1")?.textContent).toBe("협재 카페");
+    accountButton()?.click();
+    await flush();
+    button(en.signOut.message)?.click();
+    await flush();
+    expect(sent.some((m) => m.type === "popup.signOut")).toBe(true);
   });
 
   it("no place selected shows the no-place message only", async () => {
