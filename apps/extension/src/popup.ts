@@ -120,8 +120,15 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
       return;
     }
     await render();
-    say(answer.synced ? t("saved") : "");
-    if (!answer.synced) showWarning(key);
+    if (answer.synced) {
+      say(t("saved"));
+    } else if (answer.why === "kakao_account_mismatch") {
+      // Saved in Kakao Map; magomap belongs to another Kakao account, so no retry is offered.
+      say(t("savedNotLinked"));
+    } else {
+      say(answer.why === "signed_out" ? t("signInHint") : "");
+      showWarning(key);
+    }
   }
 
   function showWarning(key: string) {

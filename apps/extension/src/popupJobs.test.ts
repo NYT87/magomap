@@ -278,7 +278,7 @@ describe("a place page (place.map.kakao.com)", () => {
 });
 
 describe("Kakao edits", () => {
-  it("note edit: account check, pre-check, write, record, re-read, place sync, in that order", async () => {
+  it("note edit: write to Kakao, re-read that list, place sync, then record the edit", async () => {
     const { jobs, log, bodies } = setup();
     await jobs.state(TAB);
     log.length = 0;
@@ -287,43 +287,31 @@ describe("Kakao edits", () => {
     ).toEqual({ ok: true, synced: true });
     expect(log).toEqual([
       `write ${TAB} folder`,
-      "POST /api/import/kakao-map/account",
-      "POST /api/kakao-notes check",
       `write ${TAB} note`,
-      "POST /api/kakao-notes",
       `write ${TAB} folder`,
       "POST /api/import/kakao-map/place",
+      "POST /api/kakao-notes",
     ]);
     expect(bodies["POST /api/kakao-notes"]?.[0]).toEqual({
       listId: "l_kakao_11",
       itemId: "i_kakao_11_1",
       note: "b",
-      check: true,
     });
   });
 
-  it("a note edit on an item magomap lacks syncs the place first, then pre-checks again", async () => {
-    let checks = 0;
-    const { jobs, log } = setup({
+  it("a note edit writes to Kakao even when magomap can't be reached, and stays pending", async () => {
+    const { jobs, log, local } = setup({
       routes: {
-        "POST /api/kakao-notes": (b) =>
-          (b as { check?: boolean }).check && checks++ === 0
-            ? { ok: true, status: 404, body: { error: "not_found" } }
-            : { ok: true, status: 200, body: { allowed: true } },
+        "POST /api/import/kakao-map/place": () => ({ ok: false, error: "unavailable" }),
+        "POST /api/kakao-notes": () => ({ ok: false, error: "unavailable" }),
       },
     });
     await jobs.state(TAB);
-    log.length = 0;
     expect(
-      (await jobs.edit(TAB, K, { op: "note", folderId: 11, seq: 1, note: "b", expected: "a" })).ok,
-    ).toBe(true);
-    expect(log.slice(0, 5)).toEqual([
-      `write ${TAB} folder`,
-      "POST /api/import/kakao-map/account",
-      "POST /api/kakao-notes check",
-      "POST /api/import/kakao-map/place",
-      "POST /api/kakao-notes check",
-    ]);
+      await jobs.edit(TAB, K, { op: "note", folderId: 11, seq: 1, note: "b", expected: "a" }),
+    ).toEqual({ ok: true, synced: false });
+    expect(log).toContain(`write ${TAB} note`);
+    expect(local.data.pending).toEqual([K]);
   });
 
   it("an edit on a followed list is refused not_owner before anything is sent", async () => {
@@ -338,10 +326,10 @@ describe("Kakao edits", () => {
     expect(log).toEqual([`write ${TAB} folder`]);
   });
 
-  it("a mismatched Kakao account refuses the edit and nothing is written to Kakao", async () => {
-    const { jobs, log } = setup({
+  it("a Kakao Map account that isn't linked to her magomap still gets the edit, and says magomap wasn't updated", async () => {
+    const { jobs, log, local } = setup({
       routes: {
-        "POST /api/import/kakao-map/account": () => ({
+        "POST /api/import/kakao-map/place": () => ({
           ok: true,
           status: 409,
           body: { error: "kakao_account_mismatch" },
@@ -350,22 +338,25 @@ describe("Kakao edits", () => {
     });
     await jobs.state(TAB);
     expect(await jobs.edit(TAB, K, { op: "remove", folderId: 11, seq: 1 })).toEqual({
-      ok: false,
-      error: "kakao_account_mismatch",
+      ok: true,
+      synced: false,
+      why: "kakao_account_mismatch",
     });
-    // The one-list read goes through the writer too; nothing else may.
-    expect(log.filter((l) => l.startsWith("write") && !l.endsWith(" folder"))).toEqual([]);
+    expect(log).toContain(`write ${TAB} remove`);
+    // Retrying can't help: nothing stays pending.
+    expect(local.data.pending).toEqual([]);
   });
 
-  it("signed out of magomap, an edit writes nothing", async () => {
-    const { jobs, log } = setup({ signedIn: false });
+  it("signed out of magomap, the edit still writes to Kakao and stays pending", async () => {
+    const { jobs, log, local } = setup({ signedIn: false });
     await jobs.state(TAB);
     expect(await jobs.edit(TAB, K, { op: "remove", folderId: 11, seq: 1 })).toEqual({
-      ok: false,
-      error: "signed_out",
+      ok: true,
+      synced: false,
+      why: "signed_out",
     });
-    // The one-list read goes through the writer too; nothing else may.
-    expect(log.filter((l) => l.startsWith("write") && !l.endsWith(" folder"))).toEqual([]);
+    expect(log).toContain(`write ${TAB} remove`);
+    expect(local.data.pending).toEqual([K]);
   });
 
   it("add copies the place from one of its favourites into her list", async () => {
@@ -419,7 +410,7 @@ describe("Kakao edits", () => {
     expect(pendingAtWrite).toEqual([K]);
   });
 
-  it("an edit reads the tab fresh before the account check, so a switched account is caught", async () => {
+  it("an edit reads the list fresh, so the place sync carries the tab's live Kakao account", async () => {
     const other = readOf({ "11": [fav(1, K, "a")], "12": [], "13": [], "14": [] });
     if (other.ok) {
       other.start.folders = folders.map((f) => ({ ...f, kakao_map_user_id: "km-other" }));
@@ -433,7 +424,7 @@ describe("Kakao edits", () => {
     });
     await jobs.state(TAB);
     await jobs.edit(TAB, K, { op: "remove", folderId: 11, seq: 1 });
-    const checked = bodies["POST /api/import/kakao-map/account"]?.[0] as {
+    const checked = bodies["POST /api/import/kakao-map/place"]?.[0] as {
       folders: { kakao_map_user_id?: string }[];
     };
     expect(checked.folders[0]?.kakao_map_user_id).toBe("km-other");

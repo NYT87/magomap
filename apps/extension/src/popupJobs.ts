@@ -91,7 +91,13 @@ export type EditError =
   | "kakao_account_taken";
 
 export type EditAnswer =
-  | { ok: true; synced: boolean }
+  | {
+      ok: true;
+      /** Kakao Map has the edit; `synced`: magomap has it too. */
+      synced: boolean;
+      /** Why magomap doesn't: signed out of the extension, or this Kakao Map isn't hers in magomap. */
+      why?: "signed_out" | "kakao_account_mismatch";
+    }
   | { ok: false; error: EditError; current?: string };
 
 export type MagomapPart =
@@ -200,7 +206,15 @@ export function createPopupJobs(d: JobsDeps) {
   }
 
   /** Sends this place's favourites from a read to magomap. True once magomap has them. */
+  /** Sends this place's favourites from a read to magomap. True once magomap has them. */
   async function placeSync(key: string, entry: CachedRead): Promise<boolean> {
+    return (await placeSyncResult(key, entry)) === "synced";
+  }
+
+  async function placeSyncResult(
+    key: string,
+    entry: CachedRead,
+  ): Promise<"synced" | "failed" | "signed_out" | "kakao_account_mismatch"> {
     const favorites: Record<string, unknown[]> = {};
     for (const [folderId, favs] of Object.entries(entry.favorites)) {
       const mine = favs.filter((f) => isRecord(f) && String(f.key) === key);
@@ -224,7 +238,14 @@ export function createPopupJobs(d: JobsDeps) {
         readAgeMs: Math.max(0, d.now() - entry.readAt),
       }),
     });
-    return res.ok && res.status === 200;
+    if (!res.ok) return res.error === "signed_out" ? "signed_out" : "failed";
+    if (res.status === 200) return "synced";
+    const error = errorOf(res.body);
+    return error === "kakao_account_mismatch" ||
+      error === "kakao_account_unconfirmed" ||
+      error === "kakao_account_taken"
+      ? "kakao_account_mismatch"
+      : "failed";
   }
 
   async function syncFresh(tabId: number, key: string): Promise<boolean> {
@@ -338,49 +359,10 @@ export function createPopupJobs(d: JobsDeps) {
           ? undefined
           : favoritesOf(entry, change.folderId, key).find((f) => f.seq === change.seq);
       if (change.op !== "add" && !target) return { ok: false, error: "invalid" };
-      const session = await d.magomap.session();
-      if (!session) return { ok: false, error: "signed_out" };
-
-      // The Kakao Map in this tab must be the one bound to her, before anything is written.
-      const account = await post("/api/import/kakao-map/account", { folders: entry.start.folders });
-      if (!account.ok) return { ok: false, error: account.error };
-      if (account.status !== 200) {
-        const error = errorOf(account.body);
-        return {
-          ok: false,
-          error:
-            error === "kakao_account_mismatch" ||
-            error === "kakao_account_unconfirmed" ||
-            error === "kakao_account_taken"
-              ? error
-              : "unavailable",
-        };
-      }
-
+      // Kakao Map first: the edit never waits for magomap. Whose list it is, is Kakao's own rule
+      // (above, and the page checks again); magomap follows afterwards when it can.
       let request: WriteRequest;
-      let noteIds: { listId: string; itemId: string } | undefined;
       if (change.op === "note") {
-        const externalId = listExternalId(change.folderId, session.kakaoUserId ?? "");
-        if (change.folderId === 0 && !session.kakaoUserId)
-          return { ok: false, error: "signed_out" };
-        noteIds = {
-          listId: providerListRowId("kakao", externalId),
-          itemId: providerItemRowId("kakao", externalId, String(change.seq)),
-        };
-        const check = () =>
-          post("/api/kakao-notes", { ...noteIds, note: change.note, check: true });
-        let allowed = await check();
-        // magomap doesn't have that item yet: bring the place in, then ask again.
-        if (allowed.ok && allowed.status === 404 && (await placeSync(key, entry))) {
-          allowed = await check();
-        }
-        if (!allowed.ok) return { ok: false, error: allowed.error };
-        if (allowed.status !== 200) {
-          return {
-            ok: false,
-            error: errorOf(allowed.body) === "not_owner" ? "not_owner" : "unavailable",
-          };
-        }
         request = {
           op: "note",
           folderId: change.folderId,
@@ -438,11 +420,8 @@ export function createPopupJobs(d: JobsDeps) {
         }
         return { ok: false, error: written.error };
       }
-      if (noteIds && change.op === "note") {
-        // Records the edit's time, so an older import never puts the old note back.
-        await post("/api/kakao-notes", { ...noteIds, note: change.note });
-      }
-      // Read that list again and sync the place from it: only this list can have changed.
+
+      // Kakao Map has it. Read that list again and bring magomap up to date from it.
       const after = await readList(tabId, change.folderId);
       if ("error" in after) {
         // The cached read is older than Kakao now, so it can't vouch for anything.
@@ -450,9 +429,32 @@ export function createPopupJobs(d: JobsDeps) {
         return { ok: true, synced: false };
       }
       await mergeList(tabId, change.folderId, after);
-      const synced = await placeSync(key, after);
-      await setPending(key, !synced);
-      return { ok: true, synced };
+      const session = await d.magomap.session();
+      if (!session) return { ok: true, synced: false, why: "signed_out" };
+      const result = await placeSyncResult(key, after);
+      if (result === "kakao_account_mismatch") {
+        // This Kakao Map isn't the one linked to her magomap: retrying can't help.
+        await setPending(key, false);
+        return { ok: true, synced: false, why: "kakao_account_mismatch" };
+      }
+      if (result !== "synced") {
+        return {
+          ok: true,
+          synced: false,
+          ...(result === "signed_out" ? { why: "signed_out" } : {}),
+        };
+      }
+      await setPending(key, false);
+      if (change.op === "note" && (change.folderId !== 0 || session.kakaoUserId)) {
+        // Records the edit's time, so an older import never puts the old note back.
+        const externalId = listExternalId(change.folderId, session.kakaoUserId ?? "");
+        await post("/api/kakao-notes", {
+          listId: providerListRowId("kakao", externalId),
+          itemId: providerItemRowId("kakao", externalId, String(change.seq)),
+          note: change.note,
+        });
+      }
+      return { ok: true, synced: true };
     } finally {
       working = false;
     }
