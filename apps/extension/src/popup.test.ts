@@ -81,6 +81,9 @@ const typeNote = async (value: string) => {
   await flush();
 };
 
+const plusButton = (label: string) =>
+  document.querySelector<HTMLButtonElement>(`.section-head button[aria-label='${label}']`);
+
 afterEach(() => {
   document.body.innerHTML = "";
 });
@@ -274,6 +277,7 @@ describe("the popup", () => {
     });
     await startPopup(document, first.api);
     await flush();
+    plusButton(en.addNote.message)?.click();
     const area = document.querySelector<HTMLTextAreaElement>("#diary-body");
     if (area) {
       area.value = "다음엔 저녁에";
@@ -291,6 +295,47 @@ describe("the popup", () => {
     await startPopup(document, second.api);
     await flush();
     expect(document.querySelector<HTMLTextAreaElement>("#diary-body")?.value).toBe("다음엔 저녁에");
+  });
+
+  it("the link and note forms show only once their + buttons are clicked", async () => {
+    const { api } = stub({
+      "popup.state": placeState(),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+    });
+    await startPopup(document, api);
+    await flush();
+    expect(document.querySelector("#link-url")).toBeNull();
+    expect(document.querySelector("#diary-body")).toBeNull();
+    const addLink = plusButton(en.addLink.message);
+    expect(addLink?.getAttribute("aria-expanded")).toBe("false");
+    addLink?.click();
+    expect(document.querySelector("#link-url")).toBeTruthy();
+    expect(addLink?.getAttribute("aria-expanded")).toBe("true");
+    expect(document.querySelector("#diary-body")).toBeNull();
+    // Each section: its title on the left, its + on the right.
+    const head = addLink?.closest(".section-head");
+    expect(head?.querySelector("h3")?.textContent).toBe(en.links.message);
+    plusButton(en.addNote.message)?.click();
+    expect(document.querySelector("#diary-body")).toBeTruthy();
+    // Clicking + again hides the form.
+    addLink?.click();
+    expect(document.querySelector("#link-url")).toBeNull();
+  });
+
+  it("a form with a kept draft opens by itself", async () => {
+    const { api } = stub(
+      {
+        "popup.state": placeState(),
+        "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+      },
+      { [`draft:${K}:linkUrl`]: "https://blog.example/half" },
+    );
+    await startPopup(document, api);
+    await flush();
+    expect(document.querySelector<HTMLInputElement>("#link-url")?.value).toBe(
+      "https://blog.example/half",
+    );
+    expect(document.querySelector("#diary-body")).toBeNull();
   });
 
   it("a typed list note survives closing", async () => {
@@ -381,6 +426,7 @@ describe("the popup", () => {
       });
       await startPopup(document, api);
       await flush();
+      plusButton(en.addNote.message)?.click();
       expect(document.querySelector<HTMLInputElement>("#visited-on")?.value).toBe("2026-11-29");
     } finally {
       vi.useRealTimers();

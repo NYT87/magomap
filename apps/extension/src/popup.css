@@ -198,3 +198,13 @@ button:disabled {
   width: 100%;
   text-align: start;
 }
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.section-head h3 {
+  margin: 0;
+}
