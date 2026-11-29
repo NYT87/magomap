@@ -53,9 +53,6 @@
   "followed": {
     "message": "팔로우한 리스트"
   },
-  "editNote": {
-    "message": "메모 수정"
-  },
   "noteLabel": {
     "message": "이 리스트의 메모"
   },
@@ -65,17 +62,8 @@
   "cancel": {
     "message": "취소"
   },
-  "remove": {
-    "message": "빼기"
-  },
-  "removeConfirm": {
-    "message": "카카오맵 리스트에서 이 장소를 뺄까요?"
-  },
   "addToList": {
     "message": "리스트에 추가"
-  },
-  "addTo": {
-    "message": "추가"
   },
   "noteChanged": {
     "message": "카카오맵에서 메모가 바뀌었어요. 새 메모를 보여드릴게요."
@@ -151,5 +139,8 @@
   },
   "savedNotLinked": {
     "message": "카카오맵에 저장했어요. 이 카카오맵 계정은 magomap에 연결된 계정이 아니라서 magomap에는 반영하지 않았어요."
+  },
+  "kakaoNow": {
+    "message": "지금 카카오맵 메모:"
   }
 }

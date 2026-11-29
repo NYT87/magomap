@@ -67,6 +67,20 @@ const button = (name: string) =>
     | HTMLButtonElement
     | undefined;
 
+const noteInput = () => document.querySelector<HTMLInputElement>("li[data-folder='11'] input");
+const saveButton = () =>
+  document.querySelector<HTMLButtonElement>(
+    `li[data-folder='11'] button[aria-label='${en.save.message}']`,
+  );
+const typeNote = async (value: string) => {
+  const input = noteInput();
+  if (input) {
+    input.value = value;
+    input.dispatchEvent(new Event("input"));
+  }
+  await flush();
+};
+
 afterEach(() => {
   document.body.innerHTML = "";
 });
@@ -81,7 +95,7 @@ describe("the popup", () => {
     await flush();
     expect(button(en.signIn.message)).toBeTruthy();
     expect(text()).toContain("제주");
-    expect(text()).toContain("창가 자리");
+    expect(noteInput()?.value).toBe("창가 자리");
   });
 
   it("no place selected shows the no-place message only", async () => {
@@ -122,8 +136,10 @@ describe("the popup", () => {
     expect(items.map((li) => li.dataset.folder)).toEqual(["11", "12"]);
     const dot = items[0]?.querySelector<HTMLElement>(".dot");
     expect(dot?.style.backgroundColor).toBe("rgb(249, 96, 97)");
-    expect(items[0]?.querySelectorAll("button").length).toBeGreaterThan(0);
-    expect(items[1]?.querySelectorAll("button").length).toBe(0);
+    // Her own list: the note in a field, no separate edit or remove buttons.
+    expect(noteInput()?.value).toBe("창가 자리");
+    expect(items[0]?.querySelectorAll("button").length).toBe(1);
+    expect(items[1]?.querySelectorAll("button, input").length).toBe(0);
     expect(items[1]?.textContent).toContain(en.followed.message);
   });
 
@@ -168,11 +184,8 @@ describe("the popup", () => {
     });
     await startPopup(document, api);
     await flush();
-    button(en.editNote.message)?.click();
-    const area = document.querySelector<HTMLTextAreaElement>("li[data-folder='11'] textarea");
-    expect(area?.value).toBe("창가 자리");
-    if (area) area.value = "바다 보이는 자리";
-    button(en.save.message)?.click();
+    await typeNote("바다 보이는 자리");
+    saveButton()?.click();
     await flush();
     await flush();
     expect(sent.find((m) => m.type === "popup.edit")).toEqual({
@@ -185,6 +198,59 @@ describe("the popup", () => {
     expect(button(en.syncPlace.message)).toBeTruthy();
   });
 
+  it("the save button is enabled only once the note changes", async () => {
+    const { api } = stub({
+      "popup.state": placeState(),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+    });
+    await startPopup(document, api);
+    await flush();
+    expect(saveButton()?.disabled).toBe(true);
+    await typeNote("창가 자리!");
+    expect(saveButton()?.disabled).toBe(false);
+    await typeNote("창가 자리");
+    expect(saveButton()?.disabled).toBe(true);
+  });
+
+  it("the note is at most 50 characters", async () => {
+    const { api } = stub({
+      "popup.state": placeState(),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+    });
+    await startPopup(document, api);
+    await flush();
+    expect(noteInput()?.maxLength).toBe(50);
+  });
+
+  it("clearing the note and saving removes it", async () => {
+    const { api, sent } = stub({
+      "popup.state": placeState(),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+      "popup.edit": { ok: true, synced: true },
+    });
+    await startPopup(document, api);
+    await flush();
+    await typeNote("");
+    saveButton()?.click();
+    await flush();
+    expect((sent.find((m) => m.type === "popup.edit")?.edit as { note?: string })?.note).toBe("");
+  });
+
+  it("Add to list shows her lists only once clicked, and adds to the one she picks", async () => {
+    const { api, sent } = stub({
+      "popup.state": placeState(),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+      "popup.edit": { ok: true, synced: true },
+    });
+    await startPopup(document, api);
+    await flush();
+    expect(text()).not.toContain("빈 리스트");
+    button(en.addToList.message)?.click();
+    button("빈 리스트")?.click();
+    await flush();
+    expect(sent.find((m) => m.type === "popup.edit")?.edit).toEqual({ op: "add", folderId: 14 });
+  });
+
   it("saved in Kakao Map but this Kakao account isn't linked: says so, with no retry button", async () => {
     const { api } = stub({
       "popup.state": placeState(),
@@ -193,8 +259,8 @@ describe("the popup", () => {
     });
     await startPopup(document, api);
     await flush();
-    button(en.editNote.message)?.click();
-    button(en.save.message)?.click();
+    await typeNote("바다");
+    saveButton()?.click();
     await flush();
     await flush();
     expect(text()).toContain(en.savedNotLinked.message);
@@ -227,19 +293,7 @@ describe("the popup", () => {
     expect(document.querySelector<HTMLTextAreaElement>("#diary-body")?.value).toBe("다음엔 저녁에");
   });
 
-  const typeNote = async (value: string) => {
-    button(en.editNote.message)?.click();
-    const area = document.querySelector<HTMLTextAreaElement>("li[data-folder='11'] textarea");
-    if (area) {
-      area.value = value;
-      area.dispatchEvent(new Event("input"));
-    }
-    await flush();
-  };
-  const noteArea = () =>
-    document.querySelector<HTMLTextAreaElement>("li[data-folder='11'] textarea");
-
-  it("a typed list note survives closing and reopens in its editor", async () => {
+  it("a typed list note survives closing", async () => {
     const answers = {
       "popup.state": placeState(),
       "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
@@ -251,7 +305,7 @@ describe("the popup", () => {
     document.body.innerHTML = "";
     await startPopup(document, stub(answers, first.store).api);
     await flush();
-    expect(noteArea()?.value).toBe("바다 보이는 자리");
+    expect(noteInput()?.value).toBe("바다 보이는 자리");
   });
 
   it("a failed note save keeps her text", async () => {
@@ -263,10 +317,10 @@ describe("the popup", () => {
     await startPopup(document, api);
     await flush();
     await typeNote("바다 보이는 자리");
-    button(en.save.message)?.click();
+    saveButton()?.click();
     await flush();
     await flush();
-    expect(noteArea()?.value).toBe("바다 보이는 자리");
+    expect(noteInput()?.value).toBe("바다 보이는 자리");
     expect(text()).toContain(en.editFailed.message);
   });
 
@@ -284,14 +338,14 @@ describe("the popup", () => {
     await startPopup(document, api);
     await flush();
     await typeNote("바다 보이는 자리");
-    button(en.save.message)?.click();
+    saveButton()?.click();
     await flush();
     await flush();
-    expect(noteArea()?.value).toBe("바다 보이는 자리");
+    expect(noteInput()?.value).toBe("바다 보이는 자리");
     expect(document.querySelector("li[data-folder='11']")?.textContent).toContain(
       "남편이 바꾼 메모",
     );
-    button(en.save.message)?.click();
+    saveButton()?.click();
     await flush();
     const edits = sent.filter((m) => m.type === "popup.edit");
     expect((edits[1]?.edit as { expected?: string } | undefined)?.expected).toBe(
@@ -308,7 +362,7 @@ describe("the popup", () => {
     await startPopup(document, api);
     await flush();
     await typeNote("바다 보이는 자리");
-    button(en.save.message)?.click();
+    saveButton()?.click();
     await flush();
     await flush();
     expect(Object.keys(store).filter((k) => k.includes(":note:"))).toEqual([]);
@@ -362,7 +416,7 @@ describe("the popup", () => {
     await startPopup(document, api);
     await flush();
     expect(document.querySelector("img, b, i, script")).toBeNull();
-    expect(text()).toContain("<img src=x onerror=alert(1)>");
+    expect(noteInput()?.value).toBe("<img src=x onerror=alert(1)>");
     expect(document.querySelector("a[href^='javascript']")).toBeNull();
   });
 
@@ -384,7 +438,8 @@ describe("the popup", () => {
     await startPopup(document, api);
     await flush();
     for (const b of document.querySelectorAll("button")) {
-      expect((b.textContent ?? b.getAttribute("aria-label") ?? "").trim()).not.toBe("");
+      // Text, or for the icon button its aria-label.
+      expect((b.textContent || b.getAttribute("aria-label") || "").trim()).not.toBe("");
     }
     expect(document.querySelector("[aria-live='polite']")).toBeTruthy();
     expect(document.documentElement.lang).toBe("en");
