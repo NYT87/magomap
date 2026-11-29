@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.15](https://github.com/NYT87/magomap/compare/magomap-v0.1.14...magomap-v0.1.15) (2026-11-29)
+
+
+### Features
+
+* **extension:** the popup edits a note in place, and Add to list opens a picker ([9992802](https://github.com/NYT87/magomap/commit/99928026b34a981e008e770c995672895a02af08))
+* **extension:** the popup edits a note in place, and Add to list opens a picker ([f0810da](https://github.com/NYT87/magomap/commit/f0810da69ac965d50df31d6e75a1cc999adee1a3)), closes [#98](https://github.com/NYT87/magomap/issues/98)
+
 ## [0.1.14](https://github.com/NYT87/magomap/compare/magomap-v0.1.13...magomap-v0.1.14) (2026-11-29)
 
 
