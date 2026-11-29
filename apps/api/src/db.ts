@@ -4,21 +4,19 @@ import { dbFromPostgres } from "@magomap/db/postgres";
 import type { MiddlewareHandler } from "hono";
 import type { AppEnv, Env } from "./env";
 
-// D1 objects are safe to reuse across requests in one isolate; Postgres clients are not.
-const d1Cache = new WeakMap<D1Database, Db>();
-
+/**
+ * A new Db for each request. Never share one across requests: Kysely gives each Db one
+ * connection behind a lock, and a request cancelled mid-query (a page reload) never releases it,
+ * so every later request on that Worker instance failed (production, 2026-11-29). Creating one
+ * is cheap; the D1 binding itself is shared by the runtime.
+ */
 export function openDb(env: Env): { db: Db; perRequest: boolean } {
   if (env.DB_DRIVER === "postgres") {
     if (!env.HYPERDRIVE) throw new Error("DB_DRIVER=postgres needs the HYPERDRIVE binding");
     return { db: dbFromPostgres(env.HYPERDRIVE.connectionString), perRequest: true };
   }
   if (!env.DB) throw new Error("DB_DRIVER=d1 needs the DB binding");
-  let db = d1Cache.get(env.DB);
-  if (!db) {
-    db = dbFromD1(env.DB);
-    d1Cache.set(env.DB, db);
-  }
-  return { db, perRequest: false };
+  return { db: dbFromD1(env.DB), perRequest: false };
 }
 
 /** Puts the request's Db on the context; a per-request Postgres client is closed afterwards. */
