@@ -235,6 +235,16 @@ describe("the popup's messages", () => {
     expect(executeScript.mock.calls.map(([i]) => i.target.tabId)).toEqual([5]);
   });
 
+  it("takes an address docid as a place key", async () => {
+    const { send } = popupStub();
+    const sender = { id: "eccgkehfioodkgllihgbgkgfcifmghif", url: POPUP };
+    // Signed out of magomap: answered by the job, not refused as invalid.
+    expect(await send({ type: "popup.magomap", key: "N34923295" }, sender)).toEqual({
+      ok: false,
+      error: "signed_out",
+    });
+  });
+
   it("refuses a malformed message", async () => {
     const { send } = popupStub();
     const sender = { id: "eccgkehfioodkgllihgbgkgfcifmghif", url: POPUP };

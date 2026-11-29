@@ -131,5 +131,6 @@ Ported from kakao-list's popup (same owner, `apps/extension/src/PopupApp.tsx`, `
   4. any visible `#view\.mapContainer a[href*="place.map.kakao.com/"]`
 
   Visible means: not `display: none` or `visibility: hidden`, and a non-zero size.
-- No match, or a key that isn't a Kakao place id (`^[1-9]\d{0,14}$`): no place is selected. The popup never guesses.
+- **An address** (no place page, 2026-11-29, owner's capture): its card is `.AddressInfoWindow`, with the lot-number address in `[data-id="name"]` (`strong.placename`) and the road address in `[data-id="related"] .txt`. It carries no id. The popup takes the docid of her `ADDRESS` favourite whose `display1` or `display2` equals either line (spaces collapsed). None matches: the popup shows the address with "Not in any of your lists yet", and nothing to edit.
+- No match, or a key that isn't a Kakao place id or address docid (`KAKAO_PLACE_KEY`): no place is selected. The popup never guesses.
 - The tab's URL and title are readable because `map.kakao.com` and `place.map.kakao.com` are in the host permissions; no `tabs` or `activeTab` permission is needed.

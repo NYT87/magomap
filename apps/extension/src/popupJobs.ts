@@ -19,7 +19,12 @@ import type { ReadAnswer, WriteAnswer } from "./background";
 import { type FolderView, foldersOf, listExternalId } from "./kakaoFolders";
 import type { MagomapApi } from "./magomapApi";
 import type { KakaoMapStart, ReadError } from "./readInPage";
-import { placeKeyFromUrl, placeOfPageResult, type SelectedPlace } from "./selectedPlace";
+import {
+  type AddressPin,
+  placeKeyFromUrl,
+  placeOfPageResult,
+  type SelectedPlace,
+} from "./selectedPlace";
 import type { WriteError, WriteRequest } from "./writeList";
 
 interface KeyValue {
@@ -70,6 +75,8 @@ export interface PlaceKakao {
 export interface PopupState {
   signedIn: boolean;
   place: SelectedPlace | null;
+  /** An open address that none of her favourites holds: its name, with nothing to edit. */
+  unsaved?: string;
   kakao: PlaceKakao | { error: ReadError | "kakao_account_unclear" } | null;
   pending: boolean;
 }
@@ -145,7 +152,7 @@ export function createPopupJobs(d: JobsDeps) {
   }
 
   /** The place open in the popup's tab: on the map, its open tooltip; on a place page, its URL. */
-  async function selected(tabId: number): Promise<SelectedPlace | null> {
+  async function selected(tabId: number): Promise<SelectedPlace | AddressPin | null> {
     const { url, title } = await d.tabInfo(tabId);
     if (!url) return null;
     if (KAKAO_MAP.test(url)) return placeOfPageResult(await d.findPlace(tabId).catch(() => null));
@@ -184,6 +191,20 @@ export function createPopupJobs(d: JobsDeps) {
       (f): f is Record<string, unknown> => isRecord(f) && String(f.key) === key,
     );
 
+  /** The docid of her `ADDRESS` favourite named by either line of an address card. */
+  function addressKey(entry: CachedRead, pin: AddressPin): string | undefined {
+    const plain = (text: unknown) =>
+      typeof text === "string" ? text.replace(/\s+/g, " ").trim() : "";
+    const lines = new Set([plain(pin.address), plain(pin.road)].filter(Boolean));
+    for (const favs of Object.values(entry.favorites)) {
+      for (const f of favs) {
+        if (!isRecord(f) || f.type !== "ADDRESS" || typeof f.key !== "string") continue;
+        if (lines.has(plain(f.display1)) || lines.has(plain(f.display2))) return f.key;
+      }
+    }
+    return undefined;
+  }
+
   function placeKakao(entry: CachedRead, key: string): PlaceKakao {
     const lists: PlaceList[] = [];
     const candidates: { folderId: number; name: string }[] = [];
@@ -202,7 +223,9 @@ export function createPopupJobs(d: JobsDeps) {
       }
       if (favs.length === 0 && l.own) candidates.push({ folderId: l.folderId, name: l.name });
     }
-    return { readAt: entry.readAt, lists, candidates: lists.length > 0 ? candidates : [] };
+    // An add copies a favourite with a numeric place id; an address can't be added that way.
+    const addable = lists.length > 0 && /^\d+$/.test(key);
+    return { readAt: entry.readAt, lists, candidates: addable ? candidates : [] };
   }
 
   /** Sends this place's favourites from a read to magomap. True once magomap has them. */
@@ -257,8 +280,17 @@ export function createPopupJobs(d: JobsDeps) {
 
   async function state(tabId: number, o: { refresh?: boolean } = {}): Promise<PopupState> {
     const signedIn = (await d.magomap.session()) !== null;
-    const place = await selected(tabId);
-    if (!place) return { signedIn, place: null, kakao: null, pending: false };
+    const opened = await selected(tabId);
+    if (!opened) return { signedIn, place: null, kakao: null, pending: false };
+    let place: SelectedPlace;
+    if ("address" in opened) {
+      // An address card carries no id: it's the address favourite whose lines match the card's.
+      const found = await read(tabId, o.refresh === true);
+      const key = "error" in found ? undefined : addressKey(found, opened);
+      if (!key)
+        return { signedIn, place: null, unsaved: opened.address, kakao: null, pending: false };
+      place = { key, title: opened.address };
+    } else place = opened;
     let pending = (await pendingKeys()).includes(place.key);
     // A pending retry syncs from a fresh read, never from one taken before the edit; not while
     // an edit is running (its own sync follows).
@@ -382,6 +414,7 @@ export function createPopupJobs(d: JobsDeps) {
             : listsOf(pool).flatMap((l) => favoritesOf(pool, l.folderId, key))[0];
         const { display1, display2, x, y, color } = from ?? {};
         if (
+          !/^\d+$/.test(key) ||
           typeof display1 !== "string" ||
           typeof display2 !== "string" ||
           !Number.isSafeInteger(x) ||

@@ -33,7 +33,7 @@ import {
   LIMITS,
 } from "@magomap/domain";
 import { providerItemRowId, providerListRowId } from "@magomap/domain/ids";
-import { KAKAO, kakaoFolderIdOf } from "@magomap/domain/providers/kakao";
+import { KAKAO, KAKAO_PLACE_KEY, kakaoFolderIdOf } from "@magomap/domain/providers/kakao";
 import {
   KakaoAccountUnclearError,
   type KakaoMapAccount,
@@ -489,7 +489,7 @@ kakaoMapRoutes.post("/import/kakao-map/runs/:runId/lists/:externalId/pages/:inde
  * starting a run supersedes a running one.
  */
 const placeBody = z.object({
-  key: z.string().regex(/^[1-9]\d{0,14}$/),
+  key: z.string().regex(KAKAO_PLACE_KEY),
   folders: z.array(z.unknown()).max(2000),
   favorites: z.record(z.string().regex(/^\d{1,16}$/), z.array(z.unknown()).max(20)),
   covered: z.array(z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)).max(2000),

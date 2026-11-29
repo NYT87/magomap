@@ -243,6 +243,75 @@ describe("popup state", () => {
   });
 });
 
+describe("an address pin (no place id)", () => {
+  const card = { address: "인천 남동구 구월동 1285", road: "인천 남동구 호구포로 764" };
+  const addressFav = {
+    seq: 5,
+    key: "N34923295",
+    type: "ADDRESS",
+    // She renamed it; the address line still matches the card's road address.
+    display1: "우리 사무실",
+    display2: "인천 남동구 호구포로 764",
+    memo: "3층",
+    color: "06",
+    x: 421000,
+    y: 1120000,
+  };
+
+  it("is matched to her address favourite by either line of the card", async () => {
+    const { jobs } = setup({
+      place: card,
+      reads: [readOf({ "11": [addressFav], "12": [], "13": [], "14": [] })],
+    });
+    const state = await jobs.state(TAB);
+    expect(state.place).toEqual({ key: "N34923295", title: "인천 남동구 구월동 1285" });
+    expect(state.kakao).toMatchObject({
+      lists: [{ folderId: 11, seq: 5, memo: "3층", own: true }],
+      // An add sends a numeric place id: not offered for an address.
+      candidates: [],
+    });
+  });
+
+  it("an address in none of her lists shows its name, with nothing to edit", async () => {
+    const { jobs } = setup({
+      place: card,
+      reads: [readOf({ "11": [fav(1, K)], "12": [], "13": [], "14": [] })],
+    });
+    expect(await jobs.state(TAB)).toEqual({
+      signedIn: true,
+      place: null,
+      unsaved: "인천 남동구 구월동 1285",
+      kakao: null,
+      pending: false,
+    });
+  });
+
+  it("edits the address favourite's note by its docid", async () => {
+    let sent: WriteRequest | undefined;
+    const { jobs } = setup({
+      place: card,
+      reads: [readOf({ "11": [addressFav], "12": [], "13": [], "14": [] })],
+      write: (r) => {
+        sent = r;
+        return { ok: true };
+      },
+    });
+    await jobs.state(TAB);
+    expect(
+      (
+        await jobs.edit(TAB, "N34923295", {
+          op: "note",
+          folderId: 11,
+          seq: 5,
+          note: "4층",
+          expected: "3층",
+        })
+      ).ok,
+    ).toBe(true);
+    expect(sent).toMatchObject({ op: "note", key: "N34923295", seq: 5, note: "4층" });
+  });
+});
+
 describe("a place page (place.map.kakao.com)", () => {
   const PAGE = `https://place.map.kakao.com/${K}`;
 

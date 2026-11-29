@@ -94,6 +94,23 @@ describe("the popup", () => {
     expect(document.querySelectorAll("li").length).toBe(0);
   });
 
+  it("an address in none of her lists shows its name and says so", async () => {
+    const { api } = stub({
+      "popup.state": {
+        signedIn: true,
+        place: null,
+        unsaved: "인천 남동구 구월동 1285",
+        kakao: null,
+        pending: false,
+      },
+    });
+    await startPopup(document, api);
+    await flush();
+    expect(document.querySelector("h1")?.textContent).toBe("인천 남동구 구월동 1285");
+    expect(text()).toContain(en.notInLists.message);
+    expect(text()).not.toContain(en.noPlace.message);
+  });
+
   it("shows each list with colour, name and note; followed lists have no edit controls", async () => {
     const { api } = stub({
       "popup.state": placeState(),
