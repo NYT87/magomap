@@ -38,8 +38,8 @@ const MAGOMAP = __MAGOMAP_ORIGIN__;
 /** A Kakao list note, at most this long in the popup. */
 const MAX_NOTE = 50;
 
-/** The save icon (a check), drawn as SVG so it follows the button's text colour. */
-function saveIcon(): SVGSVGElement {
+/** A small stroked icon, drawn as SVG so it follows the button's text colour. */
+function strokeIcon(d: string): SVGSVGElement {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -47,7 +47,7 @@ function saveIcon(): SVGSVGElement {
   svg.setAttribute("height", "18");
   svg.setAttribute("aria-hidden", "true");
   const path = document.createElementNS(ns, "path");
-  path.setAttribute("d", "M5 12.5l4.5 4.5L19 7.5");
+  path.setAttribute("d", d);
   path.setAttribute("fill", "none");
   path.setAttribute("stroke", "currentColor");
   path.setAttribute("stroke-width", "2.5");
@@ -55,6 +55,16 @@ function saveIcon(): SVGSVGElement {
   path.setAttribute("stroke-linejoin", "round");
   svg.append(path);
   return svg;
+}
+
+/** The + that opens an add form. */
+function plusIcon(): SVGSVGElement {
+  return strokeIcon("M12 5v14M5 12h14");
+}
+
+/** The save icon (a check). */
+function saveIcon(): SVGSVGElement {
+  return strokeIcon("M5 12.5l4.5 4.5L19 7.5");
 }
 
 export async function startPopup(doc: Document, api: PopupChrome): Promise<void> {
@@ -312,8 +322,9 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
       );
       return section;
     }
-    const body = el("div", {}, el("p", { className: "muted", textContent: t("loading") }));
-    section.append(body);
+    const loading = () => el("p", { className: "muted", textContent: t("loading") });
+    const linksList = el("div", {}, loading());
+    const notesList = el("div", {}, loading());
 
     const url = await drafted(el("input", { type: "url", id: "link-url" }), key, "linkUrl");
     const title = await drafted(el("input", { type: "text", id: "link-title" }), key, "linkTitle");
@@ -343,53 +354,84 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
         );
       }
     };
-    const forms = el(
+    const linkForm = el(
       "div",
-      { className: "forms" },
-      el(
-        "div",
-        { className: "add" },
-        field(t("linkUrl"), url),
-        field(t("linkTitle"), title),
-        button(t("addLink"), async () => {
-          say(t("saving"));
-          const message = {
-            type: "popup.addLink",
-            tabId,
-            key,
-            url: url.value.trim(),
-            ...(title.value.trim() ? { title: title.value.trim() } : {}),
-          };
-          await added(await send(message), ["linkUrl", "linkTitle"]);
-        }),
-      ),
-      el(
-        "div",
-        { className: "add" },
-        field(t("diaryBody"), diary),
-        field(t("visitedOn"), visited),
-        button(t("addNote"), async () => {
-          say(t("saving"));
-          const message = {
-            type: "popup.addNote",
-            tabId,
-            key,
-            body: diary.value,
-            ...(visited.value ? { visitedOn: visited.value } : {}),
-          };
-          await added(await send(message), ["diary"]);
-        }),
-      ),
+      { className: "add" },
+      field(t("linkUrl"), url),
+      field(t("linkTitle"), title),
+      button(t("addLink"), async () => {
+        say(t("saving"));
+        const message = {
+          type: "popup.addLink",
+          tabId,
+          key,
+          url: url.value.trim(),
+          ...(title.value.trim() ? { title: title.value.trim() } : {}),
+        };
+        await added(await send(message), ["linkUrl", "linkTitle"]);
+      }),
     );
-    section.append(forms);
+    const noteForm = el(
+      "div",
+      { className: "add" },
+      field(t("diaryBody"), diary),
+      field(t("visitedOn"), visited),
+      button(t("addNote"), async () => {
+        say(t("saving"));
+        const message = {
+          type: "popup.addNote",
+          tabId,
+          key,
+          body: diary.value,
+          ...(visited.value ? { visitedOn: visited.value } : {}),
+        };
+        await added(await send(message), ["diary"]);
+      }),
+    );
+    /** A part with its title on the left and a + on the right that shows or hides its form. */
+    const part = (
+      titleKey: string,
+      addKey: string,
+      list: HTMLElement,
+      form: HTMLElement,
+      open: boolean,
+    ) => {
+      const slot = el("div");
+      const plus = el("button", { type: "button", className: "icon" });
+      plus.setAttribute("aria-label", t(addKey));
+      plus.title = t(addKey);
+      plus.append(plusIcon());
+      const show = (on: boolean, focus: boolean) => {
+        plus.setAttribute("aria-expanded", String(on));
+        slot.replaceChildren(...(on ? [form] : []));
+        if (on && focus) form.querySelector<HTMLElement>("input, textarea")?.focus();
+      };
+      plus.addEventListener("click", () =>
+        show(plus.getAttribute("aria-expanded") !== "true", true),
+      );
+      // A form she had started typing in opens by itself, so her text is in sight.
+      show(open, false);
+      return el(
+        "div",
+        { className: "part" },
+        el("div", { className: "section-head" }, el("h3", { textContent: t(titleKey) }), plus),
+        list,
+        slot,
+      );
+    };
+    section.append(
+      part("links", "addLink", linksList, linkForm, Boolean(url.value || title.value)),
+      part("diary", "addNote", notesList, noteForm, Boolean(diary.value)),
+    );
 
     void send<MagomapPart>({ type: "popup.magomap", key }).then((part) => {
       if (!part?.ok) {
-        body.replaceChildren(
+        linksList.replaceChildren(
           el("p", {
             textContent: part?.error === "signed_out" ? t("signInHint") : t("magomapUnavailable"),
           }),
         );
+        notesList.replaceChildren();
         return;
       }
       const links = el("ul", { className: "links" });
@@ -420,10 +462,10 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
           ),
         );
       }
-      body.replaceChildren(
-        el("h3", { textContent: t("links") }),
+      linksList.replaceChildren(
         part.links.length ? links : el("p", { className: "muted", textContent: t("noLinks") }),
-        el("h3", { textContent: t("diary") }),
+      );
+      notesList.replaceChildren(
         part.visitNotes.length ? notes : el("p", { className: "muted", textContent: t("noDiary") }),
       );
     });
