@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { defineConfig } from "vite";
-import { connectableMatches } from "./src/origins.ts";
+import { apiOrigin, connectableMatches } from "./src/origins.ts";
 
 // One service worker file, plus manifest.json with `externally_connectable` added for this
 // build. No minifying, so what Chrome runs (and what readInPage serialises into the Kakao
@@ -30,6 +30,11 @@ export default defineConfig(({ mode }) => {
             readFileSync(new URL("./manifest.json", import.meta.url), "utf8"),
           ) as Record<string, unknown>;
           manifest.externally_connectable = { matches: connectableMatches(dev) };
+          // The popup's magomap requests come from the worker: host access avoids CORS.
+          manifest.host_permissions = [
+            ...(manifest.host_permissions as string[]),
+            `${apiOrigin(dev)}/*`,
+          ];
           for (const icon of readdirSync(new URL("./icons/", import.meta.url))) {
             this.emitFile({
               type: "asset",

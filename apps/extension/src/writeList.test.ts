@@ -793,3 +793,64 @@ const _shapes: WriteResult[] = [
   { ok: false, error: "kakao_unavailable", added: 0 },
 ];
 void _shapes;
+
+describe("remove", () => {
+  const own = { folderid: 5, status: "O", subscribe: "N", kakao_map_user_id: "km-1" };
+  const followed = { folderid: 6, status: "O", subscribe: "Y", kakao_map_user_id: "km-2" };
+  const fav = (key: string, seq: number) => ({ key, seq, display1: "장소", display2: "주소" });
+
+  function kakao(store: ReturnType<typeof fav>[], folders: object[] = [own, followed]) {
+    serve({
+      "GET /folder/list": () => json(ok({ folders })),
+      "GET /favorite/mine/list": () => json(ok({ favorites: [...store] })),
+      "POST /favorite/remove": (call) => {
+        const [seq] = (call.body as { seqs: number[] }).seqs;
+        const i = store.findIndex((f) => f.seq === seq);
+        if (i >= 0) store.splice(i, 1);
+        return json(ok({ data: [{ req: { seq } }] }));
+      },
+    });
+  }
+
+  it("remove sends the favourite's seq and verifies it is gone", async () => {
+    const store = [fav("1001", 11), fav("1002", 12)];
+    kakao(store);
+    expect(await writeInPage({ op: "remove", folderId: 5, key: "1002", seq: 12 })).toEqual({
+      ok: true,
+    });
+    const sent = calls.find((c) => c.path === "/favorite/remove");
+    expect(sent?.method).toBe("POST");
+    expect(sent?.body).toEqual({ seqs: [12] });
+    expect(store.map((f) => f.seq)).toEqual([11]);
+  });
+
+  it("remove refuses a seq whose key differs", async () => {
+    kakao([fav("1001", 11)]);
+    expect(await writeInPage({ op: "remove", folderId: 5, key: "1002", seq: 11 })).toEqual({
+      ok: false,
+      error: "not_found",
+    });
+    expect(calls.some((c) => c.path === "/favorite/remove")).toBe(false);
+  });
+
+  it("remove refuses a list she doesn't own", async () => {
+    kakao([fav("1002", 12)]);
+    expect(await writeInPage({ op: "remove", folderId: 6, key: "1002", seq: 12 })).toEqual({
+      ok: false,
+      error: "not_found",
+    });
+    expect(calls.some((c) => c.path === "/favorite/remove")).toBe(false);
+  });
+
+  it("remove fails when the favourite is still there afterwards", async () => {
+    serve({
+      "GET /folder/list": () => json(ok({ folders: [own] })),
+      "GET /favorite/mine/list": () => json(ok({ favorites: [fav("1002", 12)] })),
+      "POST /favorite/remove": () => json(ok({ data: [{ req: { seq: 12 } }] })),
+    });
+    expect(await writeInPage({ op: "remove", folderId: 5, key: "1002", seq: 12 })).toEqual({
+      ok: false,
+      error: "kakao_unavailable",
+    });
+  });
+});

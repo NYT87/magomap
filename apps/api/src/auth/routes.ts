@@ -117,7 +117,11 @@ authRoutes.post("/auth/kakao/extension", async (c) => {
     throw error;
   }
   if (!isAllowed(c.env, kakao.kakaoUserId)) return c.json({ error: "not_invited" }, 403);
-  return c.json(await sessionFor(c, kakao.kakaoUserId, null));
+  // Her own Kakao id comes back too: Kakao Map's default list (folder 0) is named with it.
+  return c.json({
+    ...(await sessionFor(c, kakao.kakaoUserId, null)),
+    kakaoUserId: kakao.kakaoUserId,
+  });
 });
 
 authRoutes.post("/auth/dev", async (c) => {

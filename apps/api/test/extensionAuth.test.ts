@@ -50,8 +50,15 @@ describe("extension sign-in", () => {
     const seen = mockKakao(111);
     const res = await signIn({ code: "good-code", redirectUri: REDIRECT });
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { token: string; expiresAt: number; userId: string };
+    const body = (await res.json()) as {
+      token: string;
+      expiresAt: number;
+      userId: string;
+      kakaoUserId: string;
+    };
     expect(body.token.length).toBeGreaterThan(20);
+    // Her own Kakao id: the extension names her Kakao default list (folder 0) with it.
+    expect(body.kakaoUserId).toBe("111");
     expect(body.userId).toBeTruthy();
     expect(body.expiresAt).toBeGreaterThan(Date.now());
     expect(res.headers.getSetCookie()).toEqual([]);

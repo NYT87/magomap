@@ -5,6 +5,8 @@ import {
   type ExtensionApi,
   type ExternalListener,
   install,
+  installPopup,
+  type PopupApi,
   READ_TIMEOUT_MS,
   type ReadAnswer,
   type TabInfo,
@@ -119,10 +121,107 @@ function makeStub(options: {
 }
 
 describe("the toolbar button", () => {
-  it("opens magomap's Account page", () => {
+  it("the toolbar click no longer opens a tab (the popup replaces it)", () => {
     const stub = makeStub({});
     stub.click();
-    expect(stub.create).toHaveBeenCalledWith({ url: `${MAGOMAP}/account`, active: true });
+    expect(stub.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("the popup's messages", () => {
+  const POPUP = "chrome-extension://eccgkehfioodkgllihgbgkgfcifmghif/popup.html";
+
+  function popupStub() {
+    let listener:
+      | ((
+          m: unknown,
+          s: { id?: string; url?: string },
+          r: (a: unknown) => void,
+        ) => boolean | undefined)
+      | undefined;
+    const kv = () => {
+      const data: Record<string, unknown> = {};
+      return {
+        get: async (k: string) => (k in data ? { [k]: data[k] } : {}),
+        set: async (items: Record<string, unknown>) => {
+          Object.assign(data, items);
+        },
+        remove: async (k: string) => {
+          delete data[k];
+        },
+      };
+    };
+    const executeScript = vi.fn(async () => [{ result: null }]);
+    const api: PopupApi = {
+      runtime: {
+        id: "eccgkehfioodkgllihgbgkgfcifmghif",
+        getURL: (path) => `chrome-extension://eccgkehfioodkgllihgbgkgfcifmghif/${path}`,
+        onMessage: {
+          addListener: (added) => {
+            listener = added;
+          },
+        },
+      },
+      tabs: { get: async () => ({ url: "https://example.com/" }) },
+      scripting: { executeScript },
+      storage: { session: kv(), local: kv() },
+      identity: {
+        getRedirectURL: (p) => `https://x.chromiumapp.org/${p}`,
+        launchWebAuthFlow: async () => undefined,
+      },
+      action: { setBadgeText: async () => {} },
+    };
+    installPopup(api, { fetch: vi.fn() as unknown as typeof fetch });
+    const send = (message: unknown, sender: { id?: string; url?: string }) =>
+      new Promise<unknown>((resolve) => {
+        let answered = false;
+        const open = listener?.(message, sender, (a) => {
+          answered = true;
+          resolve(a);
+        });
+        if (open !== true && !answered) resolve(undefined);
+      });
+    return { send, executeScript };
+  }
+
+  it("internal messages from anything but the popup get no answer", async () => {
+    const { send } = popupStub();
+    const msg = { type: "popup.state", tabId: 3 };
+    expect(await send(msg, { id: "another-extension", url: POPUP })).toBeUndefined();
+    expect(
+      await send(msg, {
+        id: "eccgkehfioodkgllihgbgkgfcifmghif",
+        url: "https://map.kakao.com/",
+      }),
+    ).toBeUndefined();
+  });
+
+  it("the popup's state on a tab that isn't Kakao Map runs nothing in it", async () => {
+    const { send, executeScript } = popupStub();
+    expect(
+      await send(
+        { type: "popup.state", tabId: 3 },
+        { id: "eccgkehfioodkgllihgbgkgfcifmghif", url: POPUP },
+      ),
+    ).toEqual({ signedIn: false, place: null, kakao: null, pending: false });
+    expect(executeScript).not.toHaveBeenCalled();
+  });
+
+  it("refuses a malformed message", async () => {
+    const { send } = popupStub();
+    const sender = { id: "eccgkehfioodkgllihgbgkgfcifmghif", url: POPUP };
+    expect(
+      await send({ type: "popup.edit", tabId: 3, key: "0", edit: { op: "remove" } }, sender),
+    ).toEqual({
+      ok: false,
+      error: "invalid",
+    });
+    expect(
+      await send({ type: "popup.addLink", tabId: "x", key: "1", url: "https://a.b" }, sender),
+    ).toEqual({
+      ok: false,
+      error: "invalid",
+    });
   });
 });
 

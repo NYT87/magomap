@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { allowedOrigins, connectableMatches } from "./origins";
+import { allowedOrigins, apiOrigin, connectableMatches } from "./origins";
 import type { ReadResult } from "./readInPage";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -83,14 +83,19 @@ describe("the built extension", () => {
 
       expect(manifest).toEqual({
         ...source,
+        host_permissions: [...(source.host_permissions ?? []), `${apiOrigin(isDev)}/*`],
         externally_connectable: { matches: connectableMatches(isDev) },
       });
       expect(manifest.manifest_version).toBe(3);
       expect(manifest.name).toBe("magomap");
       expect(manifest.version).toBe(pkg.version);
       expect(manifest.key).toBe(source.key);
-      expect(manifest.permissions).toEqual(["scripting"]);
-      expect(manifest.host_permissions).toEqual(["https://map.kakao.com/*"]);
+      expect(manifest.permissions).toEqual(["scripting", "identity", "storage"]);
+      // magomap's API too, so the popup's requests from the worker need no CORS.
+      expect(manifest.host_permissions).toEqual([
+        "https://map.kakao.com/*",
+        `${apiOrigin(isDev)}/*`,
+      ]);
       expect(manifest.background?.type).toBe("module");
       const worker = manifest.background?.service_worker ?? "";
       expect(worker).not.toBe("");

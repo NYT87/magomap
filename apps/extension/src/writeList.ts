@@ -51,6 +51,13 @@ export type WriteRequest =
       /** The note magomap last knew; if Kakao's differs, nothing is written (unless `overwrite`). */
       expected?: string;
       overwrite?: boolean;
+    }
+  | {
+      /** Takes one favourite out of one of her own lists: `POST /favorite/remove`. */
+      op: "remove";
+      folderId: number;
+      key: string;
+      seq: number;
     };
 
 export type WriteError = "kakao_signed_out" | "kakao_unavailable" | "not_found" | "note_changed";
@@ -304,7 +311,7 @@ export async function writeInPage(request: WriteRequest): Promise<WriteResult> {
       throw new Failure(UNAVAILABLE);
     }
 
-    // Add: only to one of her own lists. Kakao would refuse another's list anyway; this makes
+    // Add and remove: only in one of her own lists. Kakao would refuse another's list anyway; this makes
     // sure of it before anything is sent. The rule is the domain's Kakao Map adapter's: a list
     // without Kakao's `subscribe` flag is hers, and a flagged one (followed, or her own public
     // one) is hers when it carries the owner id her unflagged lists carry, or names only the
@@ -356,6 +363,23 @@ export async function writeInPage(request: WriteRequest): Promise<WriteResult> {
       hers = await isHers();
     }
     if (!hers) throw new Failure(NOT_FOUND);
+
+    if (request.op === "remove") {
+      // That favourite, with that place key, or nothing is sent.
+      const found = (await favoritesIn(request.folderId)).find(
+        (f) => f.seq === request.seq && f.key !== undefined && String(f.key) === request.key,
+      );
+      if (!found) throw new Failure(NOT_FOUND);
+      const answer = await send("/favorite/remove", { seqs: [request.seq] });
+      if (!succeeded(answer)) throw new Failure(UNAVAILABLE);
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        if (attempt > 0) await pause(300);
+        if (!(await favoritesIn(request.folderId)).some((f) => f.seq === request.seq)) {
+          return { ok: true };
+        }
+      }
+      throw new Failure(UNAVAILABLE);
+    }
 
     // Only what the list doesn't hold yet, so running it again adds nothing.
     const present = await keysIn(request.folderId);
