@@ -173,3 +173,28 @@ footer {
   color: var(--muted);
   min-height: 1em;
 }
+.note-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.note-row input {
+  flex: 1;
+}
+button.icon {
+  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.picker li {
+  margin-bottom: 4px;
+}
+.picker button {
+  width: 100%;
+  text-align: start;
+}

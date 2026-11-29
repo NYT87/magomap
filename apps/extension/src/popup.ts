@@ -35,6 +35,27 @@ export interface PopupChrome {
 }
 
 const MAGOMAP = __MAGOMAP_ORIGIN__;
+/** A Kakao list note, at most this long in the popup. */
+const MAX_NOTE = 50;
+
+/** The save icon (a check), drawn as SVG so it follows the button's text colour. */
+function saveIcon(): SVGSVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "18");
+  svg.setAttribute("height", "18");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(ns, "path");
+  path.setAttribute("d", "M5 12.5l4.5 4.5L19 7.5");
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", "currentColor");
+  path.setAttribute("stroke-width", "2.5");
+  path.setAttribute("stroke-linecap", "round");
+  path.setAttribute("stroke-linejoin", "round");
+  svg.append(path);
+  return svg;
+}
 
 export async function startPopup(doc: Document, api: PopupChrome): Promise<void> {
   const t = (key: string) => api.i18n.getMessage(key) || key;
@@ -184,91 +205,87 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
       dot.style.backgroundColor = COLORS[item.color] ?? "var(--border)";
       li.append(el("div", { className: "row" }, dot, el("strong", { textContent: item.name })));
       if (!item.own) li.append(el("span", { className: "muted tag", textContent: t("followed") }));
-      const memo = el("p", { className: "memo", textContent: item.memo });
-      li.append(memo);
-      if (item.own) {
-        const actions = el("div", { className: "actions" });
-        // Her text is kept per list item until it's saved: the popup closes when she clicks
-        // the map, and a failed save (or a note changed in Kakao Map) re-renders the list.
+      if (!item.own) {
+        li.append(el("p", { className: "memo", textContent: item.memo }));
+      } else {
+        // The note in a field, saved with the button beside it; clearing it and saving removes
+        // it. Her text is kept per list item until saved: the popup closes when she clicks the
+        // map, and a failed save (or a note changed in Kakao Map) re-renders the list.
         const draftName = `note:${item.folderId}:${item.seq}`;
         const draftKey = `draft:${key}:${draftName}`;
-        const openEditor = async (initial: string) => {
-          const area = el("textarea");
-          area.value = initial;
-          area.maxLength = 5000;
-          area.addEventListener("input", () => {
-            void api.storage.session.set({ [draftKey]: area.value });
-          });
-          const form = el(
-            "div",
-            { className: "edit" },
-            field(t("noteLabel"), area),
-            el(
-              "div",
-              { className: "actions" },
-              button(
-                t("save"),
-                async () => {
-                  say(t("saving"));
-                  await api.storage.session.set({ [draftKey]: area.value });
-                  const edit = {
-                    op: "note",
-                    folderId: item.folderId,
-                    seq: item.seq,
-                    note: area.value,
-                    // The note as Kakao has it now (shown above): a newer one stops the save.
-                    expected: item.memo,
-                  };
-                  const answer = await send<EditAnswer>({ type: "popup.edit", tabId, key, edit });
-                  if (answer?.ok) await clearDraft(key, draftName);
-                  await afterEdit(key, answer);
-                },
-                "primary",
-              ),
-              button(t("cancel"), async () => {
-                await clearDraft(key, draftName);
-                form.replaceWith(actions);
-              }),
-            ),
-          );
-          actions.replaceWith(form);
-          area.focus();
-        };
-        actions.append(
-          button(t("editNote"), () => void openEditor(item.memo)),
-          button(t("remove"), async () => {
-            if (!globalThis.confirm?.(t("removeConfirm"))) return;
-            say(t("saving"));
-            const edit = { op: "remove", folderId: item.folderId, seq: item.seq };
-            await afterEdit(key, await send<EditAnswer>({ type: "popup.edit", tabId, key, edit }));
-          }),
-        );
-        li.append(actions);
         const draft = (await api.storage.session.get(draftKey))[draftKey];
-        if (typeof draft === "string") await openEditor(draft);
+        const input = el("input", { type: "text", className: "note" });
+        input.maxLength = MAX_NOTE;
+        input.value = typeof draft === "string" ? draft : item.memo;
+        input.placeholder = t("noteLabel");
+        input.setAttribute("aria-label", `${t("noteLabel")}: ${item.name}`);
+        const save = el("button", { type: "button", className: "icon primary" });
+        save.setAttribute("aria-label", t("save"));
+        save.title = t("save");
+        save.append(saveIcon());
+        const changed = () => {
+          save.disabled = input.value === item.memo;
+        };
+        changed();
+        input.addEventListener("input", () => {
+          changed();
+          void api.storage.session.set({ [draftKey]: input.value });
+        });
+        save.addEventListener("click", async () => {
+          say(t("saving"));
+          save.disabled = true;
+          const edit = {
+            op: "note",
+            folderId: item.folderId,
+            seq: item.seq,
+            note: input.value,
+            // The note as Kakao has it now: a newer one there stops the save.
+            expected: item.memo,
+          };
+          const answer = await send<EditAnswer>({ type: "popup.edit", tabId, key, edit });
+          if (answer?.ok) await clearDraft(key, draftName);
+          await afterEdit(key, answer);
+        });
+        li.append(el("div", { className: "note-row" }, input, save));
+        // Her unsaved text differs from Kakao's note: show what Kakao has now.
+        if (typeof draft === "string" && draft !== item.memo && item.memo) {
+          li.append(
+            el("p", { className: "muted memo", textContent: `${t("kakaoNow")} ${item.memo}` }),
+          );
+        }
       }
       list.append(li);
     }
     section.append(list);
     if (kakao.candidates.length > 0) {
-      const select = el("select", { id: "add-to" });
-      for (const c of kakao.candidates) {
-        const option = el("option", { textContent: c.name });
-        option.value = String(c.folderId);
-        select.append(option);
-      }
-      section.append(
-        el(
-          "div",
-          { className: "add" },
-          field(t("addToList"), select),
-          button(t("addTo"), async () => {
-            say(t("saving"));
-            const edit = { op: "add", folderId: Number(select.value) };
-            await afterEdit(key, await send<EditAnswer>({ type: "popup.edit", tabId, key, edit }));
-          }),
-        ),
-      );
+      // One button; her lists show once she asks, and picking one adds the place to it.
+      const add = el("div", { className: "add" });
+      const open = button(t("addToList"), () => {
+        const picker = el("ul", { className: "picker" });
+        for (const c of kakao.candidates) {
+          picker.append(
+            el(
+              "li",
+              {},
+              button(c.name, async () => {
+                say(t("saving"));
+                const edit = { op: "add", folderId: c.folderId };
+                await afterEdit(
+                  key,
+                  await send<EditAnswer>({ type: "popup.edit", tabId, key, edit }),
+                );
+              }),
+            ),
+          );
+        }
+        add.replaceChildren(
+          picker,
+          button(t("cancel"), () => add.replaceChildren(open)),
+        );
+        picker.querySelector("button")?.focus();
+      });
+      add.append(open);
+      section.append(add);
     }
     return section;
   }
