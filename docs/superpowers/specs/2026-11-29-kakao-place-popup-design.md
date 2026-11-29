@@ -132,4 +132,4 @@ Signed out (button "Sign in with Kakao"); not on Kakao Map / no place selected; 
 
 ## Implementation notes
 
-(none yet)
+- **Place sync (Task 2).** The place sync is a partial import run (`complete = 0`) through the existing run code, plus `removePlaceFromLists`. Unlike this design's first draft, it does move the touched lists' snapshot forward, because the run code always does. An older full sync whose read began before it then skips those lists' memberships until the next sync. Accepted, because it reuses the merge unchanged, and a place sync is refused while a full sync is active (10 minutes). `latestImportRun` ignores partial Kakao Map runs, so Account still shows her last full sync.
