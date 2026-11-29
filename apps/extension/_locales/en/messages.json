@@ -1,0 +1,152 @@
+{
+  "lang": {
+    "message": "en"
+  },
+  "extensionDescription": {
+    "message": "Shows your lists and notes for the place open on Kakao Map, and syncs your Kakao Map lists to magomap."
+  },
+  "noPlace": {
+    "message": "No place selected"
+  },
+  "noPlaceHint": {
+    "message": "Open a place on Kakao Map, then open this again."
+  },
+  "signIn": {
+    "message": "Sign in with Kakao"
+  },
+  "signOut": {
+    "message": "Sign out"
+  },
+  "signInHint": {
+    "message": "Sign in to see and add your links and notes."
+  },
+  "notInvited": {
+    "message": "This account isn't invited"
+  },
+  "reading": {
+    "message": "Reading Kakao Map…"
+  },
+  "loading": {
+    "message": "Loading your notes…"
+  },
+  "kakaoSignedOut": {
+    "message": "Sign in to Kakao Map"
+  },
+  "kakaoUnavailable": {
+    "message": "Couldn't read Kakao Map."
+  },
+  "accountUnclear": {
+    "message": "Can't tell which Kakao Map account this is."
+  },
+  "retry": {
+    "message": "Try again"
+  },
+  "refresh": {
+    "message": "Refresh"
+  },
+  "yourLists": {
+    "message": "Your lists"
+  },
+  "notInLists": {
+    "message": "Not in any of your lists yet."
+  },
+  "followed": {
+    "message": "Followed list"
+  },
+  "editNote": {
+    "message": "Edit note"
+  },
+  "noteLabel": {
+    "message": "Note in this list"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "removeConfirm": {
+    "message": "Remove this place from the list in Kakao Map?"
+  },
+  "addToList": {
+    "message": "Add to list"
+  },
+  "addTo": {
+    "message": "Add"
+  },
+  "noteChanged": {
+    "message": "This note was changed in Kakao Map. Here's the newer one."
+  },
+  "saved": {
+    "message": "Saved."
+  },
+  "saving": {
+    "message": "Saving…"
+  },
+  "editFailed": {
+    "message": "Couldn't save in Kakao Map. Try again."
+  },
+  "accountMismatch": {
+    "message": "Kakao Map is signed in to a different account than your magomap."
+  },
+  "syncWarning": {
+    "message": "Saved in Kakao Map. magomap isn't up to date yet."
+  },
+  "syncPlace": {
+    "message": "Sync this place"
+  },
+  "synced": {
+    "message": "magomap is up to date."
+  },
+  "magomapPart": {
+    "message": "In magomap"
+  },
+  "magomapUnavailable": {
+    "message": "Can't reach magomap"
+  },
+  "links": {
+    "message": "Links"
+  },
+  "noLinks": {
+    "message": "No links yet."
+  },
+  "linkUrl": {
+    "message": "Link"
+  },
+  "linkTitle": {
+    "message": "Title (optional)"
+  },
+  "addLink": {
+    "message": "Add link"
+  },
+  "diary": {
+    "message": "Diary"
+  },
+  "noDiary": {
+    "message": "No visits yet. What was it like?"
+  },
+  "diaryBody": {
+    "message": "What was it like?"
+  },
+  "visitedOn": {
+    "message": "Visited on"
+  },
+  "addNote": {
+    "message": "Add note"
+  },
+  "notInList": {
+    "message": "Add it to one of your lists first"
+  },
+  "invalid": {
+    "message": "Check what you typed."
+  },
+  "busy": {
+    "message": "Still saving the last change."
+  },
+  "openInMagomap": {
+    "message": "Open in magomap"
+  }
+}
