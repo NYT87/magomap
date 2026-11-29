@@ -547,7 +547,9 @@ export function installPopup(
       const tab = await api.tabs.get(tabId);
       return { url: tab.url, title: tab.title };
     },
-    findPlace: (tabId) => inject(tabId, { func: findSelectedPlaceInPage }, TAB_LOAD_TIMEOUT_MS),
+    // In the page's own context: it reads the page's request records (an address's point).
+    findPlace: (tabId) =>
+      inject(tabId, { world: "MAIN", func: findSelectedPlaceInPage }, TAB_LOAD_TIMEOUT_MS),
     readTab: (target) =>
       inTarget(
         target,

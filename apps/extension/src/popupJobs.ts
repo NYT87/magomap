@@ -191,18 +191,54 @@ export function createPopupJobs(d: JobsDeps) {
       (f): f is Record<string, unknown> => isRecord(f) && String(f.key) === key,
     );
 
-  /** The docid of her `ADDRESS` favourite named by either line of an address card. */
+  /**
+   * The docid of her `ADDRESS` favourite at an open address card. The card has no id, and Kakao
+   * stores a favourite's text in the language the page had when it was saved, so:
+   * 1. the clicked point, when the page looked it up: the one favourite within ~20 m;
+   * 2. else either line of the card equal to the favourite's;
+   * 3. else the numbers on the favourite's lines ("1285", "764") equal to the card's, in any
+   *    language. Only ever exactly one favourite: two that fit means none is guessed.
+   */
   function addressKey(entry: CachedRead, pin: AddressPin): string | undefined {
     const plain = (text: unknown) =>
       typeof text === "string" ? text.replace(/\s+/g, " ").trim() : "";
-    const lines = new Set([plain(pin.address), plain(pin.road)].filter(Boolean));
-    for (const favs of Object.values(entry.favorites)) {
-      for (const f of favs) {
-        if (!isRecord(f) || f.type !== "ADDRESS" || typeof f.key !== "string") continue;
-        if (lines.has(plain(f.display1)) || lines.has(plain(f.display2))) return f.key;
-      }
+    const favs = Object.values(entry.favorites)
+      .flat()
+      .filter(
+        (f): f is Record<string, unknown> & { key: string } =>
+          isRecord(f) && f.type === "ADDRESS" && typeof f.key === "string",
+      );
+    const only = (keys: string[]) => {
+      const unique = new Set(keys);
+      return unique.size === 1 ? [...unique][0] : undefined;
+    };
+    if (pin.x !== undefined && pin.y !== undefined) {
+      const { x, y } = pin;
+      // WCONGNAMUL is metres × 2.5: 50 units is 20 m.
+      const near = favs.filter(
+        (f) =>
+          typeof f.x === "number" && typeof f.y === "number" && Math.hypot(f.x - x, f.y - y) <= 50,
+      );
+      const key = only(near.map((f) => f.key));
+      if (key) return key;
     }
-    return undefined;
+    const lines = new Set([plain(pin.address), plain(pin.road)].filter(Boolean));
+    const byText = only(
+      favs
+        .filter((f) => lines.has(plain(f.display1)) || lines.has(plain(f.display2)))
+        .map((f) => f.key),
+    );
+    if (byText) return byText;
+    const numbers = (text: unknown) => (plain(text).match(/\d+(?:-\d+)?/g) ?? []).join(" ");
+    const cardNumbers = [numbers(pin.address), numbers(pin.road)].filter(Boolean);
+    return only(
+      favs
+        .filter((f) => {
+          const own = [numbers(f.display1), numbers(f.display2)].filter(Boolean);
+          return own.length > 0 && own.every((n) => cardNumbers.includes(n));
+        })
+        .map((f) => f.key),
+    );
   }
 
   function placeKakao(entry: CachedRead, key: string): PlaceKakao {

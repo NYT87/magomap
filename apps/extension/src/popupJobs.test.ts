@@ -272,6 +272,58 @@ describe("an address pin (no place id)", () => {
     });
   });
 
+  // As Kakao stored her 구월동 1285 favourite: in English, with its own point.
+  const english = {
+    seq: 7,
+    key: "J149809285",
+    type: "ADDRESS",
+    display1: "1285 Guwol-dong, Namdong-gu, Incheon",
+    display2: "764 Hogupo-ro",
+    memo: "",
+    color: "01",
+    x: 437860,
+    y: 1097600,
+  };
+  const card1285 = { address: "인천 남동구 구월동 1285", road: "인천 남동구 호구포로 764" };
+
+  it("is matched by the clicked point, whatever language the favourite is in", async () => {
+    const { jobs } = setup({
+      place: { ...card1285, x: 437863, y: 1097602 },
+      reads: [readOf({ "0": [], "11": [english, addressFav], "12": [], "13": [], "14": [] })],
+    });
+    expect((await jobs.state(TAB)).place).toEqual({
+      key: "J149809285",
+      title: "인천 남동구 구월동 1285",
+    });
+  });
+
+  it("without a point, an English favourite matches by the numbers on both lines", async () => {
+    const { jobs } = setup({
+      place: card1285,
+      reads: [readOf({ "11": [english], "12": [], "13": [], "14": [] })],
+    });
+    expect((await jobs.state(TAB)).place?.key).toBe("J149809285");
+  });
+
+  it("two favourites matching the numbers: neither is guessed", async () => {
+    const twin = { ...english, seq: 8, key: "J999", display1: "1285 Other-dong, Seoul" };
+    const { jobs } = setup({
+      place: card1285,
+      reads: [readOf({ "11": [english, twin], "12": [], "13": [], "14": [] })],
+    });
+    const state = await jobs.state(TAB);
+    expect(state.place).toBeNull();
+    expect(state.unsaved).toBe("인천 남동구 구월동 1285");
+  });
+
+  it("a point far from every favourite falls back to the text", async () => {
+    const { jobs } = setup({
+      place: { ...card, x: 1, y: 1 },
+      reads: [readOf({ "11": [addressFav], "12": [], "13": [], "14": [] })],
+    });
+    expect((await jobs.state(TAB)).place?.key).toBe("N34923295");
+  });
+
   it("an address in none of her lists shows its name, with nothing to edit", async () => {
     const { jobs } = setup({
       place: card,
