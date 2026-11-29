@@ -15,6 +15,8 @@ export default defineConfig(async () => {
             TEST_MIGRATIONS: migrations,
             KAKAO_REST_API_KEY: "test-rest-key",
             KAKAO_CLIENT_SECRET: "test-client-secret",
+            KAKAO_EXTENSION_REDIRECT_URIS:
+              "https://eccgkehfioodkgllihgbgkgfcifmghif.chromiumapp.org/kakao",
             SIGNING_SECRET: "s".repeat(48),
             ALLOWED_KAKAO_USER_IDS: "111,222",
             ALLOW_DEV_LOGIN: "true",

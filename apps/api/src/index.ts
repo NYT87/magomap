@@ -29,6 +29,8 @@ app.get("/health", async (c) => {
 app.get("/config", (c) => {
   const config: PublicConfig = {
     kakaoJavascriptKey: c.env.KAKAO_JAVASCRIPT_KEY || null,
+    // Kakao Login's client_id, public in every authorize URL; the extension builds one with it.
+    kakaoRestKey: c.env.KAKAO_REST_API_KEY || null,
     devLoginEnabled: c.env.ALLOW_DEV_LOGIN === "true",
   };
   return c.json(config);

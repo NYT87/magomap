@@ -8,6 +8,8 @@ export interface Me {
 
 export interface PublicConfig {
   kakaoJavascriptKey: string | null;
+  /** Kakao Login's REST key (client_id), for the extension's authorize URL. Never the secret. */
+  kakaoRestKey: string | null;
   devLoginEnabled: boolean;
 }
 

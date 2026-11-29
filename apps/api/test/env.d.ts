@@ -6,6 +6,7 @@ declare namespace Cloudflare {
     KAKAO_REST_API_KEY: string;
     KAKAO_CLIENT_SECRET: string;
     KAKAO_REDIRECT_URI: string;
+    KAKAO_EXTENSION_REDIRECT_URIS: string;
     KAKAO_JAVASCRIPT_KEY: string;
     ALLOWED_KAKAO_USER_IDS: string;
     SIGNING_SECRET: string;
