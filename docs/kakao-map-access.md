@@ -118,3 +118,18 @@ Captured from the owner's browser (a place's colour changed from the colour pick
 
 - Phone edits reaching the endpoint (step 4).
 - The read from a Worker and the multi-day lifetime, both needed before phase 2 (phone sync).
+
+## 8. The selected place (2026-11-29)
+
+Ported from kakao-list's popup (same owner, `apps/extension/src/PopupApp.tsx`, `resolveActiveTabContext` and `findOpenPlaceModalInPage`), which used it in daily use. It still has to be confirmed on today's Kakao Map; magomap's popup checks it when it's first loaded (plan `2026-11-29-kakao-place-popup`, Task 5).
+
+- **A place page** (`https://place.map.kakao.com/<key>`): the key is the URL's first path segment.
+- **A place open on the map** (`https://map.kakao.com/…`): the open place's tooltip has a link to its place page. The first **visible** match of these selectors, in this order, gives the key (the link's first path segment) and the title (the link's text):
+  1. `#view\.mapContainer div.head_tooltip > strong > a.name[href*="place.map.kakao.com/"]`
+  2. `#view\.mapContainer div.head_tooltip a.name[href*="place.map.kakao.com/"]`
+  3. `#view\.mapContainer a.name[data-id="name"][href*="place.map.kakao.com/"]`
+  4. any visible `#view\.mapContainer a[href*="place.map.kakao.com/"]`
+
+  Visible means: not `display: none` or `visibility: hidden`, and a non-zero size.
+- No match, or a key that isn't a Kakao place id (`^[1-9]\d{0,14}$`): no place is selected. The popup never guesses.
+- The tab's URL on `place.map.kakao.com` needs the `activeTab` permission (granted when she opens the popup); `map.kakao.com` is already in the host permissions.
