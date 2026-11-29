@@ -68,6 +68,7 @@ type Route = (body: unknown) => ApiResult;
 function setup(
   o: {
     url?: string;
+    title?: string;
     place?: unknown;
     reads?: ReadAnswer[];
     write?: (r: WriteRequest) => WriteAnswer;
@@ -115,9 +116,8 @@ function setup(
   };
   const bodies: Record<string, unknown[]> = {};
   const deps: JobsDeps = {
-    tabUrl: async (tabId) => {
-      log.push(`url ${tabId}`);
-      return o.url ?? "https://map.kakao.com/";
+    tabInfo: async () => {
+      return { url: o.url ?? "https://map.kakao.com/", title: o.title ?? "" };
     },
     findPlace: async (tabId) => {
       log.push(`find ${tabId}`);
@@ -183,11 +183,7 @@ describe("popup state", () => {
   it("state reads the given tab only", async () => {
     const { jobs, log } = setup();
     await jobs.state(TAB);
-    expect(log.filter((l) => /^(find|read|url) /.test(l))).toEqual([
-      `url ${TAB}`,
-      `find ${TAB}`,
-      `read ${TAB}`,
-    ]);
+    expect(log.filter((l) => /^(find|read) /.test(l))).toEqual([`find ${TAB}`, `read ${TAB}`]);
   });
 
   it("state on a non-Kakao tab is null and reads nothing", async () => {
@@ -244,6 +240,40 @@ describe("popup state", () => {
     expect((await jobs.state(TAB)).kakao).toEqual({ error: "kakao_signed_out" });
     await jobs.state(TAB);
     expect(log.filter((l) => l.startsWith("read")).length).toBe(2);
+  });
+});
+
+describe("a place page (place.map.kakao.com)", () => {
+  const PAGE = `https://place.map.kakao.com/${K}`;
+
+  it("gives the place from its URL and title, and reads in a Kakao Map tab", async () => {
+    const { jobs, log } = setup({ url: PAGE, title: "협재 카페 | 카카오맵" });
+    const state = await jobs.state(TAB);
+    expect(state.place).toEqual({ key: K, title: "협재 카페" });
+    expect(state.kakao).toMatchObject({ lists: [{ folderId: 11 }, { folderId: 12 }] });
+    expect(log).toContain("read kakao");
+    expect(log.some((l) => l.startsWith("find"))).toBe(false);
+    expect(log).not.toContain(`read ${TAB}`);
+  });
+
+  it("edits from a place page read and write in a Kakao Map tab", async () => {
+    const { jobs, log } = setup({ url: PAGE, title: "협재 카페 | 카카오맵" });
+    await jobs.state(TAB);
+    log.length = 0;
+    expect(await jobs.edit(TAB, K, { op: "remove", folderId: 11, seq: 1 })).toEqual({
+      ok: true,
+      synced: true,
+    });
+    expect(log.filter((l) => l.startsWith("write"))).toEqual([
+      "write kakao folder",
+      "write kakao remove",
+      "write kakao folder",
+    ]);
+  });
+
+  it("a page that isn't Kakao Map or a place page gives no place", async () => {
+    const { jobs } = setup({ url: "https://place.map.kakao.com/", title: "" });
+    expect((await jobs.state(TAB)).place).toBeNull();
   });
 });
 

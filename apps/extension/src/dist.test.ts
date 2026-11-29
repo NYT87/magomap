@@ -92,8 +92,10 @@ describe("the built extension", () => {
       expect(manifest.key).toBe(source.key);
       expect(manifest.permissions).toEqual(["scripting", "identity", "storage"]);
       // magomap's API too, so the popup's requests from the worker need no CORS.
+      // place.map.kakao.com only so the popup can read a place page's URL and title.
       expect(manifest.host_permissions).toEqual([
         "https://map.kakao.com/*",
+        "https://place.map.kakao.com/*",
         `${apiOrigin(isDev)}/*`,
       ]);
       expect(manifest.background?.type).toBe("module");

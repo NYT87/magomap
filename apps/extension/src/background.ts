@@ -80,6 +80,8 @@ export type WriteAnswer =
 
 export interface TabInfo {
   id?: number;
+  url?: string;
+  title?: string;
   status?: string;
   lastAccessed?: number;
   /** Memory Saver unloaded it; it won't load again by itself. */
@@ -176,7 +178,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 }
 
 /** Resolves once the tab has finished loading, or rejects after the timeout. */
-function waitForLoad(api: ExtensionApi, tabId: number): Promise<void> {
+function waitForLoad(api: Pick<ExtensionApi, "tabs">, tabId: number): Promise<void> {
   return new Promise((resolve, reject) => {
     const done = (error?: Error) => {
       clearTimeout(timer);
@@ -204,7 +206,7 @@ function waitForLoad(api: ExtensionApi, tabId: number): Promise<void> {
  * tab opened for the job (and closed afterwards). Any failure answers `fallback`.
  */
 async function inKakaoTab<T>(
-  api: ExtensionApi,
+  api: Pick<ExtensionApi, "tabs">,
   run: (tabId: number) => Promise<T>,
   fallback: T,
 ): Promise<T> {
@@ -469,7 +471,7 @@ export interface PopupApi {
       ) => void;
     };
   };
-  tabs: { get: (tabId: number) => Promise<{ url?: string }> };
+  tabs: ExtensionApi["tabs"];
   scripting: {
     executeScript: (injection: {
       target: { tabId: number };
@@ -523,6 +525,13 @@ export function installPopup(
     local: api.storage.local,
     identity: api.identity,
   });
+  // A place page (place.map.kakao.com) runs Kakao's requests in her most recent map.kakao.com
+  // tab, or one opened for the job and closed again, exactly as the sync's reads do.
+  const inTarget = <T>(
+    target: number | "kakao",
+    run: (tabId: number) => Promise<T>,
+    fallback: T,
+  ) => (target === "kakao" ? inKakaoTab(api, run, fallback) : run(target));
   const inject = async (
     tabId: number,
     injection: Omit<Parameters<PopupApi["scripting"]["executeScript"]>[0], "target">,
@@ -535,28 +544,33 @@ export function installPopup(
     return result?.result;
   };
   const jobs = createPopupJobs({
-    tabUrl: async (tabId) => (await api.tabs.get(tabId)).url,
+    tabInfo: async (tabId) => {
+      const tab = await api.tabs.get(tabId);
+      return { url: tab.url, title: tab.title };
+    },
     findPlace: (tabId) => inject(tabId, { func: findSelectedPlaceInPage }, TAB_LOAD_TIMEOUT_MS),
-    readTab: async (tabId) => {
-      try {
-        const result = await inject(tabId, { world: "MAIN", func: readInPage }, READ_TIMEOUT_MS);
-        return isReadResult(result) ? result : UNAVAILABLE;
-      } catch {
-        return UNAVAILABLE;
-      }
-    },
-    writeTab: async (tabId, request) => {
-      try {
-        const result = await inject(
-          tabId,
-          { world: "MAIN", func: writeInPage, args: [request] },
-          WRITE_TIMEOUT_MS,
-        );
-        return writeAnswerOf(request, result);
-      } catch {
-        return WRITE_UNAVAILABLE;
-      }
-    },
+    readTab: (target) =>
+      inTarget(
+        target,
+        async (tabId) => {
+          const result = await inject(tabId, { world: "MAIN", func: readInPage }, READ_TIMEOUT_MS);
+          return isReadResult(result) ? result : UNAVAILABLE;
+        },
+        UNAVAILABLE,
+      ).catch(() => UNAVAILABLE),
+    writeTab: (target, request) =>
+      inTarget(
+        target,
+        async (tabId) => {
+          const result = await inject(
+            tabId,
+            { world: "MAIN", func: writeInPage, args: [request] },
+            WRITE_TIMEOUT_MS,
+          );
+          return writeAnswerOf(request, result);
+        },
+        WRITE_UNAVAILABLE,
+      ).catch(() => WRITE_UNAVAILABLE),
     session: api.storage.session,
     local: api.storage.local,
     setBadge: (text) => api.action.setBadgeText({ text }),

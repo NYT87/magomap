@@ -123,7 +123,7 @@ Captured from the owner's browser (a place's colour changed from the colour pick
 
 Ported from kakao-list's popup (same owner, `apps/extension/src/PopupApp.tsx`, `resolveActiveTabContext` and `findOpenPlaceModalInPage`), which used it in daily use. It still has to be confirmed on today's Kakao Map; magomap's popup checks it when it's first loaded (plan `2026-11-29-kakao-place-popup`, Task 5).
 
-- **A place page** (`https://place.map.kakao.com/<key>`): kakao-list read the key from the URL's first path segment. magomap's popup doesn't use it: reads and writes have to run in a `map.kakao.com` tab, so a place page shows "No place selected".
+- **A place page** (`https://place.map.kakao.com/<key>`): the key is the URL's first path segment, and the name is the tab title before ` | `. Kakao's favourite endpoints answer only on `map.kakao.com`, so the popup then reads and writes in her most recent `map.kakao.com` tab, or one opened in the background for the job and closed again (as the sync's reads do).
 - **A place open on the map** (`https://map.kakao.com/…`): the open place's tooltip has a link to its place page. The first **visible** match of these selectors, in this order, gives the key (the link's first path segment) and the title (the link's text):
   1. `#view\.mapContainer div.head_tooltip > strong > a.name[href*="place.map.kakao.com/"]`
   2. `#view\.mapContainer div.head_tooltip a.name[href*="place.map.kakao.com/"]`
@@ -132,4 +132,4 @@ Ported from kakao-list's popup (same owner, `apps/extension/src/PopupApp.tsx`, `
 
   Visible means: not `display: none` or `visibility: hidden`, and a non-zero size.
 - No match, or a key that isn't a Kakao place id (`^[1-9]\d{0,14}$`): no place is selected. The popup never guesses.
-- The tab's URL is readable because `map.kakao.com` is in the host permissions; no `tabs` or `activeTab` permission is needed.
+- The tab's URL and title are readable because `map.kakao.com` and `place.map.kakao.com` are in the host permissions; no `tabs` or `activeTab` permission is needed.

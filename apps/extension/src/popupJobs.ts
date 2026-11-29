@@ -19,7 +19,7 @@ import type { ReadAnswer, WriteAnswer } from "./background";
 import { type FolderView, foldersOf, listExternalId } from "./kakaoFolders";
 import type { MagomapApi } from "./magomapApi";
 import type { KakaoMapStart, ReadError } from "./readInPage";
-import { placeOfPageResult, type SelectedPlace } from "./selectedPlace";
+import { placeKeyFromUrl, placeOfPageResult, type SelectedPlace } from "./selectedPlace";
 import type { WriteError, WriteRequest } from "./writeList";
 
 interface KeyValue {
@@ -29,12 +29,13 @@ interface KeyValue {
 }
 
 export interface JobsDeps {
-  /** The tab's URL (host permission on map.kakao.com makes it readable). */
-  tabUrl: (tabId: number) => Promise<string | undefined>;
+  /** The tab's URL and title (host permissions on map.kakao.com and place.map.kakao.com). */
+  tabInfo: (tabId: number) => Promise<{ url?: string; title?: string }>;
   /** Runs `findSelectedPlaceInPage` in the tab. */
   findPlace: (tabId: number) => Promise<unknown>;
-  readTab: (tabId: number) => Promise<ReadAnswer>;
-  writeTab: (tabId: number, request: WriteRequest) => Promise<WriteAnswer>;
+  /** Runs in that map.kakao.com tab, or (`"kakao"`) in her most recent one, as the sync does. */
+  readTab: (target: KakaoTarget) => Promise<ReadAnswer>;
+  writeTab: (target: KakaoTarget, request: WriteRequest) => Promise<WriteAnswer>;
   session: KeyValue;
   local: KeyValue;
   setBadge: (text: string) => Promise<void>;
@@ -42,6 +43,13 @@ export interface JobsDeps {
   now: () => number;
   uuid: () => string;
 }
+
+/**
+ * Where Kakao Map's own requests run: the popup's tab when it's map.kakao.com, else (a place
+ * page, place.map.kakao.com) her most recent map.kakao.com tab. Kakao's favourite endpoints only
+ * answer on map.kakao.com.
+ */
+export type KakaoTarget = number | "kakao";
 
 export interface PlaceList {
   folderId: number;
@@ -130,10 +138,20 @@ export function createPopupJobs(d: JobsDeps) {
     await d.setBadge(keys.length > 0 ? "!" : "");
   }
 
+  /** The place open in the popup's tab: on the map, its open tooltip; on a place page, its URL. */
   async function selected(tabId: number): Promise<SelectedPlace | null> {
-    const url = await d.tabUrl(tabId);
-    if (!url || !KAKAO_MAP.test(url)) return null;
-    return placeOfPageResult(await d.findPlace(tabId).catch(() => null));
+    const { url, title } = await d.tabInfo(tabId);
+    if (!url) return null;
+    if (KAKAO_MAP.test(url)) return placeOfPageResult(await d.findPlace(tabId).catch(() => null));
+    const key = placeKeyFromUrl(url);
+    // The page's title is "<name> | 카카오맵".
+    return key ? { key, title: (title ?? "").split(" | ")[0]?.trim().slice(0, 200) ?? "" } : null;
+  }
+
+  async function targetOf(tabId: number): Promise<KakaoTarget | null> {
+    const { url } = await d.tabInfo(tabId);
+    if (url && KAKAO_MAP.test(url)) return tabId;
+    return url && placeKeyFromUrl(url) ? "kakao" : null;
   }
 
   async function read(tabId: number, fresh: boolean): Promise<CachedRead | { error: ReadError }> {
@@ -143,7 +161,9 @@ export function createPopupJobs(d: JobsDeps) {
       if (cached && d.now() - cached.readAt < READ_MAX_AGE_MS) return cached;
     }
     const readAt = d.now();
-    const answer = await d.readTab(tabId);
+    const target = await targetOf(tabId);
+    if (target === null) return { error: "kakao_unavailable" };
+    const answer = await d.readTab(target);
     if (!answer.ok) return { error: answer.error === "busy" ? "kakao_unavailable" : answer.error };
     const entry: CachedRead = { readAt, start: answer.start, favorites: answer.favorites };
     await d.session.set({ [cacheKey]: entry });
@@ -254,7 +274,9 @@ export function createPopupJobs(d: JobsDeps) {
     folderId: number,
   ): Promise<CachedRead | { error: ReadError }> {
     const readAt = d.now();
-    const answer = await d.writeTab(tabId, { op: "folder", folderId });
+    const target = await targetOf(tabId);
+    if (target === null) return { error: "kakao_unavailable" };
+    const answer = await d.writeTab(target, { op: "folder", folderId });
     if (!answer.ok) {
       return {
         error: answer.error === "kakao_signed_out" ? "kakao_signed_out" : "kakao_unavailable",
@@ -403,7 +425,12 @@ export function createPopupJobs(d: JobsDeps) {
 
       // Pending before the write: if anything stops after Kakao changed, the next open retries.
       await setPending(key, true);
-      const written = await d.writeTab(tabId, request);
+      const where = await targetOf(tabId);
+      if (where === null) {
+        await setPending(key, false);
+        return { ok: false, error: "invalid" };
+      }
+      const written = await d.writeTab(where, request);
       if (!written.ok) {
         await setPending(key, false);
         if (written.error === "note_changed") {

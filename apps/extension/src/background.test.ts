@@ -131,7 +131,7 @@ describe("the toolbar button", () => {
 describe("the popup's messages", () => {
   const POPUP = "chrome-extension://eccgkehfioodkgllihgbgkgfcifmghif/popup.html";
 
-  function popupStub() {
+  function popupStub(o: { url?: string; title?: string; kakaoTabs?: TabInfo[] } = {}) {
     let listener:
       | ((
           m: unknown,
@@ -151,7 +151,7 @@ describe("the popup's messages", () => {
         },
       };
     };
-    const executeScript = vi.fn(async () => [{ result: null }]);
+    const executeScript = vi.fn(async (_: { target: { tabId: number } }) => [{ result: null }]);
     const api: PopupApi = {
       runtime: {
         id: "eccgkehfioodkgllihgbgkgfcifmghif",
@@ -162,7 +162,18 @@ describe("the popup's messages", () => {
           },
         },
       },
-      tabs: { get: async () => ({ url: "https://example.com/" }) },
+      tabs: {
+        get: async (tabId) => ({
+          id: tabId,
+          status: "complete",
+          url: o.url ?? "https://example.com/",
+          title: o.title ?? "",
+        }),
+        query: async () => o.kakaoTabs ?? [],
+        create: async () => ({ id: 99, status: "complete" }),
+        remove: async () => {},
+        onUpdated: { addListener: () => {}, removeListener: () => {} },
+      },
       scripting: { executeScript },
       storage: { session: kv(), local: kv() },
       identity: {
@@ -205,6 +216,23 @@ describe("the popup's messages", () => {
       ),
     ).toEqual({ signedIn: false, place: null, kakao: null, pending: false });
     expect(executeScript).not.toHaveBeenCalled();
+  });
+
+  it("a place page's state reads in her most recent Kakao Map tab", async () => {
+    const { send, executeScript } = popupStub({
+      url: "https://place.map.kakao.com/26338954",
+      title: "협재 카페 | 카카오맵",
+      kakaoTabs: [
+        { id: 4, status: "complete", lastAccessed: 10 },
+        { id: 5, status: "complete", lastAccessed: 20 },
+      ],
+    });
+    const state = (await send(
+      { type: "popup.state", tabId: 3 },
+      { id: "eccgkehfioodkgllihgbgkgfcifmghif", url: POPUP },
+    )) as { place: unknown };
+    expect(state.place).toEqual({ key: "26338954", title: "협재 카페" });
+    expect(executeScript.mock.calls.map(([i]) => i.target.tabId)).toEqual([5]);
   });
 
   it("refuses a malformed message", async () => {

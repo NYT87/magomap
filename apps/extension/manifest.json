@@ -29,6 +29,7 @@
     "storage"
   ],
   "host_permissions": [
-    "https://map.kakao.com/*"
+    "https://map.kakao.com/*",
+    "https://place.map.kakao.com/*"
   ]
 }
