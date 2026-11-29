@@ -132,8 +132,15 @@ describe("the popup's messages", () => {
   const POPUP = "chrome-extension://eccgkehfioodkgllihgbgkgfcifmghif/popup.html";
 
   function popupStub(
-    o: { url?: string; title?: string; kakaoTabs?: TabInfo[]; signedIn?: boolean } = {},
+    o: {
+      url?: string;
+      title?: string;
+      kakaoTabs?: TabInfo[];
+      signedIn?: boolean;
+      restKey?: string;
+    } = {},
   ) {
+    let launchedUrl: string | undefined;
     let listener:
       | ((
           m: unknown,
@@ -186,11 +193,20 @@ describe("the popup's messages", () => {
       },
       identity: {
         getRedirectURL: (p) => `https://x.chromiumapp.org/${p}`,
-        launchWebAuthFlow: async () => undefined,
+        launchWebAuthFlow: async ({ url }) => {
+          launchedUrl = url;
+          return undefined;
+        },
       },
       action: { setBadgeText: async () => {} },
     };
-    installPopup(api, { fetch: vi.fn() as unknown as typeof fetch });
+    const fetchStub = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ kakaoRestKey: o.restKey ?? null }), {
+          headers: { "content-type": "application/json" },
+        }),
+    );
+    installPopup(api, { fetch: fetchStub as unknown as typeof fetch });
     const send = (message: unknown, sender: { id?: string; url?: string }) =>
       new Promise<unknown>((resolve) => {
         let answered = false;
@@ -200,7 +216,7 @@ describe("the popup's messages", () => {
         });
         if (open !== true && !answered) resolve(undefined);
       });
-    return { send, executeScript };
+    return { send, executeScript, launched: () => launchedUrl };
   }
 
   it("internal messages from anything but the popup get no answer", async () => {
@@ -269,6 +285,15 @@ describe("the popup's messages", () => {
     expect(
       await send({ type: "popup.account" }, { id: "eccgkehfioodkgllihgbgkgfcifmghif", url: POPUP }),
     ).toEqual({ ok: false, error: "signed_out", version: "0.1.9" });
+  });
+
+  it("signing in with another account asks Kakao which account", async () => {
+    const { send, launched } = popupStub({ restKey: "rest-key" });
+    await send(
+      { type: "popup.signIn", otherAccount: true },
+      { id: "eccgkehfioodkgllihgbgkgfcifmghif", url: POPUP },
+    );
+    expect(new URL(launched() ?? "https://x/").searchParams.get("prompt")).toBe("login");
   });
 
   it("refuses a malformed message", async () => {

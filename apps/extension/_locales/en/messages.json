@@ -166,5 +166,17 @@
   },
   "signInFirst": {
     "message": "Sign in with Kakao to see your lists and notes for places on Kakao Map."
+  },
+  "useOtherAccount": {
+    "message": "Use another Kakao account"
+  },
+  "accountMismatchBoth": {
+    "message": "Kakao Map here is signed in as {map}, but your magomap is linked to {bound}. Kakao Map edits still save, but magomap can't follow."
+  },
+  "accountNotLinked": {
+    "message": "This magomap account has no Kakao Map linked yet. Run Sync from Kakao Map in magomap once."
+  },
+  "accountTaken": {
+    "message": "This Kakao Map is linked to another magomap account."
   }
 }

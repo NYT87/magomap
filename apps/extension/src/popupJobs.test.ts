@@ -205,6 +205,30 @@ describe("popup state", () => {
     expect(log.some((l) => l.startsWith("find") || l.startsWith("read"))).toBe(false);
   });
 
+  it("says when the tab's Kakao Map isn't the one linked to the extension's magomap account", async () => {
+    const issue = {
+      error: "kakao_account_mismatch",
+      account: { nickname: "지은", idTail: "ab12" },
+      bound: { nickname: "수지", idTail: "cd34" },
+    };
+    const { jobs } = setup({
+      routes: {
+        "POST /api/import/kakao-map/account": () => ({ ok: true, status: 409, body: issue }),
+      },
+    });
+    expect((await jobs.state(TAB)).accountIssue).toEqual(issue);
+  });
+
+  it("no account issue when they match, or when magomap can't be reached", async () => {
+    expect((await setup().jobs.state(TAB)).accountIssue).toBeUndefined();
+    const { jobs } = setup({
+      routes: {
+        "POST /api/import/kakao-map/account": () => ({ ok: false, error: "unavailable" }),
+      },
+    });
+    expect((await jobs.state(TAB)).accountIssue).toBeUndefined();
+  });
+
   it("state on a non-Kakao tab is null and reads nothing", async () => {
     const { jobs, log } = setup({ url: "https://example.com/" });
     expect(await jobs.state(TAB)).toEqual({

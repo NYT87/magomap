@@ -107,6 +107,45 @@ describe("the popup", () => {
     expect(sent.some((m) => m.type === "popup.signIn")).toBe(true);
   });
 
+  it("a Kakao Map not linked to the extension's account shows both, and a way to use another account", async () => {
+    const { api, sent } = stub({
+      "popup.state": placeState({
+        accountIssue: {
+          error: "kakao_account_mismatch",
+          account: { nickname: "지은", idTail: "ab12" },
+          bound: { nickname: "수지", idTail: "cd34" },
+        },
+      }),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+      "popup.signIn": { ok: true },
+    });
+    await startPopup(document, api);
+    await flush();
+    const warning = document.querySelector(".account-issue")?.textContent ?? "";
+    expect(warning).toContain("지은 (…ab12)");
+    expect(warning).toContain("수지 (…cd34)");
+    button(en.useOtherAccount.message)?.click();
+    await flush();
+    expect(sent.find((m) => m.type === "popup.signIn")).toEqual({
+      type: "popup.signIn",
+      otherAccount: true,
+    });
+  });
+
+  it("a magomap account with no Kakao Map linked yet says to sync once", async () => {
+    const { api } = stub({
+      "popup.state": placeState({
+        accountIssue: { error: "kakao_account_unconfirmed", account: { idTail: "ab12" } },
+      }),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+    });
+    await startPopup(document, api);
+    await flush();
+    expect(document.querySelector(".account-issue")?.textContent).toContain(
+      en.accountNotLinked.message,
+    );
+  });
+
   it("the header has the status on the left and an account button on the right", async () => {
     const { api } = stub({
       "popup.state": placeState(),

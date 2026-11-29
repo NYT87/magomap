@@ -75,7 +75,8 @@ export function createMagomapApi(d: MagomapDeps) {
     return isSession(stored) ? stored : null;
   }
 
-  async function signIn(): Promise<SignInResult> {
+  /** `otherAccount`: Kakao asks which account, instead of reusing the browser's Kakao login. */
+  async function signIn(o: { otherAccount?: boolean } = {}): Promise<SignInResult> {
     let restKey: unknown;
     try {
       const config = await d.fetch(url("/api/config"), timed());
@@ -92,6 +93,8 @@ export function createMagomapApi(d: MagomapDeps) {
     authorize.searchParams.set("redirect_uri", redirectUri);
     authorize.searchParams.set("response_type", "code");
     authorize.searchParams.set("state", state);
+    // Kakao Login's prompt=login, as the web app's "A different Kakao account".
+    if (o.otherAccount) authorize.searchParams.set("prompt", "login");
 
     let returned: string | undefined;
     try {

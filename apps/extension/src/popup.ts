@@ -5,7 +5,7 @@
  * set as text, never as HTML. Typed text is kept as a draft per place until it's saved.
  */
 import "./popup.css";
-import type { AccountAnswer, EditAnswer, MagomapPart, PopupState } from "./popupJobs";
+import type { AccountAnswer, AccountIssue, EditAnswer, MagomapPart, PopupState } from "./popupJobs";
 
 /** magomap's origin for this build (vite.config.ts `define`, from origins.ts's apiOrigin). */
 declare const __MAGOMAP_ORIGIN__: string;
@@ -532,6 +532,40 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
       footer,
     );
     if (state.pending) showWarning(key);
+    if (state.accountIssue) showAccountIssue(state.accountIssue);
+  }
+
+  /**
+   * The tab's Kakao Map isn't the one linked to the extension's magomap account: names both,
+   * and offers signing the extension in with another Kakao account (Kakao asks which).
+   */
+  function showAccountIssue(issue: AccountIssue) {
+    const named = (a?: { nickname?: string; idTail: string }) =>
+      a ? `${a.nickname ? `${a.nickname} ` : ""}(…${a.idTail})` : "";
+    const message =
+      issue.error === "kakao_account_mismatch"
+        ? t("accountMismatchBoth")
+            .replace("{map}", named(issue.account))
+            .replace("{bound}", named(issue.bound))
+        : issue.error === "kakao_account_unconfirmed"
+          ? t("accountNotLinked")
+          : t("accountTaken");
+    main.prepend(
+      el(
+        "div",
+        { className: "warning account-issue" },
+        el("p", { textContent: message }),
+        button(t("useOtherAccount"), async () => {
+          const answer = await send<{ ok: boolean; error?: string }>({
+            type: "popup.signIn",
+            otherAccount: true,
+          });
+          if (answer?.ok) await render();
+          else if (answer?.error === "not_invited") say(t("notInvited"));
+          else if (answer?.error !== "cancelled") say(t("magomapUnavailable"));
+        }),
+      ),
+    );
   }
 
   /** The account page: who she is, which Kakao account the extension uses, and signing out. */

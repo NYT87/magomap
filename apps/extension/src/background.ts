@@ -593,7 +593,7 @@ export function installPopup(
       case "popup.account":
         return jobs.account();
       case "popup.signIn":
-        return magomap.signIn();
+        return magomap.signIn({ otherAccount: m.otherAccount === true });
       case "popup.signOut":
         return magomap.signOut().then(() => ({ ok: true }));
       case "popup.edit": {
