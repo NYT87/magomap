@@ -145,7 +145,7 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
     main.prepend(warning);
   }
 
-  function kakaoSection(state: PopupState, key: string): HTMLElement {
+  async function kakaoSection(state: PopupState, key: string): Promise<HTMLElement> {
     const section = el(
       "section",
       { className: "kakao" },
@@ -181,43 +181,54 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
       li.append(memo);
       if (item.own) {
         const actions = el("div", { className: "actions" });
-        actions.append(
-          button(t("editNote"), () => {
-            const area = el("textarea");
-            area.value = item.memo;
-            area.maxLength = 5000;
-            const form = el(
+        // Her text is kept per list item until it's saved: the popup closes when she clicks
+        // the map, and a failed save (or a note changed in Kakao Map) re-renders the list.
+        const draftName = `note:${item.folderId}:${item.seq}`;
+        const draftKey = `draft:${key}:${draftName}`;
+        const openEditor = async (initial: string) => {
+          const area = el("textarea");
+          area.value = initial;
+          area.maxLength = 5000;
+          area.addEventListener("input", () => {
+            void api.storage.session.set({ [draftKey]: area.value });
+          });
+          const form = el(
+            "div",
+            { className: "edit" },
+            field(t("noteLabel"), area),
+            el(
               "div",
-              { className: "edit" },
-              field(t("noteLabel"), area),
-              el(
-                "div",
-                { className: "actions" },
-                button(
-                  t("save"),
-                  async () => {
-                    say(t("saving"));
-                    const edit = {
-                      op: "note",
-                      folderId: item.folderId,
-                      seq: item.seq,
-                      note: area.value,
-                      expected: item.memo,
-                    };
-                    await afterEdit(
-                      key,
-                      await send<EditAnswer>({ type: "popup.edit", tabId, key, edit }),
-                    );
-                  },
-                  "primary",
-                ),
-                button(t("cancel"), () => form.replaceWith(memo, actions)),
+              { className: "actions" },
+              button(
+                t("save"),
+                async () => {
+                  say(t("saving"));
+                  await api.storage.session.set({ [draftKey]: area.value });
+                  const edit = {
+                    op: "note",
+                    folderId: item.folderId,
+                    seq: item.seq,
+                    note: area.value,
+                    // The note as Kakao has it now (shown above): a newer one stops the save.
+                    expected: item.memo,
+                  };
+                  const answer = await send<EditAnswer>({ type: "popup.edit", tabId, key, edit });
+                  if (answer?.ok) await clearDraft(key, draftName);
+                  await afterEdit(key, answer);
+                },
+                "primary",
               ),
-            );
-            memo.replaceWith(form);
-            actions.remove();
-            area.focus();
-          }),
+              button(t("cancel"), async () => {
+                await clearDraft(key, draftName);
+                form.replaceWith(actions);
+              }),
+            ),
+          );
+          actions.replaceWith(form);
+          area.focus();
+        };
+        actions.append(
+          button(t("editNote"), () => void openEditor(item.memo)),
           button(t("remove"), async () => {
             if (!globalThis.confirm?.(t("removeConfirm"))) return;
             say(t("saving"));
@@ -226,6 +237,8 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
           }),
         );
         li.append(actions);
+        const draft = (await api.storage.session.get(draftKey))[draftKey];
+        if (typeof draft === "string") await openEditor(draft);
       }
       list.append(li);
     }
@@ -282,7 +295,13 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
     const title = await drafted(el("input", { type: "text", id: "link-title" }), key, "linkTitle");
     const diary = await drafted(el("textarea", { id: "diary-body" }), key, "diary");
     const visited = el("input", { type: "date", id: "visited-on" });
-    visited.value = new Date().toISOString().slice(0, 10);
+    // Today where she is (toISOString would give the UTC date: yesterday before 09:00 in Korea).
+    const today = new Date();
+    visited.value = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0"),
+    ].join("-");
     const added = async (answer: { ok: boolean; error?: string }, names: string[]) => {
       if (answer?.ok) {
         for (const name of names) await clearDraft(key, name);
@@ -425,7 +444,7 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
     );
     main.replaceChildren(
       el("h1", { textContent: state.place.title || key }),
-      kakaoSection(state, key),
+      await kakaoSection(state, key),
       await magomapSection(state, key),
       footer,
     );

@@ -42,6 +42,7 @@ function readOf(favorites: Record<string, unknown[]>): ReadAnswer {
       counts: folders.map((f) => ({
         folderid: f.folderid,
         itemCount: favorites[String(f.folderid)]?.length ?? 0,
+        ...(f.folderid === 11 ? { firstDisplay2: "제주 한림읍" } : {}),
       })),
     },
     favorites,
@@ -78,7 +79,6 @@ function setup(
   const reads = [
     ...(o.reads ?? [readOf({ "11": [fav(1, K, "a")], "12": [fav(2, K)], "13": [], "14": [] })]),
   ];
-  let lastRead = reads[0] as ReadAnswer;
   const session = memory();
   const local = memory();
   const badge: string[] = [];
@@ -125,13 +125,8 @@ function setup(
     },
     readTab: async (tabId) => {
       log.push(`read ${tabId}`);
-      lastRead =
-        reads.length > 1
-          ? (reads.shift() as ReadAnswer)
-          : lastRead === reads[0]
-            ? (reads[0] as ReadAnswer)
-            : lastRead;
-      return lastRead;
+      // Each read takes the next answer; the last one repeats.
+      return (reads.length > 1 ? reads.shift() : reads[0]) as ReadAnswer;
     },
     writeTab: async (tabId, request) => {
       log.push(`write ${tabId} ${request.op}`);
@@ -245,6 +240,7 @@ describe("Kakao edits", () => {
       await jobs.edit(TAB, K, { op: "note", folderId: 11, seq: 1, note: "b", expected: "a" }),
     ).toEqual({ ok: true, synced: true });
     expect(log).toEqual([
+      `read ${TAB}`,
       "POST /api/import/kakao-map/account",
       "POST /api/kakao-notes check",
       `write ${TAB} note`,
@@ -275,7 +271,8 @@ describe("Kakao edits", () => {
     expect(
       (await jobs.edit(TAB, K, { op: "note", folderId: 11, seq: 1, note: "b", expected: "a" })).ok,
     ).toBe(true);
-    expect(log.slice(0, 4)).toEqual([
+    expect(log.slice(0, 5)).toEqual([
+      `read ${TAB}`,
       "POST /api/import/kakao-map/account",
       "POST /api/kakao-notes check",
       "POST /api/import/kakao-map/place",
@@ -291,7 +288,8 @@ describe("Kakao edits", () => {
       ok: false,
       error: "not_owner",
     });
-    expect(log).toEqual([]);
+    // Only the fresh read of the tab: no magomap call, nothing written to Kakao.
+    expect(log).toEqual([`read ${TAB}`]);
   });
 
   it("a mismatched Kakao account refuses the edit and nothing is written to Kakao", async () => {
@@ -373,6 +371,38 @@ describe("Kakao edits", () => {
     expect(pendingAtWrite).toEqual([K]);
   });
 
+  it("an edit reads the tab fresh before the account check, so a switched account is caught", async () => {
+    const other = readOf({ "11": [fav(1, K, "a")], "12": [], "13": [], "14": [] });
+    if (other.ok) {
+      other.start.folders = folders.map((f) => ({ ...f, kakao_map_user_id: "km-other" }));
+    }
+    const { jobs, bodies } = setup({
+      reads: [readOf({ "11": [fav(1, K, "a")], "12": [], "13": [], "14": [] }), other],
+    });
+    await jobs.state(TAB);
+    await jobs.edit(TAB, K, { op: "remove", folderId: 11, seq: 1 });
+    const checked = bodies["POST /api/import/kakao-map/account"]?.[0] as {
+      folders: { kakao_map_user_id?: string }[];
+    };
+    expect(checked.folders[0]?.kakao_map_user_id).toBe("km-other");
+  });
+
+  it("a failed read after the write keeps pending, and the next state never syncs from the read before the edit", async () => {
+    const before = readOf({ "11": [fav(1, K, "a")], "12": [], "13": [], "14": [] });
+    const failed: ReadAnswer = { ok: false, error: "kakao_unavailable" };
+    const { jobs, local, log, session } = setup({ reads: [before, before, failed] });
+    await jobs.state(TAB);
+    expect(await jobs.edit(TAB, K, { op: "remove", folderId: 11, seq: 1 })).toEqual({
+      ok: true,
+      synced: false,
+    });
+    expect(session.data[`read:${TAB}`]).toBeUndefined();
+    log.length = 0;
+    await jobs.state(TAB);
+    expect(log).not.toContain("POST /api/import/kakao-map/place");
+    expect(local.data.pending).toEqual([K]);
+  });
+
   it("a Kakao write that fails leaves nothing pending", async () => {
     const { jobs, local, badge } = setup({
       write: () => ({ ok: false, error: "kakao_unavailable" }),
@@ -406,6 +436,7 @@ describe("Kakao edits", () => {
       key: K,
       folders,
       favorites: { "11": [fav(1, K)], "12": [fav(2, K)] },
+      counts: [{ folderid: 11, firstDisplay2: "제주 한림읍" }, { folderid: 12 }],
       covered: [11, 12, 13, 14],
       readAgeMs: 0,
     });

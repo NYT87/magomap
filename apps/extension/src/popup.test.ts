@@ -194,6 +194,113 @@ describe("the popup", () => {
     expect(document.querySelector<HTMLTextAreaElement>("#diary-body")?.value).toBe("다음엔 저녁에");
   });
 
+  const typeNote = async (value: string) => {
+    button(en.editNote.message)?.click();
+    const area = document.querySelector<HTMLTextAreaElement>("li[data-folder='11'] textarea");
+    if (area) {
+      area.value = value;
+      area.dispatchEvent(new Event("input"));
+    }
+    await flush();
+  };
+  const noteArea = () =>
+    document.querySelector<HTMLTextAreaElement>("li[data-folder='11'] textarea");
+
+  it("a typed list note survives closing and reopens in its editor", async () => {
+    const answers = {
+      "popup.state": placeState(),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+    };
+    const first = stub(answers);
+    await startPopup(document, first.api);
+    await flush();
+    await typeNote("바다 보이는 자리");
+    document.body.innerHTML = "";
+    await startPopup(document, stub(answers, first.store).api);
+    await flush();
+    expect(noteArea()?.value).toBe("바다 보이는 자리");
+  });
+
+  it("a failed note save keeps her text", async () => {
+    const { api } = stub({
+      "popup.state": placeState(),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+      "popup.edit": { ok: false, error: "kakao_unavailable" },
+    });
+    await startPopup(document, api);
+    await flush();
+    await typeNote("바다 보이는 자리");
+    button(en.save.message)?.click();
+    await flush();
+    await flush();
+    expect(noteArea()?.value).toBe("바다 보이는 자리");
+    expect(text()).toContain(en.editFailed.message);
+  });
+
+  it("a note changed in Kakao Map keeps her text and shows the newer note beside it", async () => {
+    let states = 0;
+    const newer = placeState();
+    if (newer.kakao && "lists" in newer.kakao && newer.kakao.lists[0]) {
+      newer.kakao.lists[0].memo = "남편이 바꾼 메모";
+    }
+    const { api, sent } = stub({
+      "popup.state": () => (states++ === 0 ? placeState() : newer),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+      "popup.edit": { ok: false, error: "note_changed", current: "남편이 바꾼 메모" },
+    });
+    await startPopup(document, api);
+    await flush();
+    await typeNote("바다 보이는 자리");
+    button(en.save.message)?.click();
+    await flush();
+    await flush();
+    expect(noteArea()?.value).toBe("바다 보이는 자리");
+    expect(document.querySelector("li[data-folder='11']")?.textContent).toContain(
+      "남편이 바꾼 메모",
+    );
+    button(en.save.message)?.click();
+    await flush();
+    const edits = sent.filter((m) => m.type === "popup.edit");
+    expect((edits[1]?.edit as { expected?: string } | undefined)?.expected).toBe(
+      "남편이 바꾼 메모",
+    );
+  });
+
+  it("a saved note's draft is cleared", async () => {
+    const { api, store } = stub({
+      "popup.state": placeState(),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+      "popup.edit": { ok: true, synced: true },
+    });
+    await startPopup(document, api);
+    await flush();
+    await typeNote("바다 보이는 자리");
+    button(en.save.message)?.click();
+    await flush();
+    await flush();
+    expect(Object.keys(store).filter((k) => k.includes(":note:"))).toEqual([]);
+  });
+
+  it("the visit date defaults to today where she is, not in UTC", async () => {
+    const tz = process.env.TZ;
+    process.env.TZ = "Asia/Seoul";
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // 08:30 in Seoul on the 29th is still the 28th in UTC.
+    vi.setSystemTime(new Date("2026-11-28T23:30:00Z"));
+    try {
+      const { api } = stub({
+        "popup.state": placeState(),
+        "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+      });
+      await startPopup(document, api);
+      await flush();
+      expect(document.querySelector<HTMLInputElement>("#visited-on")?.value).toBe("2026-11-29");
+    } finally {
+      vi.useRealTimers();
+      process.env.TZ = tz;
+    }
+  });
+
   it("link and note text render as text", async () => {
     const { api } = stub({
       "popup.state": placeState({

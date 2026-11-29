@@ -60,6 +60,7 @@ async function fullSync(user: string, cookie: string, favorites: Record<number, 
       counts: folders.map((f) => ({
         folderid: f.folderid as number,
         itemCount: favorites[f.folderid as number]?.length ?? 0,
+        firstDisplay2: "제주 애월읍",
       })),
       confirmAccount: `km-${user}`,
     }),
@@ -237,6 +238,29 @@ describe("the one-place Kakao sync", () => {
       covered: [F1],
     });
     expect(unknown.status).toBe(400);
+  });
+
+  it("keeps the description a list without a memo takes from its first place", async () => {
+    const cookie = await devLogin("place-9");
+    await fullSync("place-9", cookie, { [F1]: [favorite(1, K)], [F2]: [] });
+    const description = async () =>
+      (
+        await dbFromD1(env.DB)
+          .kysely.selectFrom("lists")
+          .select("description")
+          .where("external_id", "=", String(F1))
+          .executeTakeFirstOrThrow()
+      ).description;
+    expect(await description()).toBe("제주 애월읍");
+    const res = await placeSync(cookie, {
+      key: K,
+      folders: foldersOf("place-9"),
+      favorites: { [F1]: [favorite(1, K, { memo: "n" })] },
+      counts: [{ folderid: F1, firstDisplay2: "제주 애월읍" }],
+      covered: [F1, F2],
+    });
+    expect(res.status).toBe(200);
+    expect(await description()).toBe("제주 애월읍");
   });
 
   it("the full sync's last-run status is unchanged by a place sync", async () => {

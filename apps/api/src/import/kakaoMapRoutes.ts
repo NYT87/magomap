@@ -493,6 +493,19 @@ const placeBody = z.object({
   folders: z.array(z.unknown()).max(2000),
   favorites: z.record(z.string().regex(/^\d{1,16}$/), z.array(z.unknown()).max(20)),
   covered: z.array(z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)).max(2000),
+  /**
+   * The read's first `display2` per folder, as the full sync sends it: a list with no memo takes
+   * its description from it, so a place sync without it would clear that description.
+   */
+  counts: z
+    .array(
+      z.object({
+        folderid: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+        firstDisplay2: z.string().max(LIMITS.importText).optional(),
+      }),
+    )
+    .max(2000)
+    .optional(),
   readAgeMs: z.number().int().min(0).max(3_600_000).optional(),
 });
 kakaoMapRoutes.post("/import/kakao-map/place", (c) =>
@@ -518,7 +531,16 @@ kakaoMapRoutes.post("/import/kakao-map/place", (c) =>
       read = kakaoMapListsToImport(
         {
           folders,
-          counts: favorites.map(([folderid, favs]) => ({ folderid, itemCount: favs.length })),
+          counts: favorites.map(([folderid, favs]) => {
+            const firstDisplay2 = body.data.counts?.find(
+              (c) => c.folderid === folderid,
+            )?.firstDisplay2;
+            return {
+              folderid,
+              itemCount: favs.length,
+              ...(firstDisplay2 === undefined ? {} : { firstDisplay2 }),
+            };
+          }),
         },
         loginId,
       );

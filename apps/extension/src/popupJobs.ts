@@ -193,6 +193,13 @@ export function createPopupJobs(d: JobsDeps) {
         key,
         folders: entry.start.folders,
         favorites,
+        // A list with no memo takes its description from its first place, as in a full sync.
+        counts: entry.start.counts
+          .filter((c) => favorites[String(c.folderid)] !== undefined)
+          .map((c) => ({
+            folderid: c.folderid,
+            ...(c.firstDisplay2 === undefined ? {} : { firstDisplay2: c.firstDisplay2 }),
+          })),
         covered: Object.keys(entry.favorites).map(Number),
         readAgeMs: Math.max(0, d.now() - entry.readAt),
       }),
@@ -211,12 +218,15 @@ export function createPopupJobs(d: JobsDeps) {
     const signedIn = (await d.magomap.session()) !== null;
     const place = await selected(tabId);
     if (!place) return { signedIn, place: null, kakao: null, pending: false };
-    const entry = await read(tabId, o.refresh === true);
-    if ("error" in entry) {
-      return { signedIn, place, kakao: { error: entry.error }, pending: false };
-    }
     let pending = (await pendingKeys()).includes(place.key);
-    if (pending && signedIn) {
+    // A pending retry syncs from a fresh read, never from one taken before the edit; not while
+    // an edit is running (its own sync follows).
+    const retry = pending && signedIn && !working;
+    const entry = await read(tabId, o.refresh === true || retry);
+    if ("error" in entry) {
+      return { signedIn, place, kakao: { error: entry.error }, pending };
+    }
+    if (retry) {
       const synced = await placeSync(place.key, entry);
       if (synced) await setPending(place.key, false);
       pending = !synced;
@@ -238,7 +248,8 @@ export function createPopupJobs(d: JobsDeps) {
     if (working) return { ok: false, error: "busy" };
     working = true;
     try {
-      const entry = await read(tabId, false);
+      // Fresh: the account check and the edit must see the tab's Kakao Map as it is now.
+      const entry = await read(tabId, true);
       if ("error" in entry) return { ok: false, error: entry.error };
       const list = listsOf(entry).find((l) => l.folderId === change.folderId);
       if (!list) return { ok: false, error: "invalid" };
@@ -339,6 +350,8 @@ export function createPopupJobs(d: JobsDeps) {
         }
         return { ok: false, error: written.error };
       }
+      // Kakao changed: the cached read is older than Kakao now, so it can't vouch for anything.
+      await d.session.remove(`read:${tabId}`);
       if (noteIds && change.op === "note") {
         // Records the edit's time, so an older import never puts the old note back.
         await post("/api/kakao-notes", { ...noteIds, note: change.note });
