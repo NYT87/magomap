@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { KAKAO_PLACE_KEY } from "@magomap/domain/providers/kakao";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   findSelectedPlaceInPage,
   isPlaceKey,
@@ -63,6 +63,30 @@ describe("findSelectedPlaceInPage", () => {
     });
   });
 
+  it("adds the clicked address's point from the page's newest address lookup", () => {
+    document.body.innerHTML = `<div id="view.mapContainer"><div class="AddressInfoWindow">
+      <strong data-id="name" class="placename">인천 남동구 구월동 1285</strong></div></div>`;
+    visible(document.querySelector(".placename") as Element);
+    const entries = [
+      "https://map.kakao.com/etc/areaAddressInfo.json?output=JSON&x=1&y=2",
+      "https://map.kakao.com/api/dapi/point/weather?x=9&y=9",
+      "https://map.kakao.com/etc/areaAddressInfo.json?output=JSON&inputCoordSystem=WCONGNAMUL&x=437863&y=1097602",
+    ].map((name) => ({ name }));
+    const spy = vi
+      .spyOn(performance, "getEntriesByType")
+      .mockReturnValue(entries as unknown as PerformanceEntryList);
+    try {
+      expect(findSelectedPlaceInPage()).toEqual({
+        address: "인천 남동구 구월동 1285",
+        road: "",
+        x: 437863,
+        y: 1097602,
+      });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("skips a hidden address card", () => {
     document.body.innerHTML = `<div id="view.mapContainer"><div class="AddressInfoWindow">
       <strong data-id="name" class="placename" style="display:none">숨김</strong></div></div>`;
@@ -94,6 +118,12 @@ describe("placeOfPageResult", () => {
       placeOfPageResult({ address: " 인천 남동구 구월동 1285 ", road: "인천 남동구 호구포로 764" }),
     ).toEqual({ address: "인천 남동구 구월동 1285", road: "인천 남동구 호구포로 764" });
     expect(placeOfPageResult({ address: "" })).toBeNull();
+    expect(placeOfPageResult({ address: "a", x: 437863, y: 1097602.5 })).toEqual({
+      address: "a",
+      x: 437863,
+      y: 1097602.5,
+    });
+    expect(placeOfPageResult({ address: "a", x: "1", y: Number.NaN })).toEqual({ address: "a" });
   });
 
   it("cuts a long title", () => {
@@ -114,6 +144,9 @@ describe("isPlaceKey", () => {
     expect(isPlaceKey("N")).toBe(false);
     expect(isPlaceKey("N12/34")).toBe(false);
     expect(isPlaceKey("x123")).toBe(false);
+    // More address docids seen in her lists.
+    expect(isPlaceKey("RL78230423")).toBe(true);
+    expect(isPlaceKey("L46860250004853524")).toBe(true);
   });
 
   it("agrees with the domain's KAKAO_PLACE_KEY", () => {
@@ -122,6 +155,9 @@ describe("isPlaceKey", () => {
       "26338954",
       "N34923295",
       "J28A",
+      "RL7823",
+      "L4686",
+      "ABCD1",
       "0",
       "N",
       "N-1",

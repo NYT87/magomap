@@ -31,9 +31,10 @@ export function usableNickname(value: unknown): string | undefined {
 
 /**
  * A Kakao place key the app works with: a place id (digits), or an `ADDRESS` favourite's docid
- * (`N…` or `J…`). The extension keeps a copy (selectedPlace.ts `isPlaceKey`, tested against it).
+ * (one or two capitals and digits: `N…`, `J…`, `L…`, `RL…`). The extension keeps a copy
+ * (selectedPlace.ts `isPlaceKey`, tested against it).
  */
-export const KAKAO_PLACE_KEY = /^(?:[1-9]\d{0,14}|[NJ][0-9A-Za-z]{1,40})$/;
+export const KAKAO_PLACE_KEY = /^(?:[1-9]\d{0,14}|[A-Z]{1,2}\d{1,40})$/;
 
 /**
  * Kakao Map's favourite colours, keyed by the favourite's `color` code: exactly the colours its

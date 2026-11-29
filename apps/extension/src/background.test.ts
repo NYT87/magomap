@@ -245,6 +245,16 @@ describe("the popup's messages", () => {
     });
   });
 
+  it("finds the open place in the page's own context (it reads the page's request records)", async () => {
+    const { send, executeScript } = popupStub({ url: "https://map.kakao.com/" });
+    await send(
+      { type: "popup.state", tabId: 3 },
+      { id: "eccgkehfioodkgllihgbgkgfcifmghif", url: POPUP },
+    );
+    const [first] = executeScript.mock.calls[0] ?? [];
+    expect(first).toMatchObject({ target: { tabId: 3 }, world: "MAIN" });
+  });
+
   it("refuses a malformed message", async () => {
     const { send } = popupStub();
     const sender = { id: "eccgkehfioodkgllihgbgkgfcifmghif", url: POPUP };
