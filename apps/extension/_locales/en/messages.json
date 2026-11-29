@@ -142,5 +142,29 @@
   },
   "kakaoNow": {
     "message": "Now in Kakao Map:"
+  },
+  "account": {
+    "message": "Account"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "signedInAs": {
+    "message": "Name in magomap"
+  },
+  "kakaoAccount": {
+    "message": "Kakao account"
+  },
+  "kakaoEnding": {
+    "message": "ending in"
+  },
+  "version": {
+    "message": "Extension version"
+  },
+  "openMagomap": {
+    "message": "Open magomap"
+  },
+  "signInFirst": {
+    "message": "Sign in with Kakao to see your lists and notes for places on Kakao Map."
   }
 }

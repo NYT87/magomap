@@ -47,7 +47,13 @@ export interface JobsDeps {
   magomap: Pick<MagomapApi, "request" | "session" | "signIn" | "signOut">;
   now: () => number;
   uuid: () => string;
+  /** The extension's version, for the account page. */
+  version: string;
 }
+
+export type AccountAnswer =
+  | { ok: true; name: string | null; kakaoTail: string | null; version: string }
+  | { ok: false; error: "signed_out" | "unavailable"; version: string };
 
 /**
  * Where Kakao Map's own requests run: the popup's tab when it's map.kakao.com, else (a place
@@ -316,6 +322,8 @@ export function createPopupJobs(d: JobsDeps) {
 
   async function state(tabId: number, o: { refresh?: boolean } = {}): Promise<PopupState> {
     const signedIn = (await d.magomap.session()) !== null;
+    // Sign-in comes first: nothing in the tab is checked or read until she has signed in.
+    if (!signedIn) return { signedIn, place: null, kakao: null, pending: false };
     const opened = await selected(tabId);
     if (!opened) return { signedIn, place: null, kakao: null, pending: false };
     let place: SelectedPlace;
@@ -632,7 +640,22 @@ export function createPopupJobs(d: JobsDeps) {
     });
   }
 
-  return { state, edit, syncPlace, magomap, addLink, addNote };
+  /** For the account page: who she is in magomap, and which Kakao account the extension uses. */
+  async function account(): Promise<AccountAnswer> {
+    const session = await d.magomap.session();
+    if (!session) return { ok: false, error: "signed_out", version: d.version };
+    const me = await d.magomap.request("/api/me");
+    if (!me.ok) return { ok: false, error: me.error, version: d.version };
+    const name =
+      me.status === 200 && isRecord(me.body) && typeof me.body.displayName === "string"
+        ? me.body.displayName
+        : null;
+    // Only the last 4 digits, as magomap names Kakao accounts elsewhere.
+    const kakaoTail = session.kakaoUserId ? session.kakaoUserId.slice(-4) : null;
+    return { ok: true, name, kakaoTail, version: d.version };
+  }
+
+  return { state, edit, syncPlace, magomap, addLink, addNote, account };
 }
 
 export type PopupJobs = ReturnType<typeof createPopupJobs>;
