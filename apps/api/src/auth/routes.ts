@@ -14,13 +14,19 @@ import { type Context, Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { z } from "zod";
 import type { AppEnv } from "../env";
-import { authorizeUrl, isAllowed, KakaoError, kakaoUserFromCode } from "./kakao";
+import {
+  authorizeUrl,
+  isAllowed,
+  isExtensionRedirect,
+  KakaoError,
+  kakaoUserFromCode,
+} from "./kakao";
 import {
   ACCOUNT_HEADER,
   clearSessionCookie,
   requireSession,
   requireUser,
-  SESSION_COOKIE,
+  sessionTokenOf,
   setSessionCookie,
 } from "./session";
 
@@ -32,7 +38,8 @@ function randomState(): string {
     .join("");
 }
 
-async function signIn(c: Context<AppEnv>, kakaoUserId: string, nickname: string | null) {
+/** Finds or creates the user for a Kakao account and opens a session for them. */
+async function sessionFor(c: Context<AppEnv>, kakaoUserId: string, nickname: string | null) {
   const now = Date.now();
   const { userId } = await findOrCreateUserByIdentity(
     c.var.db,
@@ -42,6 +49,11 @@ async function signIn(c: Context<AppEnv>, kakaoUserId: string, nickname: string 
     now,
   );
   const { token, expiresAt } = await createSession(c.var.db, userId, now);
+  return { token, expiresAt, userId };
+}
+
+async function signIn(c: Context<AppEnv>, kakaoUserId: string, nickname: string | null) {
+  const { token, expiresAt } = await sessionFor(c, kakaoUserId, nickname);
   setSessionCookie(c, token, expiresAt);
 }
 
@@ -81,6 +93,35 @@ authRoutes.get("/auth/kakao/callback", async (c) => {
   // with her Kakao Map nickname, or she types one.
   await signIn(c, kakao.kakaoUserId, null);
   return c.redirect("/", 302);
+});
+
+/**
+ * The extension's sign-in: it ran Kakao Login itself (chrome.identity) and sends the code. The
+ * same exchange, allowlist and user as the web sign-in; the session comes back as a token for
+ * `Authorization: Bearer`, never as a cookie. Only the listed extension redirect URIs are taken.
+ */
+const extensionSignIn = z.object({
+  code: z.string().min(1).max(2000),
+  redirectUri: z.string().min(1).max(500),
+});
+authRoutes.post("/auth/kakao/extension", async (c) => {
+  const body = extensionSignIn.safeParse(await c.req.json().catch(() => null));
+  if (!body.success || !isExtensionRedirect(c.env, body.data.redirectUri)) {
+    return c.json({ error: "invalid" }, 400);
+  }
+  let kakao: Awaited<ReturnType<typeof kakaoUserFromCode>>;
+  try {
+    kakao = await kakaoUserFromCode(c.env, body.data.code, body.data.redirectUri);
+  } catch (error) {
+    if (error instanceof KakaoError) return c.json({ error: "kakao_unavailable" }, 502);
+    throw error;
+  }
+  if (!isAllowed(c.env, kakao.kakaoUserId)) return c.json({ error: "not_invited" }, 403);
+  // Her own Kakao id comes back too: Kakao Map's default list (folder 0) is named with it.
+  return c.json({
+    ...(await sessionFor(c, kakao.kakaoUserId, null)),
+    kakaoUserId: kakao.kakaoUserId,
+  });
 });
 
 authRoutes.post("/auth/dev", async (c) => {
@@ -129,7 +170,7 @@ authRoutes.patch("/me", requireUser, async (c) => {
 });
 
 authRoutes.post("/auth/logout", async (c) => {
-  const token = getCookie(c, SESSION_COOKIE);
+  const token = sessionTokenOf(c)?.token;
   if (token) {
     // A page showing another account (this browser signed in again elsewhere) can't sign this one out.
     const session = await resolveSession(c.var.db, token, Date.now());

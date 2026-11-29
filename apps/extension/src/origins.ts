@@ -18,3 +18,8 @@ export function allowedOrigins(dev: boolean): readonly string[] {
 export function connectableMatches(dev: boolean): string[] {
   return allowedOrigins(dev).map((origin) => `${origin}/*`);
 }
+
+/** The magomap API the extension's popup calls: production, or the local Worker in the dev build. */
+export function apiOrigin(dev: boolean): string {
+  return dev ? DEV_ORIGINS[1] : RELEASE_ORIGINS[0];
+}

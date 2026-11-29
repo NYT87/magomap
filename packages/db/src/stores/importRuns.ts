@@ -1152,6 +1152,8 @@ export async function latestImportRun(db: Db, userId: string): Promise<ImportRun
     .selectFrom("import_runs")
     .selectAll()
     .where("user_id", "=", userId)
+    // A one-place sync (a partial Kakao Map run) isn't a sync she ran: her last sync stays shown.
+    .where(sql<boolean>`NOT (source = 'kakao_map' AND complete = 0)`)
     .orderBy("started_at", "desc")
     .limit(1)
     .executeTakeFirst();
@@ -1202,4 +1204,72 @@ export async function runSnapshot(
     snapshotAt: Number(run.snapshot_at),
     lists,
   };
+}
+
+/** How long a running full sync counts as active (a full sync takes minutes). */
+export const FULL_RUN_ACTIVE_MS = 10 * 60 * 1000;
+
+/**
+ * Whether a full (complete) sync of hers is running and started recently. A one-place sync is
+ * refused then: starting its run would supersede the full sync. A run left running longer than
+ * this was abandoned and blocks nothing (the daily clean-up closes it).
+ */
+export async function activeFullRun(db: Db, userId: string, now: number): Promise<boolean> {
+  const row = await db.kysely
+    .selectFrom("import_runs")
+    .select("id")
+    .where("user_id", "=", userId)
+    .where("status", "=", "running")
+    .where("complete", "=", 1)
+    .where("started_at", ">", now - FULL_RUN_ACTIVE_MS)
+    .executeTakeFirst();
+  return row !== undefined;
+}
+
+/**
+ * The one-place sync's removals: in lists her read covered in full, this place's memberships
+ * the read no longer has are removed at the provider. Only this place, only the given lists she
+ * has access to, never a membership a newer snapshot vouches for. Pending adds live in their own
+ * table and are never touched. Returns how many were marked.
+ */
+export async function removePlaceFromLists(
+  db: Db,
+  userId: string,
+  o: { placeId: string; listIds: string[]; keepItemIds: string[]; snapshotAt: number },
+  now: number,
+): Promise<number> {
+  if (o.listIds.length === 0) return 0;
+  const gone = sql<boolean>`place_id = ${o.placeId}
+    AND ${inJson(db, "list_id", o.listIds)}
+    AND list_id IN (SELECT list_id FROM user_lists WHERE user_id = ${userId} AND removed_at IS NULL AND deleted_at IS NULL)
+    AND removed_at_provider IS NULL
+    AND (provider_snapshot_at IS NULL OR provider_snapshot_at < ${o.snapshotAt})
+    ${o.keepItemIds.length > 0 ? sql`AND NOT ${inJson(db, "id", o.keepItemIds)}` : sql``}`;
+  return withWrite(db, async (ctx) => {
+    const n = Number(
+      (
+        await db.kysely
+          .selectFrom("list_items")
+          .select(sql<number>`count(*)`.as("n"))
+          .where(gone)
+          .executeTakeFirst()
+      )?.n ?? 0,
+    );
+    if (n === 0) return { statements: [], result: 0 };
+    return {
+      statements: [
+        db.kysely
+          .updateTable("list_items")
+          .set({
+            removed_at_provider: now,
+            provider_snapshot_at: o.snapshotAt,
+            updated_at: now,
+            seq: ctx.seq,
+          })
+          .where(gone)
+          .where(ctx.guard),
+      ],
+      result: n,
+    };
+  });
 }

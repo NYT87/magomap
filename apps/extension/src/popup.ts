@@ -1,0 +1,459 @@
+/**
+ * The toolbar popup (issue #98): the place open on Kakao Map, its Kakao lists and notes first,
+ * then its magomap links and diary notes. It only shows and asks; the background worker does
+ * the work (popupJobs.ts), so an edit finishes even after the popup closes. Everything read is
+ * set as text, never as HTML. Typed text is kept as a draft per place until it's saved.
+ */
+import "./popup.css";
+import type { EditAnswer, MagomapPart, PopupState } from "./popupJobs";
+
+/** magomap's origin for this build (vite.config.ts `define`, from origins.ts's apiOrigin). */
+declare const __MAGOMAP_ORIGIN__: string;
+
+/** Kakao Map's favourite colours by code (the domain's KAKAO_PLACE_COLORS; a test keeps them equal). */
+export const COLORS: Record<string, string> = {
+  "01": "#f96061",
+  "02": "#ffc43b",
+  "03": "#ff9340",
+  "04": "#96d147",
+  "05": "#56c07c",
+  "06": "#a088ff",
+  "07": "#e879c5",
+};
+
+interface KeyValue {
+  get: (key: string) => Promise<Record<string, unknown>>;
+  set: (items: Record<string, unknown>) => Promise<void>;
+  remove: (key: string) => Promise<void>;
+}
+
+export interface PopupChrome {
+  runtime: { sendMessage: (message: Record<string, unknown>) => Promise<unknown> };
+  i18n: { getMessage: (key: string) => string };
+  tabs: { query: (q: { active: true; currentWindow: true }) => Promise<{ id?: number }[]> };
+  storage: { session: KeyValue };
+}
+
+const MAGOMAP = __MAGOMAP_ORIGIN__;
+
+export async function startPopup(doc: Document, api: PopupChrome): Promise<void> {
+  const t = (key: string) => api.i18n.getMessage(key) || key;
+  const send = <T>(message: Record<string, unknown>) =>
+    api.runtime.sendMessage(message) as Promise<T>;
+  // The page's language follows the strings Chrome picked, for screen readers.
+  doc.documentElement.lang = t("lang");
+  const [tab] = await api.tabs.query({ active: true, currentWindow: true });
+  const tabId = tab?.id;
+
+  const el = <K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    props: Partial<Record<"className" | "id" | "textContent" | "type", string>> = {},
+    ...children: (Node | null)[]
+  ): HTMLElementTagNameMap[K] => {
+    const node = doc.createElement(tag);
+    Object.assign(node, props);
+    for (const child of children) if (child) node.append(child);
+    return node;
+  };
+  const button = (label: string, onClick: () => void, className = "") => {
+    const b = el("button", { type: "button", textContent: label, className });
+    b.addEventListener("click", onClick);
+    return b;
+  };
+  const field = (
+    label: string,
+    input: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement,
+  ) => {
+    const wrap = el("label", { className: "field" }, el("span", { textContent: label }), input);
+    return wrap;
+  };
+
+  const status = el("p", { className: "status", id: "status" });
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  const main = el("main");
+  doc.body.replaceChildren(main, status);
+  const say = (message: string) => {
+    status.textContent = message;
+  };
+
+  /** A field whose text is kept per place until it's saved. */
+  async function drafted<T extends HTMLInputElement | HTMLTextAreaElement>(
+    input: T,
+    key: string,
+    name: string,
+  ): Promise<T> {
+    const draftKey = `draft:${key}:${name}`;
+    const stored = (await api.storage.session.get(draftKey))[draftKey];
+    if (typeof stored === "string") input.value = stored;
+    input.addEventListener("input", () => {
+      void api.storage.session.set({ [draftKey]: input.value });
+    });
+    return input;
+  }
+  const clearDraft = (key: string, name: string) =>
+    api.storage.session.remove(`draft:${key}:${name}`);
+
+  function editError(answer: Extract<EditAnswer, { ok: false }>): string {
+    switch (answer.error) {
+      case "signed_out":
+        return t("signInHint");
+      case "kakao_account_mismatch":
+      case "kakao_account_unconfirmed":
+      case "kakao_account_taken":
+        return t("accountMismatch");
+      case "kakao_signed_out":
+        return t("kakaoSignedOut");
+      case "note_changed":
+        return t("noteChanged");
+      case "busy":
+        return t("busy");
+      default:
+        return t("editFailed");
+    }
+  }
+
+  async function afterEdit(key: string, answer: EditAnswer) {
+    if (!answer.ok) {
+      say(editError(answer));
+      await render({ refresh: answer.error === "note_changed" });
+      return;
+    }
+    await render();
+    say(answer.synced ? t("saved") : "");
+    if (!answer.synced) showWarning(key);
+  }
+
+  function showWarning(key: string) {
+    const warning = el(
+      "div",
+      { className: "warning" },
+      el("p", { textContent: t("syncWarning") }),
+      button(t("syncPlace"), async () => {
+        say(t("saving"));
+        const answer = await send<{ ok: boolean; synced: boolean }>({
+          type: "popup.syncPlace",
+          tabId,
+          key,
+        });
+        if (answer?.synced) {
+          warning.remove();
+          say(t("synced"));
+        } else say(t("syncWarning"));
+      }),
+    );
+    main.prepend(warning);
+  }
+
+  async function kakaoSection(state: PopupState, key: string): Promise<HTMLElement> {
+    const section = el(
+      "section",
+      { className: "kakao" },
+      el("h2", { textContent: t("yourLists") }),
+    );
+    const kakao = state.kakao;
+    if (!kakao) return section;
+    if ("error" in kakao) {
+      const message =
+        kakao.error === "kakao_signed_out"
+          ? t("kakaoSignedOut")
+          : kakao.error === "kakao_account_unclear"
+            ? t("accountUnclear")
+            : t("kakaoUnavailable");
+      section.append(
+        el("p", { textContent: message }),
+        button(t("retry"), () => void render({ refresh: true })),
+      );
+      return section;
+    }
+    if (kakao.lists.length === 0)
+      section.append(el("p", { className: "muted", textContent: t("notInLists") }));
+    const list = el("ul", { className: "lists" });
+    for (const item of kakao.lists) {
+      const li = el("li");
+      li.dataset.folder = String(item.folderId);
+      const dot = el("span", { className: "dot" });
+      dot.setAttribute("aria-hidden", "true");
+      dot.style.backgroundColor = COLORS[item.color] ?? "var(--border)";
+      li.append(el("div", { className: "row" }, dot, el("strong", { textContent: item.name })));
+      if (!item.own) li.append(el("span", { className: "muted tag", textContent: t("followed") }));
+      const memo = el("p", { className: "memo", textContent: item.memo });
+      li.append(memo);
+      if (item.own) {
+        const actions = el("div", { className: "actions" });
+        // Her text is kept per list item until it's saved: the popup closes when she clicks
+        // the map, and a failed save (or a note changed in Kakao Map) re-renders the list.
+        const draftName = `note:${item.folderId}:${item.seq}`;
+        const draftKey = `draft:${key}:${draftName}`;
+        const openEditor = async (initial: string) => {
+          const area = el("textarea");
+          area.value = initial;
+          area.maxLength = 5000;
+          area.addEventListener("input", () => {
+            void api.storage.session.set({ [draftKey]: area.value });
+          });
+          const form = el(
+            "div",
+            { className: "edit" },
+            field(t("noteLabel"), area),
+            el(
+              "div",
+              { className: "actions" },
+              button(
+                t("save"),
+                async () => {
+                  say(t("saving"));
+                  await api.storage.session.set({ [draftKey]: area.value });
+                  const edit = {
+                    op: "note",
+                    folderId: item.folderId,
+                    seq: item.seq,
+                    note: area.value,
+                    // The note as Kakao has it now (shown above): a newer one stops the save.
+                    expected: item.memo,
+                  };
+                  const answer = await send<EditAnswer>({ type: "popup.edit", tabId, key, edit });
+                  if (answer?.ok) await clearDraft(key, draftName);
+                  await afterEdit(key, answer);
+                },
+                "primary",
+              ),
+              button(t("cancel"), async () => {
+                await clearDraft(key, draftName);
+                form.replaceWith(actions);
+              }),
+            ),
+          );
+          actions.replaceWith(form);
+          area.focus();
+        };
+        actions.append(
+          button(t("editNote"), () => void openEditor(item.memo)),
+          button(t("remove"), async () => {
+            if (!globalThis.confirm?.(t("removeConfirm"))) return;
+            say(t("saving"));
+            const edit = { op: "remove", folderId: item.folderId, seq: item.seq };
+            await afterEdit(key, await send<EditAnswer>({ type: "popup.edit", tabId, key, edit }));
+          }),
+        );
+        li.append(actions);
+        const draft = (await api.storage.session.get(draftKey))[draftKey];
+        if (typeof draft === "string") await openEditor(draft);
+      }
+      list.append(li);
+    }
+    section.append(list);
+    if (kakao.candidates.length > 0) {
+      const select = el("select", { id: "add-to" });
+      for (const c of kakao.candidates) {
+        const option = el("option", { textContent: c.name });
+        option.value = String(c.folderId);
+        select.append(option);
+      }
+      section.append(
+        el(
+          "div",
+          { className: "add" },
+          field(t("addToList"), select),
+          button(t("addTo"), async () => {
+            say(t("saving"));
+            const edit = { op: "add", folderId: Number(select.value) };
+            await afterEdit(key, await send<EditAnswer>({ type: "popup.edit", tabId, key, edit }));
+          }),
+        ),
+      );
+    }
+    return section;
+  }
+
+  async function magomapSection(state: PopupState, key: string): Promise<HTMLElement> {
+    const section = el(
+      "section",
+      { className: "magomap" },
+      el("h2", { textContent: t("magomapPart") }),
+    );
+    if (!state.signedIn) {
+      section.append(
+        el("p", { className: "muted", textContent: t("signInHint") }),
+        button(
+          t("signIn"),
+          async () => {
+            const answer = await send<{ ok: boolean; error?: string }>({ type: "popup.signIn" });
+            if (answer?.ok) await render();
+            else if (answer?.error === "not_invited") say(t("notInvited"));
+            else if (answer?.error !== "cancelled") say(t("magomapUnavailable"));
+          },
+          "primary",
+        ),
+      );
+      return section;
+    }
+    const body = el("div", {}, el("p", { className: "muted", textContent: t("loading") }));
+    section.append(body);
+
+    const url = await drafted(el("input", { type: "url", id: "link-url" }), key, "linkUrl");
+    const title = await drafted(el("input", { type: "text", id: "link-title" }), key, "linkTitle");
+    const diary = await drafted(el("textarea", { id: "diary-body" }), key, "diary");
+    const visited = el("input", { type: "date", id: "visited-on" });
+    // Today where she is (toISOString would give the UTC date: yesterday before 09:00 in Korea).
+    const today = new Date();
+    visited.value = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0"),
+    ].join("-");
+    const added = async (answer: { ok: boolean; error?: string }, names: string[]) => {
+      if (answer?.ok) {
+        for (const name of names) await clearDraft(key, name);
+        await render();
+        say(t("saved"));
+      } else {
+        say(
+          answer?.error === "not_in_magomap"
+            ? t("notInList")
+            : answer?.error === "invalid"
+              ? t("invalid")
+              : answer?.error === "signed_out"
+                ? t("signInHint")
+                : t("magomapUnavailable"),
+        );
+      }
+    };
+    const forms = el(
+      "div",
+      { className: "forms" },
+      el(
+        "div",
+        { className: "add" },
+        field(t("linkUrl"), url),
+        field(t("linkTitle"), title),
+        button(t("addLink"), async () => {
+          say(t("saving"));
+          const message = {
+            type: "popup.addLink",
+            tabId,
+            key,
+            url: url.value.trim(),
+            ...(title.value.trim() ? { title: title.value.trim() } : {}),
+          };
+          await added(await send(message), ["linkUrl", "linkTitle"]);
+        }),
+      ),
+      el(
+        "div",
+        { className: "add" },
+        field(t("diaryBody"), diary),
+        field(t("visitedOn"), visited),
+        button(t("addNote"), async () => {
+          say(t("saving"));
+          const message = {
+            type: "popup.addNote",
+            tabId,
+            key,
+            body: diary.value,
+            ...(visited.value ? { visitedOn: visited.value } : {}),
+          };
+          await added(await send(message), ["diary"]);
+        }),
+      ),
+    );
+    section.append(forms);
+
+    void send<MagomapPart>({ type: "popup.magomap", key }).then((part) => {
+      if (!part?.ok) {
+        body.replaceChildren(
+          el("p", {
+            textContent: part?.error === "signed_out" ? t("signInHint") : t("magomapUnavailable"),
+          }),
+        );
+        return;
+      }
+      const links = el("ul", { className: "links" });
+      for (const link of part.links) {
+        let safe = false;
+        try {
+          safe = ["http:", "https:"].includes(new URL(link.url).protocol);
+        } catch {
+          safe = false;
+        }
+        const label = link.title || link.url;
+        if (safe) {
+          const a = el("a", { textContent: label });
+          a.href = link.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          links.append(el("li", {}, a));
+        } else links.append(el("li", { textContent: label }));
+      }
+      const notes = el("ul", { className: "notes" });
+      for (const note of part.visitNotes) {
+        notes.append(
+          el(
+            "li",
+            {},
+            note.visitedOn ? el("span", { className: "muted", textContent: note.visitedOn }) : null,
+            el("p", { textContent: note.body }),
+          ),
+        );
+      }
+      body.replaceChildren(
+        el("h3", { textContent: t("links") }),
+        part.links.length ? links : el("p", { className: "muted", textContent: t("noLinks") }),
+        el("h3", { textContent: t("diary") }),
+        part.visitNotes.length ? notes : el("p", { className: "muted", textContent: t("noDiary") }),
+      );
+    });
+    return section;
+  }
+
+  async function render(o: { refresh?: boolean } = {}): Promise<void> {
+    if (tabId === undefined) {
+      main.replaceChildren(el("h1", { textContent: t("noPlace") }));
+      return;
+    }
+    if (!main.firstChild)
+      main.replaceChildren(el("p", { className: "muted", textContent: t("reading") }));
+    const state = await send<PopupState>({
+      type: "popup.state",
+      tabId,
+      ...(o.refresh ? { refresh: true } : {}),
+    });
+    if (!state?.place) {
+      main.replaceChildren(
+        el("h1", { textContent: t("noPlace") }),
+        el("p", { className: "muted", textContent: t("noPlaceHint") }),
+      );
+      return;
+    }
+    const key = state.place.key;
+    const open = el("a", { textContent: t("openInMagomap") });
+    open.href = `${MAGOMAP}/places/p_kakao_${key}`;
+    open.target = "_blank";
+    open.rel = "noopener noreferrer";
+    const footer = el(
+      "footer",
+      {},
+      open,
+      button(t("refresh"), () => void render({ refresh: true })),
+      state.signedIn
+        ? button(t("signOut"), async () => {
+            await send({ type: "popup.signOut" });
+            await render();
+          })
+        : null,
+    );
+    main.replaceChildren(
+      el("h1", { textContent: state.place.title || key }),
+      await kakaoSection(state, key),
+      await magomapSection(state, key),
+      footer,
+    );
+    if (state.pending) showWarning(key);
+  }
+
+  await render();
+}
+
+if (typeof chrome !== "undefined" && chrome.runtime?.id && typeof document !== "undefined") {
+  void startPopup(document, chrome as unknown as PopupChrome);
+}

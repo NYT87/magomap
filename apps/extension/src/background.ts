@@ -21,9 +21,15 @@
  *
  * Only magomap's own origins are answered: the list in origins.ts, which the build also writes
  * into the built manifest's `externally_connectable`. Nothing read is ever logged.
+ *
+ * The toolbar popup (issue #98) talks to it through `chrome.runtime.sendMessage` with `popup.*`
+ * messages, answered only for this extension's own popup page (`installPopup`, popupJobs.ts).
  */
+import { createMagomapApi } from "./magomapApi";
 import { DEV_ORIGINS, RELEASE_ORIGINS } from "./origins";
+import { createPopupJobs, type Edit } from "./popupJobs";
 import { type ReadResult, readInPage } from "./readInPage";
+import { findSelectedPlaceInPage } from "./selectedPlace";
 import { type WriteError, type WritePlace, type WriteRequest, writeInPage } from "./writeList";
 
 /**
@@ -59,11 +65,14 @@ const MAX_TEXT = 1000;
 const MAX_COORDINATE = 10_000_000;
 /** At most the folders magomap's own read accepts (`kakaoMapStartSchema`). */
 const MAX_FOLDERS = 2000;
+/** One list's favourites: Kakao's paging guard, 50 pages of 500. */
+const MAX_FAVORITES = 25_000;
 
 export type ReadAnswer = ReadResult | { ok: false; error: "busy" };
 export type PingAnswer = { ok: true; version: string };
 export type WriteAnswer =
   | { ok: true; folders: unknown[] }
+  | { ok: true; folders: unknown[]; favorites: unknown[] }
   | { ok: true; folderId: number }
   | { ok: true; added: number; skipped: number }
   | { ok: true }
@@ -71,6 +80,8 @@ export type WriteAnswer =
 
 export interface TabInfo {
   id?: number;
+  url?: string;
+  title?: string;
   status?: string;
   lastAccessed?: number;
   /** Memory Saver unloaded it; it won't load again by itself. */
@@ -167,7 +178,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 }
 
 /** Resolves once the tab has finished loading, or rejects after the timeout. */
-function waitForLoad(api: ExtensionApi, tabId: number): Promise<void> {
+function waitForLoad(api: Pick<ExtensionApi, "tabs">, tabId: number): Promise<void> {
   return new Promise((resolve, reject) => {
     const done = (error?: Error) => {
       clearTimeout(timer);
@@ -195,7 +206,7 @@ function waitForLoad(api: ExtensionApi, tabId: number): Promise<void> {
  * tab opened for the job (and closed afterwards). Any failure answers `fallback`.
  */
 async function inKakaoTab<T>(
-  api: ExtensionApi,
+  api: Pick<ExtensionApi, "tabs">,
   run: (tabId: number) => Promise<T>,
   fallback: T,
 ): Promise<T> {
@@ -341,7 +352,18 @@ function writeAnswerOf(request: WriteRequest, value: unknown): WriteAnswer {
       ? { ok: true, folders }
       : WRITE_UNAVAILABLE;
   }
-  if (request.op === "color" || request.op === "note") return { ok: true };
+  if (request.op === "folder") {
+    const { folders, favorites } = value;
+    return Array.isArray(folders) &&
+      folders.length <= MAX_FOLDERS &&
+      Array.isArray(favorites) &&
+      favorites.length <= MAX_FAVORITES
+      ? { ok: true, folders, favorites }
+      : WRITE_UNAVAILABLE;
+  }
+  if (request.op === "color" || request.op === "note" || request.op === "remove") {
+    return { ok: true };
+  }
   if (request.op === "create") {
     const id = value.folderId;
     return Number.isSafeInteger(id) && Number(id) > 0
@@ -374,11 +396,6 @@ function write(api: ExtensionApi, request: WriteRequest): Promise<WriteAnswer> {
 
 export function install(api: ExtensionApi): void {
   let working = false;
-
-  // The button has no popup: a click takes her to where the sync is, magomap's Account page.
-  api.action?.onClicked.addListener(() => {
-    void api.tabs.create({ url: `${ALLOWED_ORIGINS[0]}/account`, active: true }).catch(() => {});
-  });
 
   api.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
     // Answer magomap only. Anything else gets no answer at all.
@@ -433,6 +450,197 @@ export function install(api: ExtensionApi): void {
   });
 }
 
+interface KeyValueArea {
+  get: (key: string) => Promise<Record<string, unknown>>;
+  set: (items: Record<string, unknown>) => Promise<void>;
+  remove: (key: string) => Promise<void>;
+}
+
+/** The Chrome APIs the toolbar popup's jobs use (`chrome` in the worker; a stub in tests). */
+export interface PopupApi {
+  runtime: {
+    id: string;
+    getURL: (path: string) => string;
+    onMessage: {
+      addListener: (
+        listener: (
+          message: unknown,
+          sender: { id?: string; url?: string },
+          sendResponse: (response: unknown) => void,
+        ) => boolean | undefined,
+      ) => void;
+    };
+  };
+  tabs: ExtensionApi["tabs"];
+  scripting: {
+    executeScript: (injection: {
+      target: { tabId: number };
+      world?: "MAIN";
+      // Any injected function: `never[]` accepts every parameter list.
+      func: (...args: never[]) => unknown;
+      args?: unknown[];
+    }) => Promise<{ result?: unknown }[]>;
+  };
+  storage: { session: KeyValueArea; local: KeyValueArea };
+  identity: {
+    getRedirectURL: (path: string) => string;
+    launchWebAuthFlow: (details: {
+      url: string;
+      interactive: boolean;
+    }) => Promise<string | undefined>;
+  };
+  action: { setBadgeText: (details: { text: string }) => Promise<void> };
+}
+
+const KEY = /^[1-9]\d{0,14}$/;
+const isTabId = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;
+const isFolderId = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;
+const isSeq = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) > 0;
+
+function parseEdit(value: unknown): Edit | null {
+  if (!isPlainObject(value) || !isFolderId(value.folderId)) return null;
+  const folderId = value.folderId;
+  if (value.op === "add") return { op: "add", folderId };
+  if (!isSeq(value.seq)) return null;
+  if (value.op === "remove") return { op: "remove", folderId, seq: value.seq };
+  if (value.op !== "note") return null;
+  const { note, expected } = value;
+  if (typeof note !== "string" || note.length > MAX_NOTE) return null;
+  if (typeof expected !== "string" || expected.length > MAX_NOTE) return null;
+  return { op: "note", folderId, seq: value.seq, note, expected };
+}
+
+/**
+ * Answers the extension's own toolbar popup (issue #98), and nothing else: the message must
+ * come from this extension's popup page. Each job runs in the tab the popup names.
+ */
+export function installPopup(
+  api: PopupApi,
+  o: { fetch: typeof fetch; now?: () => number; uuid?: () => string },
+): void {
+  const magomap = createMagomapApi({
+    // The dev build talks to the local Worker; the release bundle drops it (a literal condition).
+    origin: import.meta.env.MODE === "development" ? DEV_ORIGINS[1] : RELEASE_ORIGINS[0],
+    fetch: o.fetch,
+    local: api.storage.local,
+    identity: api.identity,
+  });
+  // A place page (place.map.kakao.com) runs Kakao's requests in her most recent map.kakao.com
+  // tab, or one opened for the job and closed again, exactly as the sync's reads do.
+  const inTarget = <T>(
+    target: number | "kakao",
+    run: (tabId: number) => Promise<T>,
+    fallback: T,
+  ) => (target === "kakao" ? inKakaoTab(api, run, fallback) : run(target));
+  const inject = async (
+    tabId: number,
+    injection: Omit<Parameters<PopupApi["scripting"]["executeScript"]>[0], "target">,
+    ms: number,
+  ) => {
+    const [result] = await withTimeout(
+      api.scripting.executeScript({ target: { tabId }, ...injection }),
+      ms,
+    );
+    return result?.result;
+  };
+  const jobs = createPopupJobs({
+    tabInfo: async (tabId) => {
+      const tab = await api.tabs.get(tabId);
+      return { url: tab.url, title: tab.title };
+    },
+    findPlace: (tabId) => inject(tabId, { func: findSelectedPlaceInPage }, TAB_LOAD_TIMEOUT_MS),
+    readTab: (target) =>
+      inTarget(
+        target,
+        async (tabId) => {
+          const result = await inject(tabId, { world: "MAIN", func: readInPage }, READ_TIMEOUT_MS);
+          return isReadResult(result) ? result : UNAVAILABLE;
+        },
+        UNAVAILABLE,
+      ).catch(() => UNAVAILABLE),
+    writeTab: (target, request) =>
+      inTarget(
+        target,
+        async (tabId) => {
+          const result = await inject(
+            tabId,
+            { world: "MAIN", func: writeInPage, args: [request] },
+            WRITE_TIMEOUT_MS,
+          );
+          return writeAnswerOf(request, result);
+        },
+        WRITE_UNAVAILABLE,
+      ).catch(() => WRITE_UNAVAILABLE),
+    session: api.storage.session,
+    local: api.storage.local,
+    setBadge: (text) => api.action.setBadgeText({ text }),
+    magomap,
+    now: o.now ?? Date.now,
+    uuid: o.uuid ?? (() => crypto.randomUUID()),
+  });
+
+  const handle = (m: Record<string, unknown>): Promise<unknown> | unknown => {
+    const invalid = { ok: false, error: "invalid" };
+    const key = typeof m.key === "string" && KEY.test(m.key) ? m.key : null;
+    switch (m.type) {
+      case "popup.state":
+        return isTabId(m.tabId) ? jobs.state(m.tabId, { refresh: m.refresh === true }) : invalid;
+      case "popup.magomap":
+        return key ? jobs.magomap(key) : invalid;
+      case "popup.signIn":
+        return magomap.signIn();
+      case "popup.signOut":
+        return magomap.signOut().then(() => ({ ok: true }));
+      case "popup.edit": {
+        const edit = parseEdit(m.edit);
+        return isTabId(m.tabId) && key && edit ? jobs.edit(m.tabId, key, edit) : invalid;
+      }
+      case "popup.syncPlace":
+        return isTabId(m.tabId) && key ? jobs.syncPlace(m.tabId, key) : invalid;
+      case "popup.addLink": {
+        const { url, title } = m;
+        if (!isTabId(m.tabId) || !key || typeof url !== "string" || url.length > MAX_TEXT * 2) {
+          return invalid;
+        }
+        if (title !== undefined && (typeof title !== "string" || title.length > MAX_TEXT))
+          return invalid;
+        return jobs.addLink(m.tabId, key, url, title);
+      }
+      case "popup.addNote": {
+        const { body, visitedOn } = m;
+        if (!isTabId(m.tabId) || !key || typeof body !== "string" || body.length > MAX_NOTE) {
+          return invalid;
+        }
+        if (
+          visitedOn !== undefined &&
+          (typeof visitedOn !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(visitedOn))
+        ) {
+          return invalid;
+        }
+        return jobs.addNote(m.tabId, key, body, visitedOn);
+      }
+      default:
+        return undefined;
+    }
+  };
+
+  api.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    // Only this extension's own popup page.
+    if (sender.id !== api.runtime.id || sender.url !== api.runtime.getURL("popup.html"))
+      return false;
+    if (!isPlainObject(message)) return false;
+    const answer = handle(message);
+    if (answer === undefined) return false;
+    Promise.resolve(answer)
+      .catch(() => ({ ok: false, error: "unavailable" }))
+      .then(sendResponse);
+    return true;
+  });
+}
+
 if (typeof chrome !== "undefined" && chrome.runtime?.onMessageExternal) {
   install(chrome);
+  if (chrome.runtime.onMessage && chrome.storage && chrome.identity) {
+    installPopup(chrome as unknown as PopupApi, { fetch: (...args) => fetch(...args) });
+  }
 }

@@ -26,6 +26,7 @@ crons = ["17 3 * * *"]
 [env.d1.vars]
 DB_DRIVER = "d1"
 KAKAO_REDIRECT_URI = "https://magomap.jmn8718.workers.dev/api/auth/kakao/callback"
+KAKAO_EXTENSION_REDIRECT_URIS = "https://eccgkehfioodkgllihgbgkgfcifmghif.chromiumapp.org/kakao"
 KAKAO_JAVASCRIPT_KEY = "8b9138ecff36eeb1966216f7b8b1bd1a"
 ALLOWED_KAKAO_USER_IDS = "4897793509,4891281929"
 ALLOW_DEV_LOGIN = "false"
@@ -55,6 +56,7 @@ crons = ["17 3 * * *"]
 [env.postgres.vars]
 DB_DRIVER = "postgres"
 KAKAO_REDIRECT_URI = "http://localhost:8787/api/auth/kakao/callback"
+KAKAO_EXTENSION_REDIRECT_URIS = "https://eccgkehfioodkgllihgbgkgfcifmghif.chromiumapp.org/kakao"
 KAKAO_JAVASCRIPT_KEY = ""
 ALLOWED_KAKAO_USER_IDS = ""
 ALLOW_DEV_LOGIN = "false"

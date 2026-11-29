@@ -1,8 +1,8 @@
 # magomap extension
 
-A small Chrome/Brave desktop extension (Manifest V3) for magomap's **Sync from Kakao Map**. When magomap asks, it reads her Kakao Map lists inside a signed-in `map.kakao.com` tab and hands the records, trimmed to the fields magomap reads, to the page; and, when she asks magomap to copy a list to Kakao Map, it creates that list and adds the places (see "Writing a list"). It has no popup or screen of its own; all UI is in magomap.
+A small Chrome/Brave desktop extension (Manifest V3) for magomap's **Sync from Kakao Map**. When magomap asks, it reads her Kakao Map lists inside a signed-in `map.kakao.com` tab and hands the records, trimmed to the fields magomap reads, to the page; and, when she asks magomap to copy a list to Kakao Map, it creates that list and adds the places (see "Writing a list"). Its toolbar button opens a small popup for the place open on Kakao Map (see "The place popup").
 
-- Permissions: `scripting`, and host access to `https://map.kakao.com/*` only. No `tabs` permission: the host permission is enough to find, open and close `map.kakao.com` tabs and see their url, status and last use.
+- Permissions: `scripting`; `identity` (the popup's Kakao Login); `storage` (the popup's magomap session, a per-tab read cache and drafts); host access to `https://map.kakao.com/*`, to `https://place.map.kakao.com/*` (only to read a place page's URL and title), and to magomap's API origin (production, or `http://localhost:8787` in the dev build), so the popup's requests from the worker need no CORS. No `tabs` permission: the host permission is enough to find, open and close `map.kakao.com` tabs and see their url, status and last use.
 - Only magomap's own pages can talk to it (`externally_connectable`, and the same list checked against `sender.origin`). The **release build** allows only `https://magomap.jmn8718.workers.dev`. The **dev build** also allows `http://localhost:5173` and `http://localhost:8787`. Both lists come from `src/origins.ts`.
 - It uses the most recently used `map.kakao.com` tab, skipping tabs Memory Saver discarded. If there is none, it opens one in the background, reads, and closes it again.
 - It reads every page of each folder: Kakao sends a folder's favourites at most 500 per page, with a `next_id` for the next one, and the extension follows it (`/favorite/mine/list?folderid=X&next_id=…`) until there is none. A repeating `next_id`, an empty later page that still has one, or more than 50 pages in a folder is refused as `kakao_unavailable`.
@@ -89,6 +89,18 @@ With Kakao Map signed in, on a throwaway list only (all six from the page's cons
 4. Change one of those places' colour in Kakao Map: `{ type: "magomap.setColor", folderId, key: "1063803587", color: "05" }` answers `{ ok: true }`, and the place shows blue in Kakao Map.
 5. Change a place's Kakao note: `{ type: "magomap.setNote", folderId, key: "1063803587", note: "test note" }` answers `{ ok: true }` and Kakao Map shows the note (title, address and colour unchanged). Send `note: ""` and the note is gone. Check what Kakao does with a very long note and with line breaks (the read-back ignores line-break style and edge spaces).
 6. Try a larger `places` list (for example 30, then 100 places) to see that Kakao accepts the batches, then delete the test list in Kakao Map.
+
+## The place popup
+
+Click the toolbar button on `map.kakao.com` with a place open (issue #98, `docs/superpowers/specs/2026-11-29-kakao-place-popup-design.md`).
+
+- **Which place:** on `map.kakao.com`, the open place's tooltip link to `place.map.kakao.com/<key>` in the active tab; on a place page (`place.map.kakao.com/<key>`), its URL and title (`src/selectedPlace.ts`, `docs/kakao-map-access.md` section 8). A place page's reads and writes run in her most recent `map.kakao.com` tab, or one opened in the background and closed again. Any other tab, or no open place: "No place selected".
+- **Kakao first:** her lists holding the place, with colour and note, from a read of every folder in that same tab (cached per tab in `chrome.storage.session`, at most an hour; Refresh reads again). Followed lists are read-only; ownership uses the sync's rule (`src/kakaoFolders.ts`, a zod-free copy of the domain adapter's, checked by a parity test).
+- **Edits in her own lists:** note, remove, add to another of her lists. The background worker runs each one (`src/popupJobs.ts`), so it finishes even if the popup closes: account check, note pre-check, Kakao write, note record, a fresh read, then a **place sync** (`POST /api/import/kakao-map/place`). The place is marked pending before the Kakao write; if magomap isn't updated, the badge shows `!` and the popup offers "Sync this place" (and retries on the next open).
+- **magomap in the background:** her links and diary notes (`GET /api/places/kakao/:key`); adding one goes through `/api/sync/push`.
+- **Sign-in:** "Sign in with Kakao" runs Kakao Login through `chrome.identity.launchWebAuthFlow` (redirect `https://eccgkehfioodkgllihgbgkgfcifmghif.chromiumapp.org/kakao`, which must be listed in the Kakao app and in `KAKAO_EXTENSION_REDIRECT_URIS`). magomap's server exchanges the code and answers a session token, kept in `chrome.storage.local` and sent only by the worker as `Authorization: Bearer`. A 401 forgets it.
+- Text from Kakao or magomap is always set as text, and only `http(s)` links are made clickable. Nothing read is logged.
+- Strings: `_locales/ko` and `_locales/en`.
 
 ## Tests
 

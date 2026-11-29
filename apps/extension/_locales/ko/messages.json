@@ -1,0 +1,152 @@
+{
+  "lang": {
+    "message": "ko"
+  },
+  "extensionDescription": {
+    "message": "카카오맵에서 연 장소의 리스트와 메모를 보여주고, 카카오맵 리스트를 magomap과 동기화해요."
+  },
+  "noPlace": {
+    "message": "선택한 장소가 없어요"
+  },
+  "noPlaceHint": {
+    "message": "카카오맵에서 장소를 연 다음 다시 열어 주세요."
+  },
+  "signIn": {
+    "message": "카카오로 로그인"
+  },
+  "signOut": {
+    "message": "로그아웃"
+  },
+  "signInHint": {
+    "message": "로그인하면 링크와 메모를 보고 추가할 수 있어요."
+  },
+  "notInvited": {
+    "message": "초대되지 않은 계정이에요"
+  },
+  "reading": {
+    "message": "카카오맵을 읽는 중…"
+  },
+  "loading": {
+    "message": "메모를 불러오는 중…"
+  },
+  "kakaoSignedOut": {
+    "message": "카카오맵에 로그인해 주세요"
+  },
+  "kakaoUnavailable": {
+    "message": "카카오맵을 읽지 못했어요."
+  },
+  "accountUnclear": {
+    "message": "어떤 카카오맵 계정인지 알 수 없어요."
+  },
+  "retry": {
+    "message": "다시 시도"
+  },
+  "refresh": {
+    "message": "새로고침"
+  },
+  "yourLists": {
+    "message": "내 리스트"
+  },
+  "notInLists": {
+    "message": "아직 어느 리스트에도 없어요."
+  },
+  "followed": {
+    "message": "팔로우한 리스트"
+  },
+  "editNote": {
+    "message": "메모 수정"
+  },
+  "noteLabel": {
+    "message": "이 리스트의 메모"
+  },
+  "save": {
+    "message": "저장"
+  },
+  "cancel": {
+    "message": "취소"
+  },
+  "remove": {
+    "message": "빼기"
+  },
+  "removeConfirm": {
+    "message": "카카오맵 리스트에서 이 장소를 뺄까요?"
+  },
+  "addToList": {
+    "message": "리스트에 추가"
+  },
+  "addTo": {
+    "message": "추가"
+  },
+  "noteChanged": {
+    "message": "카카오맵에서 메모가 바뀌었어요. 새 메모를 보여드릴게요."
+  },
+  "saved": {
+    "message": "저장했어요."
+  },
+  "saving": {
+    "message": "저장하는 중…"
+  },
+  "editFailed": {
+    "message": "카카오맵에 저장하지 못했어요. 다시 시도해 주세요."
+  },
+  "accountMismatch": {
+    "message": "카카오맵이 magomap과 다른 계정으로 로그인되어 있어요."
+  },
+  "syncWarning": {
+    "message": "카카오맵에 저장했어요. magomap은 아직 반영되지 않았어요."
+  },
+  "syncPlace": {
+    "message": "이 장소 동기화"
+  },
+  "synced": {
+    "message": "magomap에 반영했어요."
+  },
+  "magomapPart": {
+    "message": "magomap에서"
+  },
+  "magomapUnavailable": {
+    "message": "magomap에 연결할 수 없어요"
+  },
+  "links": {
+    "message": "링크"
+  },
+  "noLinks": {
+    "message": "아직 링크가 없어요."
+  },
+  "linkUrl": {
+    "message": "링크 주소"
+  },
+  "linkTitle": {
+    "message": "제목 (선택)"
+  },
+  "addLink": {
+    "message": "링크 추가"
+  },
+  "diary": {
+    "message": "방문 기록"
+  },
+  "noDiary": {
+    "message": "아직 방문 기록이 없어요. 어땠나요?"
+  },
+  "diaryBody": {
+    "message": "어땠나요?"
+  },
+  "visitedOn": {
+    "message": "방문한 날"
+  },
+  "addNote": {
+    "message": "메모 추가"
+  },
+  "notInList": {
+    "message": "먼저 리스트에 추가해 주세요"
+  },
+  "invalid": {
+    "message": "입력한 내용을 확인해 주세요."
+  },
+  "busy": {
+    "message": "이전 변경을 저장하는 중이에요."
+  },
+  "openInMagomap": {
+    "message": "magomap에서 열기"
+  }
+}

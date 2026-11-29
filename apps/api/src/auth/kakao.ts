@@ -21,6 +21,8 @@ export function authorizeUrl(env: Env, state: string, opts: { forceLogin?: boole
 export async function kakaoUserFromCode(
   env: Env,
   code: string,
+  /** The redirect URI the code was issued for (the extension's differs from the web one). */
+  redirectUri: string = env.KAKAO_REDIRECT_URI,
 ): Promise<{ kakaoUserId: string; nickname: string | null }> {
   const tokenRes = await fetch("https://kauth.kakao.com/oauth/token", {
     method: "POST",
@@ -29,7 +31,7 @@ export async function kakaoUserFromCode(
       grant_type: "authorization_code",
       client_id: env.KAKAO_REST_API_KEY,
       client_secret: env.KAKAO_CLIENT_SECRET,
-      redirect_uri: env.KAKAO_REDIRECT_URI,
+      redirect_uri: redirectUri,
       code,
     }),
   });
@@ -51,6 +53,15 @@ export async function kakaoUserFromCode(
     kakaoUserId: String(me.id),
     nickname: me.kakao_account?.profile?.nickname ?? me.properties?.nickname ?? null,
   };
+}
+
+/** The extension's Kakao redirect URIs (`chrome.identity.getRedirectURL`), exactly as listed. */
+export function isExtensionRedirect(env: Env, redirectUri: string): boolean {
+  return (env.KAKAO_EXTENSION_REDIRECT_URIS ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .includes(redirectUri);
 }
 
 /** An empty allowlist means sign-up is open. */

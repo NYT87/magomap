@@ -4,8 +4,12 @@
 // Only allowlisted users may upload, and only from the Kakao Map account bound to them. Never log
 // a raw read.
 import {
+  activeFullRun,
+  completeImportRun,
+  finishImportList,
   importListChunk,
   RunNotFoundError,
+  removePlaceFromLists,
   runSnapshot,
   startImportRun,
 } from "@magomap/db/stores/importRuns";
@@ -28,6 +32,7 @@ import {
   type KakaoMapAccountHint,
   LIMITS,
 } from "@magomap/domain";
+import { providerItemRowId, providerListRowId } from "@magomap/domain/ids";
 import { KAKAO, kakaoFolderIdOf } from "@magomap/domain/providers/kakao";
 import {
   KakaoAccountUnclearError,
@@ -473,5 +478,151 @@ kakaoMapRoutes.post("/import/kakao-map/runs/:runId/lists/:externalId/pages/:inde
       Date.now(),
     );
     return { ...summary, done: index + 1 >= pages };
+  }),
+);
+
+/**
+ * The one-place sync (issue #98): after the extension's popup changed a place in Kakao Map, it
+ * sends that place's favourites from a fresh read of every folder. A partial run (complete = 0)
+ * merges them through the same run code as a full sync; then, in the folders the read covered,
+ * this place's memberships that are gone are removed. Refused while a full sync is active, since
+ * starting a run supersedes a running one.
+ */
+const placeBody = z.object({
+  key: z.string().regex(/^[1-9]\d{0,14}$/),
+  folders: z.array(z.unknown()).max(2000),
+  favorites: z.record(z.string().regex(/^\d{1,16}$/), z.array(z.unknown()).max(20)),
+  covered: z.array(z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)).max(2000),
+  /**
+   * The read's first `display2` per folder, as the full sync sends it: a list with no memo takes
+   * its description from it, so a place sync without it would clear that description.
+   */
+  counts: z
+    .array(
+      z.object({
+        folderid: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
+        firstDisplay2: z.string().max(LIMITS.importText).optional(),
+      }),
+    )
+    .max(2000)
+    .optional(),
+  readAgeMs: z.number().int().min(0).max(3_600_000).optional(),
+});
+kakaoMapRoutes.post("/import/kakao-map/place", (c) =>
+  uploadHandled(c, async () => {
+    const loginId = await uploader(c);
+    const body = placeBody.safeParse(await readJson(c));
+    if (!body.success) throw invalid();
+    const { key, folders, covered } = body.data;
+    const favorites = Object.entries(body.data.favorites).map(
+      ([folderid, favs]) => [Number(folderid), favs] as const,
+    );
+    // Only this place's favourites: a record naming another place is a broken request.
+    for (const [, favs] of favorites) {
+      for (const f of favs) {
+        if (typeof f !== "object" || f === null || String((f as { key?: unknown }).key) !== key) {
+          throw invalid();
+        }
+      }
+    }
+
+    let read: ReturnType<typeof kakaoMapListsToImport>;
+    try {
+      read = kakaoMapListsToImport(
+        {
+          folders,
+          counts: favorites.map(([folderid, favs]) => {
+            const firstDisplay2 = body.data.counts?.find(
+              (c) => c.folderid === folderid,
+            )?.firstDisplay2;
+            return {
+              folderid,
+              itemCount: favs.length,
+              ...(firstDisplay2 === undefined ? {} : { firstDisplay2 }),
+            };
+          }),
+        },
+        loginId,
+      );
+    } catch (error) {
+      if (error instanceof KakaoSignedOutError) {
+        throw new Refusal(422, { error: "kakao_signed_out" });
+      }
+      if (error instanceof KakaoAccountUnclearError) {
+        throw new Refusal(422, { error: "kakao_account_unclear" });
+      }
+      throw error;
+    }
+    if (read.lists.length === 0) throw new Refusal(422, { error: "kakao_signed_out" });
+    const accountId = read.account.kakaoMapUserId;
+    if (accountId.length > 200 || !isStorableText(accountId)) {
+      throw new Refusal(422, { error: "kakao_account_unclear" });
+    }
+    const byFolder = new Map(read.lists.map((l) => [kakaoFolderIdOf(l.externalId), l]));
+    if (favorites.some(([folderid]) => !byFolder.has(folderid))) throw invalid();
+
+    const now = Date.now();
+    // No confirmation is taken here: only an account already bound to her may sync a place.
+    await checkAccount(c, read.account, read.accountAlias, undefined, now);
+    if (await activeFullRun(c.var.db, c.var.userId, now)) {
+      throw new Refusal(409, { error: "busy" });
+    }
+
+    const holding = favorites.filter(([, favs]) => favs.length > 0);
+    const providerOwnerIds = await ownerIdsOf(c, read);
+    const lists = holding.map(([folderid]) => {
+      const l = byFolder.get(folderid) as ImportListSummary;
+      const providerOwnerId = providerOwnerIds.get(l.externalId);
+      return {
+        ...l,
+        ...(providerOwnerId === undefined ? {} : { providerOwnerId }),
+        ...(read.bareFolders.has(l.externalId) ? { accessOnly: true } : {}),
+      };
+    });
+    const importedAt = new Date(now - (body.data.readAgeMs ?? 0)).toISOString();
+    const { runId } = await startImportRun(
+      c.var.db,
+      c.var.userId,
+      {
+        provider: KAKAO,
+        source: "kakao_map",
+        complete: false,
+        subscriptionKnown: true,
+        importedAt,
+        lists,
+      },
+      now,
+    );
+    const kept: string[] = [];
+    let placeId: string | null = null;
+    for (const [folderid, favs] of holding) {
+      const externalId = (byFolder.get(folderid) as ImportListSummary).externalId;
+      const items = importItemsChunkSchema.safeParse(kakaoMapItemsToImport(folderid, 0, favs));
+      if (!items.success) throw invalid();
+      if (new Set(items.data.map((i) => i.externalId)).size !== items.data.length) throw invalid();
+      await importListChunk(c.var.db, c.var.userId, runId, externalId, 0, items.data, now);
+      await finishImportList(c.var.db, c.var.userId, runId, externalId, now);
+      for (const i of items.data) {
+        kept.push(providerItemRowId(KAKAO, externalId, i.externalId));
+        if (i.placeExternalId === key) placeId = `p_kakao_${key}`;
+      }
+    }
+    await completeImportRun(c.var.db, c.var.userId, runId, now);
+    const coveredLists = covered
+      .map((folderid) => byFolder.get(folderid))
+      .filter((l): l is ImportListSummary => l !== undefined && !read.bareFolders.has(l.externalId))
+      .map((l) => providerListRowId(KAKAO, l.externalId));
+    const removed = await removePlaceFromLists(
+      c.var.db,
+      c.var.userId,
+      {
+        placeId: `p_kakao_${key}`,
+        listIds: coveredLists,
+        keepItemIds: kept,
+        snapshotAt: Date.parse(importedAt),
+      },
+      now,
+    );
+    return { placeId, removed };
   }),
 );

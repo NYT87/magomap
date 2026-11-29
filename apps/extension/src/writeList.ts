@@ -32,6 +32,8 @@ export interface WritePlace {
 
 export type WriteRequest =
   | { op: "account" }
+  /** Reads one list: the folder records (whose account, which lists are hers) and its favourites. */
+  | { op: "folder"; folderId: number }
   | { op: "create"; name: string }
   | { op: "add"; folderId: number; places: WritePlace[] }
   | {
@@ -51,6 +53,13 @@ export type WriteRequest =
       /** The note magomap last knew; if Kakao's differs, nothing is written (unless `overwrite`). */
       expected?: string;
       overwrite?: boolean;
+    }
+  | {
+      /** Takes one favourite out of one of her own lists: `POST /favorite/remove`. */
+      op: "remove";
+      folderId: number;
+      key: string;
+      seq: number;
     };
 
 export type WriteError = "kakao_signed_out" | "kakao_unavailable" | "not_found" | "note_changed";
@@ -64,6 +73,7 @@ export const WRITE_DEADLINE_MS = 90_000;
 
 export type WriteResult =
   | { ok: true; folders: unknown[] }
+  | { ok: true; folders: unknown[]; favorites: unknown[] }
   | { ok: true; folderId: number }
   | { ok: true; added: number; skipped: number }
   | { ok: true }
@@ -90,6 +100,20 @@ export async function writeInPage(request: WriteRequest): Promise<WriteResult> {
     "subscribe",
     "favorite_cnt",
     "folder_updated_at",
+  ];
+  /** The favourite fields magomap reads, as readInPage keeps them (writeList.test.ts checks). */
+  const FAVORITE_FIELDS = [
+    "seq",
+    "key",
+    "type",
+    "display1",
+    "display2",
+    "memo",
+    "color",
+    "lat",
+    "lon",
+    "x",
+    "y",
   ];
   /** Places per `/favorite/add`. Kakao Map's own maximum wasn't captured: a cautious size. */
   const BATCH_SIZE = 20;
@@ -212,21 +236,27 @@ export async function writeInPage(request: WriteRequest): Promise<WriteResult> {
 
   let added = 0;
   try {
-    if (request.op === "account") {
+    const keepOnly = (value: unknown, fields: string[]) => {
+      if (!isRecord(value)) return null;
+      const kept: Record<string, unknown> = {};
+      for (const field of fields) {
+        if (Object.hasOwn(value, field)) kept[field] = value[field];
+      }
+      return kept;
+    };
+    if (request.op === "account" || request.op === "folder") {
       const answer = await send("/folder/list");
       if (!succeeded(answer) || !Array.isArray(answer.folders)) throw new Failure(UNAVAILABLE);
       if (answer.folders.length === 0) throw new Failure(SIGNED_OUT);
       // Whose account it is, is the app's to decide with the same rule as the sync (the domain's
       // Kakao Map adapter): this only hands over the records, trimmed to what that rule reads.
-      const folders = answer.folders.map((folder) => {
-        if (!isRecord(folder)) return null;
-        const kept: Record<string, unknown> = {};
-        for (const field of FOLDER_FIELDS) {
-          if (Object.hasOwn(folder, field)) kept[field] = folder[field];
-        }
-        return kept;
-      });
-      return { ok: true, folders };
+      const folders = answer.folders.map((folder) => keepOnly(folder, FOLDER_FIELDS));
+      if (request.op === "account") return { ok: true, folders };
+      // One list's favourites, trimmed like the full read's (a route's waypoints never leave).
+      const favorites = (await favoritesIn(request.folderId)).map((f) =>
+        keepOnly(f, FAVORITE_FIELDS),
+      );
+      return { ok: true, folders, favorites };
     }
 
     if (request.op === "create") {
@@ -304,7 +334,7 @@ export async function writeInPage(request: WriteRequest): Promise<WriteResult> {
       throw new Failure(UNAVAILABLE);
     }
 
-    // Add: only to one of her own lists. Kakao would refuse another's list anyway; this makes
+    // Add and remove: only in one of her own lists. Kakao would refuse another's list anyway; this makes
     // sure of it before anything is sent. The rule is the domain's Kakao Map adapter's: a list
     // without Kakao's `subscribe` flag is hers, and a flagged one (followed, or her own public
     // one) is hers when it carries the owner id her unflagged lists carry, or names only the
@@ -356,6 +386,23 @@ export async function writeInPage(request: WriteRequest): Promise<WriteResult> {
       hers = await isHers();
     }
     if (!hers) throw new Failure(NOT_FOUND);
+
+    if (request.op === "remove") {
+      // That favourite, with that place key, or nothing is sent.
+      const found = (await favoritesIn(request.folderId)).find(
+        (f) => f.seq === request.seq && f.key !== undefined && String(f.key) === request.key,
+      );
+      if (!found) throw new Failure(NOT_FOUND);
+      const answer = await send("/favorite/remove", { seqs: [request.seq] });
+      if (!succeeded(answer)) throw new Failure(UNAVAILABLE);
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        if (attempt > 0) await pause(300);
+        if (!(await favoritesIn(request.folderId)).some((f) => f.seq === request.seq)) {
+          return { ok: true };
+        }
+      }
+      throw new Failure(UNAVAILABLE);
+    }
 
     // Only what the list doesn't hold yet, so running it again adds nothing.
     const present = await keysIn(request.folderId);

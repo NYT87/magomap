@@ -196,14 +196,20 @@ describe("dev login, health and config", () => {
   it("serves the public config", async () => {
     expect(await (await call("/api/config")).json()).toEqual({
       kakaoJavascriptKey: "test-js-key",
+      kakaoRestKey: "test-rest-key",
       devLoginEnabled: true,
     });
     expect(
       await (
-        await call("/api/config", {}, { ALLOW_DEV_LOGIN: "false", KAKAO_JAVASCRIPT_KEY: "" })
+        await call(
+          "/api/config",
+          {},
+          { ALLOW_DEV_LOGIN: "false", KAKAO_JAVASCRIPT_KEY: "", KAKAO_REST_API_KEY: "" },
+        )
       ).json(),
     ).toEqual({
       kakaoJavascriptKey: null,
+      kakaoRestKey: null,
       devLoginEnabled: false,
     });
   });

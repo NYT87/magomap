@@ -7,6 +7,7 @@ import type { AppEnv } from "./env";
 import { errorResponse } from "./errors";
 import { kakaoMapRoutes } from "./import/kakaoMapRoutes";
 import { importRoutes } from "./import/routes";
+import { placeRoutes } from "./places/routes";
 import { scheduled } from "./scheduled";
 import { searchRoutes } from "./search/routes";
 import { syncRoutes } from "./sync/routes";
@@ -29,6 +30,8 @@ app.get("/health", async (c) => {
 app.get("/config", (c) => {
   const config: PublicConfig = {
     kakaoJavascriptKey: c.env.KAKAO_JAVASCRIPT_KEY || null,
+    // Kakao Login's client_id, public in every authorize URL; the extension builds one with it.
+    kakaoRestKey: c.env.KAKAO_REST_API_KEY || null,
     devLoginEnabled: c.env.ALLOW_DEV_LOGIN === "true",
   };
   return c.json(config);
@@ -39,6 +42,7 @@ app.route("/", syncRoutes);
 app.route("/", importRoutes);
 app.route("/", kakaoMapRoutes);
 app.route("/", searchRoutes);
+app.route("/", placeRoutes);
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 

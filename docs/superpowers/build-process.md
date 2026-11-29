@@ -128,6 +128,13 @@ VERDICT: PASS | CHANGES
 | versions · 3 Update prompt | code, ui, ux, a11y |
 | versions · 4 Release Please and deploy | code, security |
 | versions · 5 First release | the owner |
+| kakao-place-popup · 0 Selected-place signal | the owner |
+| kakao-place-popup · 1 Extension sign-in, bearer sessions | code, security |
+| kakao-place-popup · 2 Place sync | code (most capable model), security |
+| kakao-place-popup · 3 Place links and notes read | code, security |
+| kakao-place-popup · 4 Extension background jobs | code, security |
+| kakao-place-popup · 5 Popup | code, ui, ux, a11y, security |
+| kakao-place-popup · 6 Ship | the owner |
 
 **Models.**
 - The builder and `reviewer-security` use the most capable model.
