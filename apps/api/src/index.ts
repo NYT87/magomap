@@ -7,6 +7,7 @@ import type { AppEnv } from "./env";
 import { errorResponse } from "./errors";
 import { kakaoMapRoutes } from "./import/kakaoMapRoutes";
 import { importRoutes } from "./import/routes";
+import { placeRoutes } from "./places/routes";
 import { scheduled } from "./scheduled";
 import { searchRoutes } from "./search/routes";
 import { syncRoutes } from "./sync/routes";
@@ -41,6 +42,7 @@ app.route("/", syncRoutes);
 app.route("/", importRoutes);
 app.route("/", kakaoMapRoutes);
 app.route("/", searchRoutes);
+app.route("/", placeRoutes);
 
 app.notFound((c) => c.json({ error: "not_found" }, 404));
 

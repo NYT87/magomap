@@ -14,6 +14,7 @@
     "./stores/sync": "./src/stores/sync.ts",
     "./stores/export": "./src/stores/export.ts",
     "./stores/importRuns": "./src/stores/importRuns.ts",
+    "./stores/placeNotes": "./src/stores/placeNotes.ts",
     "./stores/kakaoMapAccounts": "./src/stores/kakaoMapAccounts.ts",
     "./stores/kakaoColors": "./src/stores/kakaoColors.ts",
     "./stores/kakaoNotes": "./src/stores/kakaoNotes.ts"
