@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { loadMapAdapter } from "./loadMapAdapter";
 
-const withKey = { kakaoJavascriptKey: "k", devLoginEnabled: false };
+const withKey = { kakaoJavascriptKey: "k", devLoginEnabled: false, kakaoRestKey: null };
 
 afterEach(() => {
   for (const s of document.querySelectorAll("script")) s.remove();
@@ -9,7 +9,11 @@ afterEach(() => {
 
 describe("loadMapAdapter", () => {
   it("uses Leaflet without a Kakao key", async () => {
-    const a = await loadMapAdapter({ kakaoJavascriptKey: null, devLoginEnabled: false });
+    const a = await loadMapAdapter({
+      kakaoJavascriptKey: null,
+      devLoginEnabled: false,
+      kakaoRestKey: null,
+    });
     expect(a.provider).toBe("leaflet");
   });
 

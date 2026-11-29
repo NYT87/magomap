@@ -67,7 +67,9 @@ const FAKE_SDK = `
 /** Serves a fake Kakao key and the fake SDK, so the app believes Kakao Map is available. */
 async function withFakeKakao(page: Page) {
   await page.route("**/api/config", (route) =>
-    route.fulfill({ json: { kakaoJavascriptKey: "fake-key", devLoginEnabled: true } }),
+    route.fulfill({
+      json: { kakaoJavascriptKey: "fake-key", kakaoRestKey: null, devLoginEnabled: true },
+    }),
   );
   await page.route("https://dapi.kakao.com/**", (route) =>
     route.fulfill({ contentType: "text/javascript", body: FAKE_SDK }),

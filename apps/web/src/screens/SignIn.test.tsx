@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import i18n from "../i18n";
 
 vi.mock("../auth/useConfig", () => ({
-  useConfig: () => ({ kakaoJavascriptKey: null, devLoginEnabled: false }),
+  useConfig: () => ({ kakaoJavascriptKey: null, devLoginEnabled: false, kakaoRestKey: null }),
 }));
 const { SignIn } = await import("./SignIn");
 
