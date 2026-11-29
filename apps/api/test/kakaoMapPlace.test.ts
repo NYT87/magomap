@@ -263,6 +263,22 @@ describe("the one-place Kakao sync", () => {
     expect(await description()).toBe("제주 애월읍");
   });
 
+  it("syncs an address favourite by its docid", async () => {
+    const cookie = await devLogin("place-10");
+    await fullSync("place-10", cookie, { [F1]: [], [F2]: [] });
+    const address = (memo: string) =>
+      favorite(1, "N34923295", { type: "ADDRESS", display1: "인천 남동구 구월동 1285", memo });
+    const res = await placeSync(cookie, {
+      key: "N34923295",
+      folders: foldersOf("place-10"),
+      favorites: { [F1]: [address("3층")] },
+      covered: [F1, F2],
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ placeId: "p_kakao_N34923295", removed: 0 });
+    expect((await memberships("p_kakao_N34923295"))[String(F1)]?.note).toBe("3층");
+  });
+
   it("the full sync's last-run status is unchanged by a place sync", async () => {
     const cookie = await devLogin("place-8");
     const runId = await fullSync("place-8", cookie, { [F1]: [favorite(1, K)], [F2]: [] });

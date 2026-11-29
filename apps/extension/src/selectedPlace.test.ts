@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
+import { KAKAO_PLACE_KEY } from "@magomap/domain/providers/kakao";
 import { afterEach, describe, expect, it } from "vitest";
-import { findSelectedPlaceInPage, placeKeyFromUrl, placeOfPageResult } from "./selectedPlace";
+import {
+  findSelectedPlaceInPage,
+  isPlaceKey,
+  placeKeyFromUrl,
+  placeOfPageResult,
+} from "./selectedPlace";
 
 describe("placeKeyFromUrl", () => {
   it("reads the key of a place page", () => {
@@ -45,6 +51,25 @@ describe("findSelectedPlaceInPage", () => {
     expect(findSelectedPlaceInPage()).toBeNull();
   });
 
+  it("finds an open address card: its lot-number and road addresses", () => {
+    document.body.innerHTML = `<div id="view.mapContainer"><div class="AddressInfoWindow InfoWindow">
+      <div class="head_tooltip"><strong data-id="name" class="placename">인천 남동구 구월동 1285</strong></div>
+      <div class="content"><p data-id="related" class="related new">(도로명)<span class="txt">인천 남동구 호구포로 764</span></p></div>
+    </div></div>`;
+    visible(document.querySelector(".placename") as Element);
+    expect(findSelectedPlaceInPage()).toEqual({
+      address: "인천 남동구 구월동 1285",
+      road: "인천 남동구 호구포로 764",
+    });
+  });
+
+  it("skips a hidden address card", () => {
+    document.body.innerHTML = `<div id="view.mapContainer"><div class="AddressInfoWindow">
+      <strong data-id="name" class="placename" style="display:none">숨김</strong></div></div>`;
+    visible(document.querySelector(".placename") as Element);
+    expect(findSelectedPlaceInPage()).toBeNull();
+  });
+
   it("is null when no place is open", () => {
     document.body.innerHTML = `<div id="view.mapContainer"></div>`;
     expect(findSelectedPlaceInPage()).toBeNull();
@@ -64,11 +89,46 @@ describe("placeOfPageResult", () => {
     expect(placeOfPageResult(null)).toBeNull();
   });
 
+  it("keeps an address card's two lines", () => {
+    expect(
+      placeOfPageResult({ address: " 인천 남동구 구월동 1285 ", road: "인천 남동구 호구포로 764" }),
+    ).toEqual({ address: "인천 남동구 구월동 1285", road: "인천 남동구 호구포로 764" });
+    expect(placeOfPageResult({ address: "" })).toBeNull();
+  });
+
   it("cuts a long title", () => {
     const place = placeOfPageResult({
       href: "https://place.map.kakao.com/1",
       title: "가".repeat(500),
     });
-    expect(place?.title.length).toBe(200);
+    expect((place as { title?: string } | null)?.title?.length).toBe(200);
+  });
+});
+
+describe("isPlaceKey", () => {
+  it("takes Kakao place ids and address docids", () => {
+    expect(isPlaceKey("26338954")).toBe(true);
+    expect(isPlaceKey("N34923295")).toBe(true);
+    expect(isPlaceKey("J2826012100112850000")).toBe(true);
+    expect(isPlaceKey("0123")).toBe(false);
+    expect(isPlaceKey("N")).toBe(false);
+    expect(isPlaceKey("N12/34")).toBe(false);
+    expect(isPlaceKey("x123")).toBe(false);
+  });
+
+  it("agrees with the domain's KAKAO_PLACE_KEY", () => {
+    for (const key of [
+      "1",
+      "26338954",
+      "N34923295",
+      "J28A",
+      "0",
+      "N",
+      "N-1",
+      "123456789012345678",
+      "J".padEnd(42, "1"),
+    ]) {
+      expect(isPlaceKey(key), key).toBe(KAKAO_PLACE_KEY.test(key));
+    }
   });
 });

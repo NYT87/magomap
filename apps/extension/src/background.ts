@@ -29,7 +29,7 @@ import { createMagomapApi } from "./magomapApi";
 import { DEV_ORIGINS, RELEASE_ORIGINS } from "./origins";
 import { createPopupJobs, type Edit } from "./popupJobs";
 import { type ReadResult, readInPage } from "./readInPage";
-import { findSelectedPlaceInPage } from "./selectedPlace";
+import { findSelectedPlaceInPage, isPlaceKey } from "./selectedPlace";
 import { type WriteError, type WritePlace, type WriteRequest, writeInPage } from "./writeList";
 
 /**
@@ -492,7 +492,6 @@ export interface PopupApi {
   action: { setBadgeText: (details: { text: string }) => Promise<void> };
 }
 
-const KEY = /^[1-9]\d{0,14}$/;
 const isTabId = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;
 const isFolderId = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) >= 0;
 const isSeq = (v: unknown): v is number => Number.isSafeInteger(v) && (v as number) > 0;
@@ -581,7 +580,7 @@ export function installPopup(
 
   const handle = (m: Record<string, unknown>): Promise<unknown> | unknown => {
     const invalid = { ok: false, error: "invalid" };
-    const key = typeof m.key === "string" && KEY.test(m.key) ? m.key : null;
+    const key = typeof m.key === "string" && isPlaceKey(m.key) ? m.key : null;
     switch (m.type) {
       case "popup.state":
         return isTabId(m.tabId) ? jobs.state(m.tabId, { refresh: m.refresh === true }) : invalid;

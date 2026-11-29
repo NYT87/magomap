@@ -425,6 +425,13 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
       tabId,
       ...(o.refresh ? { refresh: true } : {}),
     });
+    if (!state?.place && state?.unsaved) {
+      main.replaceChildren(
+        el("h1", { textContent: state.unsaved }),
+        el("p", { className: "muted", textContent: t("notInLists") }),
+      );
+      return;
+    }
     if (!state?.place) {
       main.replaceChildren(
         el("h1", { textContent: t("noPlace") }),

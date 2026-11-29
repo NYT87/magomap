@@ -135,10 +135,19 @@ describe("a Kakao place's links and diary notes", () => {
     expect(await res.json()).toEqual({ placeId: null, links: [], visitNotes: [] });
   });
 
+  it("takes an address docid", async () => {
+    const cookie = await devLogin("read-5");
+    await seedPlace("N34923295");
+    const res = await read(cookie, "N34923295");
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { placeId: string }).placeId).toBe("p_kakao_N34923295");
+  });
+
   it("refuses a key that isn't a Kakao place id", async () => {
     const cookie = await devLogin("read-4");
     expect((await read(cookie, "0")).status).toBe(400);
     expect((await read(cookie, "abc")).status).toBe(400);
+    expect((await read(cookie, "N")).status).toBe(400);
   });
 
   it("needs a session", async () => {
