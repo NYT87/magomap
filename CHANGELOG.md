@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.16](https://github.com/NYT87/magomap/compare/magomap-v0.1.15...magomap-v0.1.16) (2026-11-29)
+
+
+### Bug Fixes
+
+* **api:** a new database object for each request ([1b200b7](https://github.com/NYT87/magomap/commit/1b200b7ef3369e1aab0af4df398d9155141da31d))
+* **api:** a new database object for each request ([4db8706](https://github.com/NYT87/magomap/commit/4db87066197a3d2a96142ebd96c77cf7577d086c))
+
 ## [0.1.15](https://github.com/NYT87/magomap/compare/magomap-v0.1.14...magomap-v0.1.15) (2026-11-29)
 
 
