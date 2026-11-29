@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.1.6](https://github.com/NYT87/magomap/compare/extension-v0.1.5...extension-v0.1.6) (2026-11-29)
+
+
+### Features
+
+* **extension:** popup jobs: sign-in, active-tab read, Kakao edits with place sync ([285b8ab](https://github.com/NYT87/magomap/commit/285b8ab68fbbaf521f1130d0329a65388ae5d2ac)), closes [#98](https://github.com/NYT87/magomap/issues/98)
+* **extension:** the place popup on Kakao Map ([521a6b4](https://github.com/NYT87/magomap/commit/521a6b4697d2307dada83139b655ceacfc47f441)), closes [#98](https://github.com/NYT87/magomap/issues/98)
+* **extension:** the popup works on Kakao place pages too ([cf1dfba](https://github.com/NYT87/magomap/commit/cf1dfbaf17898d8756583e108376db68848a8c31)), closes [#98](https://github.com/NYT87/magomap/issues/98)
+* the extension's popup shows a Kakao place's lists, notes, links and diary ([8c1a346](https://github.com/NYT87/magomap/commit/8c1a34657d196d4eeb3fc21f5aeadc0fc8ed6d71))
+
+
+### Bug Fixes
+
+* popup keeps typed list notes, syncs only from fresh reads, keeps list descriptions ([b2f20cc](https://github.com/NYT87/magomap/commit/b2f20cc6c51635503060f47360ea2e27763f0cb1)), closes [#98](https://github.com/NYT87/magomap/issues/98)
+
+
+### Performance Improvements
+
+* **extension:** an edit reads only the list it changes ([10a0f81](https://github.com/NYT87/magomap/commit/10a0f81847c91b11ee3b531d2108aed2b871c209)), closes [#98](https://github.com/NYT87/magomap/issues/98)
+
 ## [0.1.5](https://github.com/NYT87/magomap/compare/extension-v0.1.4...extension-v0.1.5) (2026-11-26)
 
 
