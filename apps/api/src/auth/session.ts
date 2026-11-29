@@ -24,14 +24,15 @@ export function clearSessionCookie(c: Context<AppEnv>): void {
 export const SESSION_EXPIRES_HEADER = "x-magomap-session-expires";
 
 /**
- * The request's session token and how it came: the cookie (the web app), or else
- * `Authorization: Bearer` (the extension, which signs in with its own Kakao Login).
+ * The request's session token and how it came: `Authorization: Bearer` (the extension, which
+ * signs in with its own Kakao Login), else the cookie (the web app). A bearer comes first: the
+ * extension's requests can carry the browser's cookie for whoever is signed in to the website.
  */
 export function sessionTokenOf(c: Context<AppEnv>): { token: string; bearer: boolean } | null {
-  const cookie = getCookie(c, SESSION_COOKIE);
-  if (cookie) return { token: cookie, bearer: false };
   const match = /^Bearer ([A-Za-z0-9_-]{16,200})$/.exec(c.req.header("authorization") ?? "");
-  return match?.[1] ? { token: match[1], bearer: true } : null;
+  if (match?.[1]) return { token: match[1], bearer: true };
+  const cookie = getCookie(c, SESSION_COOKIE);
+  return cookie ? { token: cookie, bearer: false } : null;
 }
 
 /** The header naming the account a client's request acts for (its local database's owner). */

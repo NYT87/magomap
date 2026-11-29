@@ -64,6 +64,9 @@ export function createMagomapApi(d: MagomapDeps) {
   const url = (path: string) => `${d.origin}${path}`;
   const timed = (init: RequestInit = {}): RequestInit => ({
     ...init,
+    // The session is the bearer token; the browser's cookie for magomap's website may belong to
+    // whoever is signed in there, another account.
+    credentials: "omit",
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
