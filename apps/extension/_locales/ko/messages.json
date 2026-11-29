@@ -166,5 +166,17 @@
   },
   "signInFirst": {
     "message": "카카오로 로그인하면 카카오맵 장소의 리스트와 메모를 볼 수 있어요."
+  },
+  "useOtherAccount": {
+    "message": "다른 카카오 계정 사용"
+  },
+  "accountMismatchBoth": {
+    "message": "이 카카오맵은 {map} 계정이지만, magomap은 {bound} 계정과 연결되어 있어요. 카카오맵 수정은 저장되지만 magomap에는 반영되지 않아요."
+  },
+  "accountNotLinked": {
+    "message": "이 magomap 계정에는 아직 카카오맵이 연결되지 않았어요. magomap에서 '카카오맵에서 동기화'를 한 번 해 주세요."
+  },
+  "accountTaken": {
+    "message": "이 카카오맵은 다른 magomap 계정과 연결되어 있어요."
   }
 }

@@ -83,8 +83,20 @@ export interface PopupState {
   place: SelectedPlace | null;
   /** An open address that none of her favourites holds: its name, with nothing to edit. */
   unsaved?: string;
+  /**
+   * The tab's Kakao Map isn't the one linked to the extension's magomap account, as the server
+   * says it (the sync's own check): edits still reach Kakao Map, but magomap can't follow.
+   */
+  accountIssue?: AccountIssue;
   kakao: PlaceKakao | { error: ReadError | "kakao_account_unclear" } | null;
   pending: boolean;
+}
+
+/** The server's 409 for the account check: the accounts named by nickname and id's last 4. */
+export interface AccountIssue {
+  error: "kakao_account_mismatch" | "kakao_account_unconfirmed" | "kakao_account_taken";
+  account?: { nickname?: string; idTail: string };
+  bound?: { nickname?: string; idTail: string };
 }
 
 export type Edit =
@@ -187,6 +199,35 @@ export function createPopupJobs(d: JobsDeps) {
     const entry: CachedRead = { readAt, start: answer.start, favorites: answer.favorites };
     await d.session.set({ [cacheKey]: entry });
     return entry;
+  }
+
+  /** Whether the tab's Kakao Map is the one linked to her magomap account (the server decides). */
+  async function accountIssueOf(entry: CachedRead): Promise<AccountIssue | undefined> {
+    const res = await d.magomap.request("/api/import/kakao-map/account", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ folders: entry.start.folders }),
+    });
+    // Unreachable or fine: nothing to say. Only the server's own refusal names the accounts.
+    if (!res.ok || res.status !== 409 || !isRecord(res.body)) return undefined;
+    const { error, account, bound } = res.body;
+    if (
+      error !== "kakao_account_mismatch" &&
+      error !== "kakao_account_unconfirmed" &&
+      error !== "kakao_account_taken"
+    ) {
+      return undefined;
+    }
+    const named = (v: unknown) =>
+      isRecord(v) && typeof v.idTail === "string"
+        ? {
+            ...(typeof v.nickname === "string" ? { nickname: v.nickname } : {}),
+            idTail: v.idTail,
+          }
+        : undefined;
+    const a = named(account);
+    const b = named(bound);
+    return { error, ...(a ? { account: a } : {}), ...(b ? { bound: b } : {}) };
   }
 
   /** Which lists are hers, by the sync's own rule. Empty when the account is unclear. */
@@ -351,7 +392,14 @@ export function createPopupJobs(d: JobsDeps) {
     if (foldersOf(entry.start.folders) === null) {
       return { signedIn, place, kakao: { error: "kakao_account_unclear" }, pending };
     }
-    return { signedIn, place, kakao: placeKakao(entry, place.key), pending };
+    const accountIssue = await accountIssueOf(entry);
+    return {
+      signedIn,
+      place,
+      kakao: placeKakao(entry, place.key),
+      pending,
+      ...(accountIssue ? { accountIssue } : {}),
+    };
   }
 
   const post = (path: string, body: unknown) =>

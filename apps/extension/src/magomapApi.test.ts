@@ -86,6 +86,14 @@ describe("magomap API client", () => {
     });
   });
 
+  it("signing in with another account makes Kakao ask which account", async () => {
+    const { api, launched } = setup();
+    await api.signIn({ otherAccount: true });
+    expect(new URL(launched()).searchParams.get("prompt")).toBe("login");
+    await api.signIn();
+    expect(new URL(launched()).searchParams.get("prompt")).toBeNull();
+  });
+
   it("refuses a returned state that differs", async () => {
     const { api, local } = setup({ flow: async () => `${REDIRECT}?code=c0de&state=forged` });
     expect(await api.signIn()).toEqual({ ok: false, error: "unavailable" });
