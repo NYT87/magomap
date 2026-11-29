@@ -121,6 +121,8 @@ describe("magomap API client", () => {
     expect(fetchFn.mock.calls[0]?.[0]).toBe(`${ORIGIN}/api/places/kakao/1`);
     expect(headers.get("authorization")).toBe(`Bearer ${"s".repeat(32)}`);
     expect(headers.get("x-magomap-user")).toBe("u1");
+    // Never the browser's cookie for magomap's website (it may be another account's).
+    expect(fetchFn.mock.calls[0]?.[1]?.credentials).toBe("omit");
   });
 
   it("a 401 drops the stored session and answers signed_out", async () => {

@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { dbFromD1 } from "@magomap/db/d1";
 import { HttpResponse, http } from "msw";
 import { describe, expect, it } from "vitest";
-import { call } from "./helpers";
+import { call, devLogin } from "./helpers";
 import { network } from "./msw";
 
 const REDIRECT = "https://eccgkehfioodkgllihgbgkgfcifmghif.chromiumapp.org/kakao";
@@ -105,6 +105,19 @@ describe("extension sign-in", () => {
     expect(await mismatch.json()).toEqual({ error: "account_mismatch" });
     expect((await pull(null, userId)).status).toBe(401);
     expect((await pull("not-a-token", userId)).status).toBe(401);
+  });
+
+  it("a bearer wins over the website's cookie for another account in the same browser", async () => {
+    mockKakao(111);
+    const { token, userId } = (await (
+      await signIn({ code: "good-code", redirectUri: REDIRECT })
+    ).json()) as { token: string; userId: string };
+    // The browser is signed in to magomap's website as someone else.
+    const web = await devLogin("222");
+    const res = await call("/api/sync/pull", {
+      headers: { cookie: web, authorization: `Bearer ${token}`, "x-magomap-user": userId },
+    });
+    expect(res.status).toBe(200);
   });
 
   it("logout with a bearer ends that session", async () => {

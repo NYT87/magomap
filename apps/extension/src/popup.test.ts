@@ -168,6 +168,22 @@ describe("the popup", () => {
     expect(button(en.syncPlace.message)).toBeTruthy();
   });
 
+  it("saved in Kakao Map but this Kakao account isn't linked: says so, with no retry button", async () => {
+    const { api } = stub({
+      "popup.state": placeState(),
+      "popup.magomap": { ok: true, placeId: null, links: [], visitNotes: [] },
+      "popup.edit": { ok: true, synced: false, why: "kakao_account_mismatch" },
+    });
+    await startPopup(document, api);
+    await flush();
+    button(en.editNote.message)?.click();
+    button(en.save.message)?.click();
+    await flush();
+    await flush();
+    expect(text()).toContain(en.savedNotLinked.message);
+    expect(button(en.syncPlace.message)).toBeUndefined();
+  });
+
   it("a typed note survives closing: the draft is stored and restored for the same place", async () => {
     const first = stub({
       "popup.state": placeState(),
