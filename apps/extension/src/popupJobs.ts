@@ -244,17 +244,73 @@ export function createPopupJobs(d: JobsDeps) {
       body: JSON.stringify(body),
     });
 
+  /**
+   * One list read fresh: the folder records (whose account, which lists are hers) and that
+   * list's favourites. A note belongs to one list, so an edit needs nothing else. Shaped like a
+   * full read that covered only this list, so a place sync from it touches only this list.
+   */
+  async function readList(
+    tabId: number,
+    folderId: number,
+  ): Promise<CachedRead | { error: ReadError }> {
+    const readAt = d.now();
+    const answer = await d.writeTab(tabId, { op: "folder", folderId });
+    if (!answer.ok) {
+      return {
+        error: answer.error === "kakao_signed_out" ? "kakao_signed_out" : "kakao_unavailable",
+      };
+    }
+    if (!("favorites" in answer)) return { error: "kakao_unavailable" };
+    const first = answer.favorites[0];
+    const firstDisplay2 =
+      isRecord(first) && typeof first.display2 === "string" ? first.display2 : undefined;
+    return {
+      readAt,
+      start: {
+        folders: answer.folders,
+        counts: [
+          {
+            folderid: folderId,
+            itemCount: answer.favorites.length,
+            ...(firstDisplay2 === undefined ? {} : { firstDisplay2 }),
+          },
+        ],
+      },
+      favorites: { [String(folderId)]: answer.favorites },
+    };
+  }
+
+  /** Puts a fresh read of one list into the tab's cached read, if there is one. */
+  async function mergeList(tabId: number, folderId: number, list: CachedRead): Promise<void> {
+    const cacheKey = `read:${tabId}`;
+    const cached = (await d.session.get(cacheKey))[cacheKey] as CachedRead | undefined;
+    if (!cached) return;
+    const id = String(folderId);
+    await d.session.set({
+      [cacheKey]: {
+        readAt: cached.readAt,
+        start: {
+          folders: list.start.folders,
+          counts: [
+            ...cached.start.counts.filter((c) => c.folderid !== folderId),
+            ...list.start.counts,
+          ],
+        },
+        favorites: { ...cached.favorites, [id]: list.favorites[id] ?? [] },
+      } satisfies CachedRead,
+    });
+  }
+
   async function edit(tabId: number, key: string, change: Edit): Promise<EditAnswer> {
     if (working) return { ok: false, error: "busy" };
     working = true;
     try {
-      // Fresh: the account check and the edit must see the tab's Kakao Map as it is now.
-      const entry = await read(tabId, true);
+      // That list, fresh: the account check and the edit must see Kakao Map as it is now.
+      const entry = await readList(tabId, change.folderId);
       if ("error" in entry) return { ok: false, error: entry.error };
       const list = listsOf(entry).find((l) => l.folderId === change.folderId);
       if (!list) return { ok: false, error: "invalid" };
       if (!list.own) return { ok: false, error: "not_owner" };
-      const holding = listsOf(entry).flatMap((l) => favoritesOf(entry, l.folderId, key));
       const target =
         change.op === "add"
           ? undefined
@@ -314,7 +370,12 @@ export function createPopupJobs(d: JobsDeps) {
       } else if (change.op === "remove") {
         request = { op: "remove", folderId: change.folderId, key, seq: change.seq };
       } else {
-        const from = holding[0];
+        // An add copies the place from one of its favourites in her other lists (the cached read).
+        const pool = await read(tabId, false);
+        const from =
+          "error" in pool
+            ? undefined
+            : listsOf(pool).flatMap((l) => favoritesOf(pool, l.folderId, key))[0];
         const { display1, display2, x, y, color } = from ?? {};
         if (
           typeof display1 !== "string" ||
@@ -350,13 +411,21 @@ export function createPopupJobs(d: JobsDeps) {
         }
         return { ok: false, error: written.error };
       }
-      // Kakao changed: the cached read is older than Kakao now, so it can't vouch for anything.
-      await d.session.remove(`read:${tabId}`);
       if (noteIds && change.op === "note") {
         // Records the edit's time, so an older import never puts the old note back.
         await post("/api/kakao-notes", { ...noteIds, note: change.note });
       }
-      return { ok: true, synced: await syncFresh(tabId, key) };
+      // Read that list again and sync the place from it: only this list can have changed.
+      const after = await readList(tabId, change.folderId);
+      if ("error" in after) {
+        // The cached read is older than Kakao now, so it can't vouch for anything.
+        await d.session.remove(`read:${tabId}`);
+        return { ok: true, synced: false };
+      }
+      await mergeList(tabId, change.folderId, after);
+      const synced = await placeSync(key, after);
+      await setPending(key, !synced);
+      return { ok: true, synced };
     } finally {
       working = false;
     }

@@ -71,6 +71,8 @@ function setup(
     place?: unknown;
     reads?: ReadAnswer[];
     write?: (r: WriteRequest) => WriteAnswer;
+    /** Answers to one-list reads, in order; the last one repeats. Default: from the first read. */
+    folderReads?: WriteAnswer[];
     routes?: Record<string, Route>;
     signedIn?: boolean;
   } = {},
@@ -130,6 +132,20 @@ function setup(
     },
     writeTab: async (tabId, request) => {
       log.push(`write ${tabId} ${request.op}`);
+      if (request.op === "folder") {
+        const queue = o.folderReads;
+        if (queue && queue.length > 0) {
+          return (queue.length > 1 ? queue.shift() : queue[0]) as WriteAnswer;
+        }
+        const first = reads[0];
+        return first?.ok
+          ? {
+              ok: true,
+              folders: first.start.folders,
+              favorites: first.favorites[String(request.folderId)] ?? [],
+            }
+          : { ok: false, error: "kakao_unavailable" };
+      }
       return o.write
         ? o.write(request)
         : request.op === "add"
@@ -240,12 +256,12 @@ describe("Kakao edits", () => {
       await jobs.edit(TAB, K, { op: "note", folderId: 11, seq: 1, note: "b", expected: "a" }),
     ).toEqual({ ok: true, synced: true });
     expect(log).toEqual([
-      `read ${TAB}`,
+      `write ${TAB} folder`,
       "POST /api/import/kakao-map/account",
       "POST /api/kakao-notes check",
       `write ${TAB} note`,
       "POST /api/kakao-notes",
-      `read ${TAB}`,
+      `write ${TAB} folder`,
       "POST /api/import/kakao-map/place",
     ]);
     expect(bodies["POST /api/kakao-notes"]?.[0]).toEqual({
@@ -272,7 +288,7 @@ describe("Kakao edits", () => {
       (await jobs.edit(TAB, K, { op: "note", folderId: 11, seq: 1, note: "b", expected: "a" })).ok,
     ).toBe(true);
     expect(log.slice(0, 5)).toEqual([
-      `read ${TAB}`,
+      `write ${TAB} folder`,
       "POST /api/import/kakao-map/account",
       "POST /api/kakao-notes check",
       "POST /api/import/kakao-map/place",
@@ -288,8 +304,8 @@ describe("Kakao edits", () => {
       ok: false,
       error: "not_owner",
     });
-    // Only the fresh read of the tab: no magomap call, nothing written to Kakao.
-    expect(log).toEqual([`read ${TAB}`]);
+    // Only the fresh read of that list: no magomap call, nothing written to Kakao.
+    expect(log).toEqual([`write ${TAB} folder`]);
   });
 
   it("a mismatched Kakao account refuses the edit and nothing is written to Kakao", async () => {
@@ -307,7 +323,8 @@ describe("Kakao edits", () => {
       ok: false,
       error: "kakao_account_mismatch",
     });
-    expect(log.some((l) => l.startsWith("write"))).toBe(false);
+    // The one-list read goes through the writer too; nothing else may.
+    expect(log.filter((l) => l.startsWith("write") && !l.endsWith(" folder"))).toEqual([]);
   });
 
   it("signed out of magomap, an edit writes nothing", async () => {
@@ -317,7 +334,8 @@ describe("Kakao edits", () => {
       ok: false,
       error: "signed_out",
     });
-    expect(log.some((l) => l.startsWith("write"))).toBe(false);
+    // The one-list read goes through the writer too; nothing else may.
+    expect(log.filter((l) => l.startsWith("write") && !l.endsWith(" folder"))).toEqual([]);
   });
 
   it("add copies the place from one of its favourites into her list", async () => {
@@ -377,7 +395,11 @@ describe("Kakao edits", () => {
       other.start.folders = folders.map((f) => ({ ...f, kakao_map_user_id: "km-other" }));
     }
     const { jobs, bodies } = setup({
-      reads: [readOf({ "11": [fav(1, K, "a")], "12": [], "13": [], "14": [] }), other],
+      folderReads: [
+        other.ok
+          ? { ok: true, folders: other.start.folders, favorites: [fav(1, K, "a")] }
+          : { ok: false, error: "kakao_unavailable" },
+      ],
     });
     await jobs.state(TAB);
     await jobs.edit(TAB, K, { op: "remove", folderId: 11, seq: 1 });
@@ -390,7 +412,15 @@ describe("Kakao edits", () => {
   it("a failed read after the write keeps pending, and the next state never syncs from the read before the edit", async () => {
     const before = readOf({ "11": [fav(1, K, "a")], "12": [], "13": [], "14": [] });
     const failed: ReadAnswer = { ok: false, error: "kakao_unavailable" };
-    const { jobs, local, log, session } = setup({ reads: [before, before, failed] });
+    const { jobs, local, log, session } = setup({
+      reads: [before, failed],
+      folderReads: [
+        before.ok
+          ? { ok: true, folders: before.start.folders, favorites: [fav(1, K, "a")] }
+          : { ok: false, error: "kakao_unavailable" },
+        { ok: false, error: "kakao_unavailable" },
+      ],
+    });
     await jobs.state(TAB);
     expect(await jobs.edit(TAB, K, { op: "remove", folderId: 11, seq: 1 })).toEqual({
       ok: true,
@@ -401,6 +431,24 @@ describe("Kakao edits", () => {
     await jobs.state(TAB);
     expect(log).not.toContain("POST /api/import/kakao-map/place");
     expect(local.data.pending).toEqual([K]);
+  });
+
+  it("an edit reads only the edited list, and its place sync covers only that list", async () => {
+    const { jobs, log, bodies } = setup({
+      reads: [
+        readOf({ "11": [fav(1, K, "a"), fav(9, "555")], "12": [fav(2, K)], "13": [], "14": [] }),
+      ],
+    });
+    await jobs.state(TAB);
+    log.length = 0;
+    await jobs.edit(TAB, K, { op: "note", folderId: 11, seq: 1, note: "b", expected: "a" });
+    expect(log.some((l) => l.startsWith("read"))).toBe(false);
+    expect(bodies["POST /api/import/kakao-map/place"]?.[0]).toMatchObject({
+      key: K,
+      favorites: { "11": [fav(1, K, "a")] },
+      counts: [{ folderid: 11, firstDisplay2: "제주 한림읍" }],
+      covered: [11],
+    });
   });
 
   it("a Kakao write that fails leaves nothing pending", async () => {

@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { KAKAO_FOLDER_FIELDS } from "../../../packages/domain/src/providers/kakaoMapFields";
+import {
+  KAKAO_FAVORITE_FIELDS,
+  KAKAO_FOLDER_FIELDS,
+} from "../../../packages/domain/src/providers/kakaoMapFields";
 import { WRITE_DEADLINE_MS, type WritePlace, type WriteResult, writeInPage } from "./writeList";
 
 const json = (body: unknown, init: ResponseInit = {}): Response =>
@@ -851,6 +854,55 @@ describe("remove", () => {
     expect(await writeInPage({ op: "remove", folderId: 5, key: "1002", seq: 12 })).toEqual({
       ok: false,
       error: "kakao_unavailable",
+    });
+  });
+});
+
+describe("folder", () => {
+  it("answers the folder records and that one list's favourites, every page, trimmed like the full read", async () => {
+    const page1 = Array.from({ length: 500 }, (_, i) => ({
+      seq: i + 1,
+      key: String(1000 + i),
+      display1: "장소",
+      display2: "주소",
+      route_form: "waypoints",
+    }));
+    serve({
+      "GET /folder/list": () =>
+        json(ok({ folders: [{ folderid: 5, status: "O", title: "제주", secret: "x" }] })),
+      "GET /favorite/mine/list": (call) =>
+        call.query.includes("next_id")
+          ? json(ok({ favorites: [{ seq: 501, key: "9", memo: "끝", route_form: "w" }] }))
+          : json(ok({ favorites: page1, next_id: 77 })),
+    });
+    const answer = (await writeInPage({ op: "folder", folderId: 5 })) as {
+      ok: true;
+      folders: Record<string, unknown>[];
+      favorites: Record<string, unknown>[];
+    };
+    expect(answer.ok).toBe(true);
+    expect(answer.folders).toEqual([{ folderid: 5, status: "O", title: "제주" }]);
+    expect(answer.favorites.length).toBe(501);
+    expect(answer.favorites[500]).toEqual({ seq: 501, key: "9", memo: "끝" });
+    expect(answer.favorites.some((f) => "route_form" in f)).toBe(false);
+    expect(
+      calls
+        .filter((c) => c.path === "/favorite/mine/list")
+        .every((c) => c.query.includes("folderid=5")),
+    ).toBe(true);
+  });
+
+  it("keeps the same favourite fields as the domain", () => {
+    const source = writeInPage.toString();
+    const block = /const FAVORITE_FIELDS = \[([^\]]*)\]/.exec(source)?.[1] ?? "";
+    expect([...block.matchAll(/"(\w+)"/g)].map((m) => m[1])).toEqual(KAKAO_FAVORITE_FIELDS);
+  });
+
+  it("signed out (no folders) is kakao_signed_out", async () => {
+    serve({ "GET /folder/list": () => json(ok({ folders: [] })) });
+    expect(await writeInPage({ op: "folder", folderId: 5 })).toEqual({
+      ok: false,
+      error: "kakao_signed_out",
     });
   });
 });

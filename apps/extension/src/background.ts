@@ -65,11 +65,14 @@ const MAX_TEXT = 1000;
 const MAX_COORDINATE = 10_000_000;
 /** At most the folders magomap's own read accepts (`kakaoMapStartSchema`). */
 const MAX_FOLDERS = 2000;
+/** One list's favourites: Kakao's paging guard, 50 pages of 500. */
+const MAX_FAVORITES = 25_000;
 
 export type ReadAnswer = ReadResult | { ok: false; error: "busy" };
 export type PingAnswer = { ok: true; version: string };
 export type WriteAnswer =
   | { ok: true; folders: unknown[] }
+  | { ok: true; folders: unknown[]; favorites: unknown[] }
   | { ok: true; folderId: number }
   | { ok: true; added: number; skipped: number }
   | { ok: true }
@@ -345,6 +348,15 @@ function writeAnswerOf(request: WriteRequest, value: unknown): WriteAnswer {
     const folders = value.folders;
     return Array.isArray(folders) && folders.length <= MAX_FOLDERS
       ? { ok: true, folders }
+      : WRITE_UNAVAILABLE;
+  }
+  if (request.op === "folder") {
+    const { folders, favorites } = value;
+    return Array.isArray(folders) &&
+      folders.length <= MAX_FOLDERS &&
+      Array.isArray(favorites) &&
+      favorites.length <= MAX_FAVORITES
+      ? { ok: true, folders, favorites }
       : WRITE_UNAVAILABLE;
   }
   if (request.op === "color" || request.op === "note" || request.op === "remove") {
