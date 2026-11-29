@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.14](https://github.com/NYT87/magomap/compare/magomap-v0.1.13...magomap-v0.1.14) (2026-11-29)
+
+
+### Features
+
+* **extension:** the popup recognises address pins ([11aa9b2](https://github.com/NYT87/magomap/commit/11aa9b2234a37835c0ee0706b613c93030810e63))
+* **extension:** the popup recognises address pins ([b7150da](https://github.com/NYT87/magomap/commit/b7150da628d86c5b12133f7fe8c1139ad3996ece)), closes [#98](https://github.com/NYT87/magomap/issues/98)
+
+
+### Bug Fixes
+
+* **extension:** a Kakao edit never waits for magomap ([ce4c33d](https://github.com/NYT87/magomap/commit/ce4c33d237057b2da1b9c7c2fbb487619e0d3f61)), closes [#98](https://github.com/NYT87/magomap/issues/98)
+* the extension's session wins over the website's cookie ([726d125](https://github.com/NYT87/magomap/commit/726d125de51d3679d9f898b72aa43a9a3585bb5b))
+* the extension's session wins over the website's cookie ([62a8bcf](https://github.com/NYT87/magomap/commit/62a8bcfc8fcb6b202e65a3dfbc75f927e978d99c)), closes [#98](https://github.com/NYT87/magomap/issues/98)
+
 ## [0.1.13](https://github.com/NYT87/magomap/compare/magomap-v0.1.12...magomap-v0.1.13) (2026-11-29)
 
 
