@@ -2312,3 +2312,17 @@ a {
   flex: 1;
   min-width: 0;
 }
+
+/* A list's Kakao note is the second line of its row, under the name: quieter than the name, with
+   no rule of its own (the row's swatch already carries the list's colour). */
+.mm-chip .mm-kakao-note__text {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.mm-chip:has(.mm-kakao-note) {
+  padding-block: var(--space-xs);
+  border-radius: var(--radius-card);
+}
