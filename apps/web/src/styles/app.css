@@ -1316,11 +1316,19 @@ a {
   padding-inline-end: 48px;
 }
 
+/* Centred on the title's first line: half its line (1.25 × the title size) less half the 44px
+   button, at each title size. */
 .mm-place__kakao {
   position: absolute;
-  top: 0;
+  top: calc(var(--text-5xl) * 0.625 - 22px);
   inset-inline-end: 0;
   color: var(--color-pine);
+}
+
+@media (min-width: 768px) {
+  .mm-place__kakao {
+    top: calc(var(--text-4xl) * 0.625 - 22px);
+  }
 }
 
 .mm-place__address {
