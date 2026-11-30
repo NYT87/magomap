@@ -147,6 +147,17 @@ describe("Memberships", () => {
     expect(screen.getByRole("figure", { name: "Kakao note: 아내의 맛집" })).toBeInTheDocument();
   });
 
+  it("shows a list's note inside its row, right under the list's name", async () => {
+    await seed(openUserDb(`m${n}`));
+    render(<Memberships placeId={PLACE.id} />);
+    const note = await screen.findByRole("figure", { name: "Kakao note: 제주 카페" });
+    const text = note.closest(".mm-chip__text");
+    expect(text).not.toBeNull();
+    // The name first, then the note: two lines in one row.
+    expect(text?.firstElementChild).toHaveTextContent("제주 카페");
+    expect(text?.querySelector(".mm-chip__name")?.nextElementSibling).toBe(note);
+  });
+
   it("names a list once: the list's name isn't repeated above its note", async () => {
     const db = openUserDb(`members${n}`);
     await seed(db);

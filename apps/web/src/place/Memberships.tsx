@@ -238,8 +238,24 @@ export function Memberships({ placeId }: { placeId: string }) {
             <li key={item.id} className="mm-membership">
               <div className="mm-chip" data-removed={item.removedAtProvider != null || undefined}>
                 <span className="mm-swatch" style={{ background: color }} aria-hidden />
-                <span className="mm-chip__text">
+                <div className="mm-chip__text">
                   <span className="mm-chip__name">{list.name}</span>
+                  {/* The note is the row's second line; while it's being edited, the box below has it. */}
+                  {note && editingNote !== item.id && (
+                    <figure
+                      className="mm-kakao-note"
+                      aria-label={`${t("place.kakaoNote")}: ${list.name}`}
+                      style={{ "--note-color": color } as CSSProperties}
+                    >
+                      <p className="mm-kakao-note__text">{note}</p>
+                      {/* Only the list's owner can change its note; a list she follows says nothing. */}
+                      {section === "provider" && !canEditNote && (
+                        <p className="mm-muted mm-kakao-note__hint">
+                          {t("place.kakaoNoteReadOnly")}
+                        </p>
+                      )}
+                    </figure>
+                  )}
                   {item.removedAtProvider != null && (
                     <span className="mm-chip__meta">{t("place.removedFromKakao")}</span>
                   )}
@@ -256,7 +272,7 @@ export function Memberships({ placeId }: { placeId: string }) {
                           : t("place.pendingKakao")}
                     </span>
                   )}
-                </span>
+                </div>
                 {pending && (
                   <button
                     type="button"
@@ -329,7 +345,7 @@ export function Memberships({ placeId }: { placeId: string }) {
                   }}
                 />
               )}
-              {editingNote === item.id && canEditNote ? (
+              {editingNote === item.id && canEditNote && (
                 <KakaoNoteEditor
                   itemId={item.id}
                   listName={list.name}
@@ -342,24 +358,6 @@ export function Memberships({ placeId }: { placeId: string }) {
                     );
                   }}
                 />
-              ) : (
-                <>
-                  {note && (
-                    <figure
-                      className="mm-kakao-note"
-                      aria-label={`${t("place.kakaoNote")}: ${list.name}`}
-                      style={{ "--note-color": color } as CSSProperties}
-                    >
-                      <p className="mm-kakao-note__text">{note}</p>
-                      {/* Only the list's owner can change its note; a list she follows says nothing. */}
-                      {section === "provider" && !canEditNote && (
-                        <p className="mm-muted mm-kakao-note__hint">
-                          {t("place.kakaoNoteReadOnly")}
-                        </p>
-                      )}
-                    </figure>
-                  )}
-                </>
               )}
             </li>
           );
