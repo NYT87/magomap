@@ -2147,10 +2147,6 @@ a {
 
 /* ---------- Kakao note editor (a place's Kakao note in one list) ---------- */
 
-.mm-note-edit {
-  align-self: flex-start;
-}
-
 .mm-note-editor {
   display: flex;
   flex-direction: column;
@@ -2305,4 +2301,14 @@ a {
   margin: 0;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* On a place, each list takes its whole row: its name, then its icons at the end. */
+.mm-membership .mm-chip {
+  display: flex;
+  width: 100%;
+}
+.mm-membership .mm-chip__text {
+  flex: 1;
+  min-width: 0;
 }

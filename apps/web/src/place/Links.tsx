@@ -1,6 +1,6 @@
 import type { LinkRow } from "@magomap/domain";
 import { httpUrl } from "@magomap/domain";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Plus } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -104,15 +104,17 @@ export function Links({ placeId }: { placeId: string }) {
         <h2 id="links-title" className="mm-section__title">
           {t("place.links")}
         </h2>
-        {editing !== "new" && (
-          <button
-            type="button"
-            className="mm-button mm-button--secondary"
-            onClick={() => setEditing("new")}
-          >
-            {t("place.addLink")}
-          </button>
-        )}
+        {/* As Lists does: a + beside the title that opens and closes the new link. */}
+        <button
+          type="button"
+          className="mm-icon-button"
+          aria-label={t("place.addLink")}
+          title={t("place.addLink")}
+          aria-expanded={editing === "new"}
+          onClick={() => setEditing(editing === "new" ? null : "new")}
+        >
+          <Plus aria-hidden size={20} strokeWidth={1.75} />
+        </button>
       </div>
       {editing === "new" && <LinkForm placeId={placeId} onDone={() => setEditing(null)} />}
       {links && links.length === 0 && editing !== "new" && (

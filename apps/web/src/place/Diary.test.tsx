@@ -36,6 +36,22 @@ describe("Diary", () => {
     expect(await screen.findByText("창가 자리에서 바다가 보였어요.")).toBeInTheDocument();
   });
 
+  it("adds from a + icon beside the title, which opens and closes the editor", async () => {
+    const db = openUserDb(`diary${n}`);
+    await db.places.put(PLACE);
+    const user = userEvent.setup();
+    render(<Diary placeId={PLACE.id} />);
+    const add = await screen.findByRole("button", { name: "Add visit note" });
+    expect(add.textContent?.trim()).toBe("");
+    expect(add).toHaveClass("mm-icon-button");
+    expect(add).toHaveAttribute("aria-expanded", "false");
+    await user.click(add);
+    expect(screen.getByRole("textbox", { name: "Note" })).toBeInTheDocument();
+    expect(add).toHaveAttribute("aria-expanded", "true");
+    await user.click(add);
+    expect(screen.queryByRole("textbox", { name: "Note" })).toBeNull();
+  });
+
   it("keeps an unsaved draft when the editor closes and reopens", async () => {
     const db = openUserDb(`diary${n}`);
     await db.places.put(PLACE);

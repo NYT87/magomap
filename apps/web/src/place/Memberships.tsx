@@ -273,6 +273,21 @@ export function Memberships({ placeId }: { placeId: string }) {
                     <X aria-hidden size={18} strokeWidth={1.75} />
                   </button>
                 )}
+                {/* The note's add/edit beside the colour, as an icon in the list's row. Before the colour
+                    icon, so the colour picker it opens stays next to it for the keyboard. */}
+                {canEditNote && (
+                  <button
+                    type="button"
+                    className="mm-icon-button"
+                    id={`note-button-${item.id}`}
+                    aria-label={t("place.kakaoNoteEdit.edit", { name: list.name })}
+                    title={note ? t("place.kakaoNoteEdit.editShort") : t("place.kakaoNoteEdit.add")}
+                    aria-expanded={editingNote === item.id}
+                    onClick={() => setEditingNote(editingNote === item.id ? null : item.id)}
+                  >
+                    <Pencil aria-hidden size={18} strokeWidth={1.75} />
+                  </button>
+                )}
                 {canColor && (
                   <button
                     type="button"
@@ -343,18 +358,6 @@ export function Memberships({ placeId }: { placeId: string }) {
                         </p>
                       )}
                     </figure>
-                  )}
-                  {canEditNote && (
-                    <button
-                      type="button"
-                      className="mm-button mm-button--secondary mm-note-edit"
-                      id={`note-button-${item.id}`}
-                      aria-label={t("place.kakaoNoteEdit.edit", { name: list.name })}
-                      onClick={() => setEditingNote(item.id)}
-                    >
-                      <Pencil aria-hidden size={16} strokeWidth={1.75} />
-                      {note ? t("place.kakaoNoteEdit.editShort") : t("place.kakaoNoteEdit.add")}
-                    </button>
                   )}
                 </>
               )}

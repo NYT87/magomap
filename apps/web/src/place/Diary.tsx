@@ -1,4 +1,5 @@
 import type { VisitNoteRow } from "@magomap/domain";
+import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../components/ConfirmDialog";
@@ -120,15 +121,17 @@ export function Diary({ placeId }: { placeId: string }) {
         <h2 id="diary-title" className="mm-section__title">
           {t("place.diary")}
         </h2>
-        {editing !== "new" && (
-          <button
-            type="button"
-            className="mm-button mm-button--primary"
-            onClick={() => setEditing("new")}
-          >
-            {t("place.addNote")}
-          </button>
-        )}
+        {/* As Lists does: a + beside the title that opens and closes the new note. */}
+        <button
+          type="button"
+          className="mm-icon-button"
+          aria-label={t("place.addNote")}
+          title={t("place.addNote")}
+          aria-expanded={editing === "new"}
+          onClick={() => setEditing(editing === "new" ? null : "new")}
+        >
+          <Plus aria-hidden size={20} strokeWidth={1.75} />
+        </button>
       </div>
       {editing === "new" && <NoteEditor placeId={placeId} onDone={() => setEditing(null)} />}
       {notes && notes.length === 0 && editing !== "new" && (

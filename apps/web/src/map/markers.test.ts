@@ -165,11 +165,23 @@ describe("buildMarkers: the selected place", () => {
     expect(selected[0]?.color).toBe(plain[0]?.color);
   });
 
-  it("never marks previous locations or hidden places", () => {
+  it("never marks previous locations", () => {
     const withPrev = buildMarkers({ ...base, selectedPlaceId: "p1" });
     expect(withPrev.filter((m) => m.kind === "previous").every((m) => !m.selected)).toBe(true);
-    const hidden = buildMarkers({ ...base, visibleListIds: new Set(), selectedPlaceId: "p1" });
-    expect(hidden.some((m) => m.selected)).toBe(false);
+  });
+
+  it("shows the open place even when its lists are hidden, in its own colour, and nothing else", () => {
+    const plain = buildMarkers({ ...base, showPrevious: false });
+    const hidden = buildMarkers({
+      ...base,
+      showPrevious: false,
+      visibleListIds: new Set(),
+      selectedPlaceId: "p1",
+    });
+    expect(hidden).toHaveLength(1);
+    expect(hidden[0]).toMatchObject({ placeId: "p1", kind: "saved", selected: true });
+    expect(hidden[0]?.color).toBe(plain.find((m) => m.placeId === "p1")?.color);
+    expect(buildMarkers({ ...base, visibleListIds: new Set() })).toEqual([]);
   });
 
   it("has no selection without an id", () => {
