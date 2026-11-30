@@ -31,6 +31,7 @@ export function NoticeSlot() {
 /** Pages whose title sits in the phone header, by exact path. */
 const HEADER_TITLES: Record<string, string> = {
   "/account": "account.title",
+  "/sync": "sync.title",
   "/lists": "lists.title",
 };
 

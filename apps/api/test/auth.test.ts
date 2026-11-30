@@ -75,7 +75,8 @@ describe("Kakao sign-in", () => {
     // Kakao sent a nickname, but magomap never takes it: the name starts empty.
     expect(await me.json()).toMatchObject({
       displayName: null,
-      identities: [{ provider: "kakao" }],
+      // Only the id's last 4 characters, so Account can say which Kakao account it is.
+      identities: [{ provider: "kakao", idTail: "111" }],
     });
   });
 

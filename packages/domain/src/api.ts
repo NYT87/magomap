@@ -3,7 +3,8 @@ import type { ImportSummary } from "./importContract";
 export interface Me {
   userId: string;
   displayName: string | null;
-  identities: { provider: "kakao" | "google" }[];
+  /** `idTail`: the login id's last 4 characters, so Account can say which account it is. */
+  identities: { provider: "kakao" | "google"; idTail?: string }[];
 }
 
 export interface PublicConfig {

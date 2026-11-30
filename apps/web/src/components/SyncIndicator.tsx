@@ -1,6 +1,7 @@
 import { AlertTriangle, Check, CloudOff, Loader, LogIn } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "wouter";
 import { accountName } from "../auth/useMe";
 import type { RejectedEntry } from "../data/db";
 import { currentDb, dbUserId, openDbOrNull } from "../data/db";
@@ -27,7 +28,8 @@ function textOf(e: RejectedEntry): string {
   return "";
 }
 
-function RejectedSheet({ onClose }: { onClose: () => void }) {
+/** The changes the server refused, each with what's worth keeping from it. */
+export function RejectedSheet({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   const rejected = useRejected() ?? [];
   const [copied, setCopied] = useState<string | null>(null);
@@ -73,21 +75,13 @@ function RejectedSheet({ onClose }: { onClose: () => void }) {
 }
 
 /** One calm line about whether her changes are safe and on the server. */
-export function SyncIndicator({ compact = false }: { compact?: boolean }) {
+/** What the sync status says, for the indicator at the top and the Sync page alike. */
+export function useSyncSummary(size: number) {
   const { t } = useTranslation();
   const status = useSyncStatus();
   const online = useOnline();
-  const [sheet, setSheet] = useState<"sync" | "rejected" | null>(null);
-  const iconRef = useRef<HTMLButtonElement>(null);
-  const wasOpen = useRef(false);
-  // Back to the icon whenever the sheets close, also when one sheet replaces the other.
-  useEffect(() => {
-    if (sheet === null && wasOpen.current) iconRef.current?.focus();
-    wasOpen.current = sheet !== null;
-  }, [sheet]);
   const n = status.unsynced;
 
-  const size = compact ? 20 : 16;
   let tone: "ok" | "busy" | "warn" | "error" = "ok";
   let icon = <Check aria-hidden size={size} strokeWidth={2} />;
   let text = t("sync.synced");
@@ -128,68 +122,45 @@ export function SyncIndicator({ compact = false }: { compact?: boolean }) {
   const join = (parts: string[]) =>
     parts.reduce((all, part) => (/[….]$/.test(all) ? `${all} ${part}` : `${all}. ${part}`));
   // The live region speaks the status and refused changes only: the waiting count would be
-  // re-announced on every change while syncing. The button's name has all of it.
+  // re-announced on every change while syncing. The link's name has all of it.
   const spoken = join([text, ...(refused ? [refused] : [])]);
   const label = join([
     text,
     ...(n > 0 && !counted ? [t("sync.waiting", { count: n })] : []),
     ...(refused ? [refused] : []),
   ]);
-
   // States that need her, not ones that mend themselves (offline): a stronger signal on the icon.
   const needsHer = ["needs_signin", "error", "clock_ahead"].includes(status.state) && online;
+  return { status, tone, icon, text, refused, spoken, label, needsHer, unsynced: n };
+}
+
+/** The sync status at the top; it leads to the Sync page, where its actions are. */
+export function SyncIndicator({ compact = false }: { compact?: boolean }) {
+  const s = useSyncSummary(compact ? 20 : 16);
+  const n = s.unsynced;
 
   if (compact) {
     return (
       <div className="mm-sync mm-sync--compact">
-        {/* The same live region as below: it stays mounted, so every change is announced. */}
+        {/* One live region that stays mounted, so every change of state is announced. */}
         <span className="mm-visually-hidden" role="status">
-          {spoken}
+          {s.spoken}
         </span>
-        <button
-          type="button"
-          ref={iconRef}
+        <Link
+          href="/sync"
           className="mm-sync__icon"
-          data-tone={tone}
-          data-attention={needsHer || undefined}
-          aria-label={label}
-          aria-haspopup="dialog"
-          onClick={() => setSheet("sync")}
+          data-tone={s.tone}
+          data-attention={s.needsHer || undefined}
+          aria-label={s.label}
         >
-          {icon}
-          {status.rejected > 0 && <span className="mm-sync__dot" aria-hidden />}
+          {s.icon}
+          {s.status.rejected > 0 && <span className="mm-sync__dot" aria-hidden />}
           {n > 0 && (
             <span className="mm-sync__count" aria-hidden>
               {n > 9 ? "9+" : n}
             </span>
           )}
-        </button>
-        {sheet === "sync" && (
-          <Sheet title={t("sync.title")} onClose={() => setSheet(null)}>
-            <div className="mm-sync__sheet">
-              {/* The page behind a sheet is inert, so its live region is silent: announce here. */}
-              <p role="status">{text}</p>
-              {status.state === "needs_signin" && (
-                <a href="/api/auth/kakao/start" className="mm-sync__pill mm-sync__pill--action">
-                  <LogIn aria-hidden size={16} strokeWidth={2} />
-                  {t("sync.signIn")}
-                </a>
-              )}
-              {status.rejected > 0 && (
-                <button
-                  type="button"
-                  className="mm-sync__pill"
-                  data-tone="error"
-                  onClick={() => setSheet("rejected")}
-                >
-                  <AlertTriangle aria-hidden size={16} strokeWidth={2} />
-                  {t("sync.rejected", { count: status.rejected })}
-                </button>
-              )}
-            </div>
-          </Sheet>
-        )}
-        {sheet === "rejected" && <RejectedSheet onClose={() => setSheet(null)} />}
+        </Link>
       </div>
     );
   }
@@ -198,35 +169,12 @@ export function SyncIndicator({ compact = false }: { compact?: boolean }) {
     <div className="mm-sync">
       {/* One live region that stays mounted, so every change of state is announced. */}
       <span className="mm-visually-hidden" role="status">
-        {text}
+        {s.spoken}
       </span>
-      {status.state === "needs_signin" ? (
-        <a
-          href="/api/auth/kakao/start"
-          className="mm-sync__pill mm-sync__pill--action"
-          data-tone={tone}
-        >
-          {icon}
-          <span aria-hidden>{text}</span>
-        </a>
-      ) : (
-        <span className="mm-sync__pill" data-tone={tone} aria-hidden>
-          {icon}
-          <span>{text}</span>
-        </span>
-      )}
-      {status.rejected > 0 && (
-        <button
-          type="button"
-          className="mm-sync__pill"
-          data-tone="error"
-          onClick={() => setSheet("rejected")}
-        >
-          <AlertTriangle aria-hidden size={size} strokeWidth={2} />
-          {t("sync.rejected", { count: status.rejected })}
-        </button>
-      )}
-      {sheet === "rejected" && <RejectedSheet onClose={() => setSheet(null)} />}
+      <Link href="/sync" className="mm-sync__pill" data-tone={s.tone} aria-label={s.label}>
+        {s.icon}
+        <span aria-hidden>{s.text}</span>
+      </Link>
     </div>
   );
 }

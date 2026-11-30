@@ -21,7 +21,7 @@ The logo shows two hand-shaped peaks, the land Mago sculpted, whose outline form
 - **A visit diary.** Add a new, dated note every time you visit, and read back your earlier impressions.
 - **Links.** Save articles, menus or posts to a place.
 - **Lists.** Like Google Maps lists, and a place can be in many lists. Its diary and links belong to the place, so they're the same in every list.
-- **Sync from Kakao Map.** On a computer, the magomap extension for Chrome or Brave (`apps/extension`) reads your lists straight from Kakao Map in that browser, and Account → "Sync from Kakao Map" brings them in and keeps them following Kakao (see "Sync from Kakao Map" below). Your own notes are never touched by a sync.
+- **Sync from Kakao Map.** On a computer, the magomap extension for Chrome or Brave (`apps/extension`) reads your lists straight from Kakao Map in that browser, and the Sync page (tap the sync status at the top) → "Sync from Kakao Map" brings them in and keeps them following Kakao (see "Sync from Kakao Map" below). Your own notes are never touched by a sync.
 - **Location history.** When a place moves, magomap keeps its earlier locations, and shows them on the map and beside older diary entries.
 - **Offline first.** Browse, search and write without a connection. Changes sync when you're back online.
 - **Korean and English**, with layouts for phone and desktop.
@@ -49,11 +49,11 @@ To run the API locally with sample data, see "Local development" in [docs/deploy
 
 ## Sync from Kakao Map
 
-"Sync from Kakao Map" in Account needs the magomap extension in Chrome or Brave on a computer (phones can't sync this way yet):
+"Sync from Kakao Map" on the Sync page needs the magomap extension in Chrome or Brave on a computer (phones can't sync this way yet):
 
 1. Download `magomap-extension.zip` from the latest [`extension-v…` release](https://github.com/NYT87/magomap/releases?q=extension-v&expanded=true) and unzip it (or build it: `pnpm --filter @magomap/extension build`).
 2. Open `chrome://extensions` (or `brave://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder. The id shown must be `eccgkehfioodkgllihgbgkgfcifmghif`.
-3. Sign in to [Kakao Map](https://map.kakao.com) in the same browser, then open magomap → Account → **Sync from Kakao Map**.
+3. Sign in to [Kakao Map](https://map.kakao.com) in the same browser, then open magomap → the sync status at the top → **Sync from Kakao Map**.
 
 The first sync asks you to confirm which Kakao Map account it is. Only allowlisted accounts may sync (`ALLOWED_KAKAO_USER_IDS`); see [apps/extension/README.md](apps/extension/README.md) for the extension itself and "Sync from Kakao Map" in [docs/deploy.md](docs/deploy.md) for the settings.
 
