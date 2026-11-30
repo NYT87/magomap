@@ -8,6 +8,7 @@ import { useLocation } from "wouter";
 import { Sheet } from "../components/Sheet";
 import { currentDb } from "../data/db";
 import { holdPushes } from "../data/events";
+import { setPreview } from "../data/placePreview";
 import { type PlaceState, placeStatesOf } from "../data/placeState";
 import { isKakaoPlaceKey, useLists } from "../data/queries";
 import { type SavedFromMap, savePlaceToList } from "../data/saveFromMap";
@@ -290,16 +291,22 @@ export function MapContextMenu({
     }
   };
 
+  /**
+   * A place she has opens its page; another opens as a preview, saved only if she then adds it
+   * to a list there (its + opens this menu's list step for it).
+   */
+  const openPlace = (row: NearbyResult, saved: boolean) => {
+    if (!saved) setPreview(row);
+    navigate(saved ? `/places/${encodeURIComponent(idOf(row))}` : "/places/preview", {
+      replace: switchesPlace(location),
+    });
+    onClose();
+  };
+
+  // The list step is only ever for a place already found (search, or the preview): back closes.
   const back = () => {
     if (savingNow.current) return;
-    // A found place has no other places to go back to.
-    if (found) {
-      close();
-      return;
-    }
-    setChosen(null);
-    setNaming(false);
-    setFailed(false);
+    close();
   };
 
   const distance = (m: number) =>
@@ -357,7 +364,7 @@ export function MapContextMenu({
                   type="button"
                   className="mm-map-menu__row"
                   data-place={idOf(row)}
-                  onClick={() => setChosen(row)}
+                  onClick={() => openPlace(row, saved)}
                 >
                   <span className="mm-map-menu__text">
                     <span className="mm-hit__title">{r.title}</span>
@@ -392,9 +399,7 @@ export function MapContextMenu({
       <div className="mm-map-menu__chosen">
         <button type="button" className="mm-icon-button" aria-disabled={busy} onClick={back}>
           <ArrowLeft aria-hidden size={20} strokeWidth={1.75} />
-          <span className="mm-visually-hidden">
-            {t(found ? "map.save.backToSearch" : "map.save.back")}
-          </span>
+          <span className="mm-visually-hidden">{t("map.save.backToSearch")}</span>
         </button>
         <span className="mm-hit__title">{chosen.result.title}</span>
         {chosenState?.saved && <span className="mm-badge">{t("map.save.saved")}</span>}

@@ -2,6 +2,8 @@ import { decodeId } from "../decodeId";
 
 /** `/places/:id` is a place over the map (a peek on a phone); `/places/:id/details` is its page. */
 export function placeRouteOf(location: string): { id: string; details: boolean } | null {
+  // `/places/preview` is a page: a place found on the map, before it's saved (PlacePreview).
+  if (/^\/places\/preview\/?$/.test(location)) return null;
   const match = /^\/places\/([^/]+?)(\/details)?\/?$/.exec(location);
   return match?.[1] ? { id: decodeId(match[1]), details: match[2] !== undefined } : null;
 }

@@ -1,5 +1,5 @@
 import type { NearbyResult, SearchResult } from "@magomap/domain";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +8,7 @@ import { memoryLocation } from "wouter/memory-location";
 import { ApiError, NetworkError } from "../api/client";
 import { openUserDb } from "../data/db";
 import { pushesHeld } from "../data/events";
+import { readPreview } from "../data/placePreview";
 import type { SavedFromMap } from "../data/saveFromMap";
 import { addToList, createList, savePlaceFromSearch } from "../data/writes";
 import i18n from "../i18n";
@@ -80,7 +81,7 @@ function Where() {
 }
 
 /** The menu as the map opens it: shown while there is a press, gone once closed. */
-function Host({ first }: { first: ContextPress }) {
+function Host({ first, found }: { first: ContextPress; found?: NearbyResult }) {
   const [press, setPress] = useState<ContextPress | null>(first);
   return (
     <>
@@ -88,7 +89,13 @@ function Host({ first }: { first: ContextPress }) {
       <button type="button" onClick={() => setPress({ ...PRESS, point: { lat: 1, lng: 2 } })}>
         press again
       </button>
-      {press && <MapContextMenu press={press} onClose={() => setPress(null)} />}
+      {press && (
+        <MapContextMenu
+          press={press}
+          {...(found ? { found } : {})}
+          onClose={() => setPress(null)}
+        />
+      )}
     </>
   );
 }
@@ -108,22 +115,24 @@ function Opener() {
 
 /** The menu until the map goes away (a "map gone" button). */
 function Closable({ onSaved }: { onSaved: () => void }) {
+  const found = near("1", 5);
   const [open, setOpen] = useState(true);
   return (
     <>
       <button type="button" onClick={() => setOpen(false)}>
         map gone
       </button>
-      {open && <MapContextMenu press={PRESS} onClose={() => {}} onSaved={onSaved} />}
+      {open && <MapContextMenu press={PRESS} found={found} onClose={() => {}} onSaved={onSaved} />}
     </>
   );
 }
 
-function renderMenu(press: ContextPress = PRESS) {
+/** The menu at a press; with `found`, at the list step for that place (as the preview opens it). */
+function renderMenu(press: ContextPress = PRESS, found?: NearbyResult) {
   const { hook } = memoryLocation({ path: "/" });
   return render(
     <Router hook={hook}>
-      <Host first={press} />
+      <Host first={press} {...(found ? { found } : {})} />
       <Where />
     </Router>,
   );
@@ -149,7 +158,7 @@ describe("MapContextMenu", () => {
     fetchNearby.mockReturnValue(answer.promise);
     renderMenu();
     expect(fetchNearby).toHaveBeenCalledWith(PRESS.point);
-    const dialog = screen.getByRole("dialog", { name: "Save a place here" });
+    const dialog = screen.getByRole("dialog", { name: "Places here" });
     expect(within(dialog).getByText("Looking for places nearby…")).toBeVisible();
     await act(async () => answer.resolve([near("1", 12), near("2", 30, { roadAddress: null })]));
     const first = await within(dialog).findByRole("button", { name: /Place 1/ });
@@ -161,6 +170,32 @@ describe("MapContextMenu", () => {
     // No road address: the address.
     expect(within(dialog).getByRole("button", { name: /Place 2/ })).toHaveTextContent("Address 2");
     expect(screen.queryByText("Looking for places nearby…")).toBeNull();
+  });
+
+  it("is called Places here, and choosing a place she doesn't have opens its preview, saving nothing", async () => {
+    fetchNearby.mockResolvedValue([near("1", 5)]);
+    renderMenu();
+    expect(await screen.findByRole("heading", { name: "Places here" })).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
+    await waitFor(() =>
+      expect(screen.getByTestId("location")).toHaveTextContent("/places/preview"),
+    );
+    expect(readPreview()).toEqual(near("1", 5));
+    expect(savePlaceToList).not.toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("choosing a place she already has opens its page", async () => {
+    await savePlaceFromSearch(result("1"));
+    fetchNearby.mockResolvedValue([near("1", 5)]);
+    renderMenu();
+    const saved = await screen.findByRole("button", { name: /Place 1/ });
+    await waitFor(() => expect(saved).toHaveTextContent("Saved"));
+    await userEvent.click(saved);
+    await waitFor(() =>
+      expect(screen.getByTestId("location")).toHaveTextContent("/places/p_kakao_1"),
+    );
+    expect(savePlaceToList).not.toHaveBeenCalled();
   });
 
   it('shows "No Kakao place found here" for an empty answer', async () => {
@@ -193,7 +228,7 @@ describe("MapContextMenu", () => {
     expect(savePlaceToList).not.toHaveBeenCalled();
   });
 
-  it("a place she already saved is marked saved, and step two marks the lists she is in", async () => {
+  it("a place she already saved is marked saved", async () => {
     const cafes = await createList({ name: "Cafés", color: null });
     await createList({ name: "Bakeries", color: null });
     await savePlaceFromSearch(result("1"));
@@ -203,9 +238,16 @@ describe("MapContextMenu", () => {
     const saved = await screen.findByRole("button", { name: /Place 1/ });
     await waitFor(() => expect(saved).toHaveTextContent("Saved"));
     expect(screen.getByRole("button", { name: /Place 2/ })).not.toHaveTextContent("Saved");
-    await userEvent.click(saved);
+  });
+
+  it("the list step marks the lists the place is already in", async () => {
+    const cafes = await createList({ name: "Cafés", color: null });
+    await createList({ name: "Bakeries", color: null });
+    await savePlaceFromSearch(result("1"));
+    await addToList(cafes, "p_kakao_1");
+    renderMenu(PRESS, near("1", 5));
     const cafesRow = await screen.findByRole("button", { name: /Cafés/ });
-    expect(cafesRow).toHaveTextContent("Already in this list");
+    await waitFor(() => expect(cafesRow).toHaveTextContent("Already in this list"));
     expect(screen.getByRole("button", { name: /Bakeries/ })).not.toHaveTextContent("Already in");
   });
 
@@ -239,8 +281,7 @@ describe("MapContextMenu", () => {
   it("offers her own Kakao lists under Kakao Map, for a place Kakao Map can add", async () => {
     await herKakaoList();
     fetchNearby.mockResolvedValue([near("1", 5)]);
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
+    renderMenu(PRESS, near("1", 5));
     const kakao = await screen.findByRole("list", { name: "Kakao Map" });
     expect(within(kakao).getByRole("button", { name: /제주 맛집/ })).toBeVisible();
   });
@@ -260,6 +301,7 @@ describe("MapContextMenu", () => {
       <Router hook={hook}>
         <MapContextMenu
           press={PRESS}
+          found={near("1", 5)}
           onClose={() => {}}
           onSaved={(_saved, release) => {
             letGo = release;
@@ -267,7 +309,6 @@ describe("MapContextMenu", () => {
         />
       </Router>,
     );
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
     await userEvent.click(await screen.findByRole("button", { name: /제주 맛집/ }));
     await waitFor(() =>
       expect(savePlaceToList).toHaveBeenCalledWith({ result: result("1"), listId: "l_kakao_8" }),
@@ -282,8 +323,7 @@ describe("MapContextMenu", () => {
   it("offers no Kakao list for a place Kakao Map can't add by id", async () => {
     await herKakaoList();
     fetchNearby.mockResolvedValue([near("x1", 5)]);
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place x1/ }));
+    renderMenu(PRESS, near("x1", 5));
     await screen.findByRole("button", { name: "New list" });
     expect(screen.queryByRole("list", { name: "Kakao Map" })).toBeNull();
   });
@@ -318,7 +358,7 @@ describe("MapContextMenu", () => {
         <MapContextMenu press={PRESS} found={near("7", 0)} onClose={onClose} />
       </Router>,
     );
-    await userEvent.click(await screen.findByRole("button", { name: "Back to search" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Back" }));
     expect(onClose).toHaveBeenCalled();
   });
 
@@ -339,8 +379,7 @@ describe("MapContextMenu", () => {
       deletedAt: null,
     });
     fetchNearby.mockResolvedValue([near("1", 5)]);
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
+    renderMenu(PRESS, near("1", 5));
     expect(await screen.findByRole("button", { name: /Cafés/ })).toBeVisible();
     expect(screen.getByRole("button", { name: "Save without a list" })).toBeVisible();
     expect(screen.getByRole("button", { name: "New list" })).toBeVisible();
@@ -351,8 +390,7 @@ describe("MapContextMenu", () => {
     const cafes = await createList({ name: "Cafés", color: null });
     fetchNearby.mockResolvedValue([near("1", 5)]);
     savePlaceToList.mockResolvedValue(record("p_kakao_1"));
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
+    renderMenu(PRESS, near("1", 5));
     await userEvent.click(await screen.findByRole("button", { name: /Cafés/ }));
     await waitFor(() =>
       expect(screen.getByTestId("location")).toHaveTextContent("/places/p_kakao_1"),
@@ -367,8 +405,7 @@ describe("MapContextMenu", () => {
   it("Save without a list passes listId null", async () => {
     fetchNearby.mockResolvedValue([near("1", 5)]);
     savePlaceToList.mockResolvedValue(record("p_kakao_1"));
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
+    renderMenu(PRESS, near("1", 5));
     await userEvent.click(await screen.findByRole("button", { name: "Save without a list" }));
     await waitFor(() =>
       expect(screen.getByTestId("location")).toHaveTextContent("/places/p_kakao_1"),
@@ -379,8 +416,7 @@ describe("MapContextMenu", () => {
   it("New list passes the trimmed name", async () => {
     fetchNearby.mockResolvedValue([near("1", 5)]);
     savePlaceToList.mockResolvedValue(record("p_kakao_1"));
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
+    renderMenu(PRESS, near("1", 5));
     await userEvent.click(await screen.findByRole("button", { name: "New list" }));
     await userEvent.type(screen.getByRole("textbox", { name: "List name" }), "  Jeju eats ");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
@@ -396,8 +432,7 @@ describe("MapContextMenu", () => {
 
   it("the save button is disabled for a blank new-list name", async () => {
     fetchNearby.mockResolvedValue([near("1", 5)]);
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
+    renderMenu(PRESS, near("1", 5));
     await userEvent.click(await screen.findByRole("button", { name: "New list" }));
     const save = screen.getByRole("button", { name: "Save" });
     expect(save).toBeDisabled();
@@ -410,32 +445,13 @@ describe("MapContextMenu", () => {
   it("says so when the save fails, and stays", async () => {
     fetchNearby.mockResolvedValue([near("1", 5)]);
     savePlaceToList.mockRejectedValue(new Error("disk full"));
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
+    renderMenu(PRESS, near("1", 5));
     await userEvent.click(await screen.findByRole("button", { name: "Save without a list" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Couldn't save this place. Try again.",
     );
     expect(screen.getByTestId("location")).toHaveTextContent(/^\/$/);
     expect(screen.getByRole("dialog")).toBeVisible();
-  });
-
-  it("goes back from the lists to the places", async () => {
-    fetchNearby.mockResolvedValue([near("1", 5), near("2", 9)]);
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
-    await userEvent.click(await screen.findByRole("button", { name: "Back to the places" }));
-    expect(await screen.findByRole("button", { name: /Place 2/ })).toBeVisible();
-  });
-
-  it("keeps focus in the menu from one step to the other", async () => {
-    await createList({ name: "Cafés", color: null });
-    fetchNearby.mockResolvedValue([near("1", 5), near("2", 9)]);
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place 2/ }));
-    await waitFor(() => expect(screen.getByRole("button", { name: /Cafés/ })).toHaveFocus());
-    await userEvent.click(screen.getByRole("button", { name: "Back to the places" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: /Place 2/ })).toHaveFocus());
   });
 
   it("a newer press replaces the menu and a late answer for the older one is ignored", async () => {
@@ -461,21 +477,21 @@ describe("MapContextMenu", () => {
     expect(screen.getByRole("button", { name: /Place 3/ })).toHaveTextContent("1.2 km");
   });
 
-  it("is called 이 위치에서 장소 저장 in Korean, and marks a list 이미 이 리스트에 있어요", async () => {
+  it("is called 이 근처 장소 in Korean, and marks a list 이미 이 리스트에 있어요", async () => {
     await i18n.changeLanguage("ko");
     const cafes = await createList({ name: "Cafés", color: null });
     await savePlaceFromSearch(result("1"));
     await addToList(cafes, "p_kakao_1");
     fetchNearby.mockResolvedValue([near("1", 1500)]);
     renderMenu();
-    expect(screen.getByRole("dialog", { name: "이 위치에서 장소 저장" })).toBeVisible();
+    expect(screen.getByRole("dialog", { name: "이 근처 장소" })).toBeVisible();
     const row = await screen.findByRole("button", { name: /Place 1/ });
     expect(row).toHaveTextContent("1.5km");
     await waitFor(() => expect(row).toHaveTextContent("저장됨"));
-    await userEvent.click(row);
-    expect(await screen.findByRole("button", { name: /Cafés/ })).toHaveTextContent(
-      "이미 이 리스트에 있어요",
-    );
+    cleanup();
+    renderMenu(PRESS, near("1", 1500));
+    const cafesRow = await screen.findByRole("button", { name: /Cafés/ });
+    await waitFor(() => expect(cafesRow).toHaveTextContent("이미 이 리스트에 있어요"));
   });
 
   it("offers Try again after a failed lookup or none found, for the same point", async () => {
@@ -569,15 +585,14 @@ describe("MapContextMenu", () => {
     fetchNearby.mockResolvedValue([near("1", 5)]);
     const pending = deferred<SavedFromMap>();
     savePlaceToList.mockReturnValue(pending.promise);
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
+    renderMenu(PRESS, near("1", 5));
     const row = await screen.findByRole("button", { name: /Cafés/ });
     await userEvent.click(row);
     expect(row).toHaveAttribute("aria-disabled", "true");
     expect(row).not.toBeDisabled();
     expect(row).toHaveFocus();
     await userEvent.click(screen.getByRole("button", { name: "Save without a list" }));
-    await userEvent.click(screen.getByRole("button", { name: "Back to the places" }));
+    await userEvent.click(screen.getByRole("button", { name: "Back" }));
     await userEvent.click(row);
     expect(savePlaceToList).toHaveBeenCalledExactlyOnceWith({ result: result("1"), listId: cafes });
     expect(screen.getByRole("button", { name: /Cafés/ })).toBeVisible();
@@ -588,31 +603,18 @@ describe("MapContextMenu", () => {
     expect(screen.getByRole("button", { name: /Cafés/ })).not.toHaveAttribute("aria-disabled");
   });
 
-  it("Escape on the lists goes back to the places; Escape on the places closes", async () => {
-    fetchNearby.mockResolvedValue([near("1", 5), near("2", 9)]);
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place 2/ }));
-    await screen.findByRole("button", { name: "Save without a list" });
-    await userEvent.keyboard("{Escape}");
-    expect(screen.getByRole("dialog")).toBeVisible();
-    await waitFor(() => expect(screen.getByRole("button", { name: /Place 2/ })).toHaveFocus());
-    await userEvent.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
   it("a save still running when a newer press replaces the menu neither opens it nor closes the new one", async () => {
-    fetchNearby.mockResolvedValueOnce([near("1", 5)]).mockResolvedValueOnce([near("2", 7)]);
+    fetchNearby.mockResolvedValue([near("2", 7)]);
     const pending = deferred<SavedFromMap>();
     savePlaceToList.mockReturnValue(pending.promise);
     const onClose = vi.fn();
     const { hook } = memoryLocation({ path: "/" });
     const view = render(
       <Router hook={hook}>
-        <MapContextMenu press={PRESS} onClose={onClose} />
+        <MapContextMenu press={PRESS} found={near("1", 5)} onClose={onClose} />
         <Where />
       </Router>,
     );
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Save without a list" }));
     // The same menu, given a newer press.
     view.rerender(
@@ -638,17 +640,20 @@ describe("MapContextMenu", () => {
     const { hook } = memoryLocation({ path: "/" });
     const view = render(
       <Router hook={hook}>
-        <MapContextMenu press={PRESS} onClose={() => {}} />
+        <MapContextMenu press={PRESS} found={near("1", 5)} onClose={() => {}} />
       </Router>,
     );
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Save without a list" }));
     view.rerender(
       <Router hook={hook}>
-        <MapContextMenu press={{ ...PRESS, point: { lat: 1, lng: 2 } }} onClose={() => {}} />
+        <MapContextMenu
+          press={{ ...PRESS, point: { lat: 1, lng: 2 } }}
+          found={near("2", 7)}
+          onClose={() => {}}
+        />
       </Router>,
     );
-    await userEvent.click(await screen.findByRole("button", { name: /Place 2/ }));
+    await screen.findByRole("button", { name: "Save without a list" });
     await act(async () => pending.reject(new Error("disk full")));
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByRole("button", { name: "Save without a list" })).not.toHaveAttribute(
@@ -659,10 +664,9 @@ describe("MapContextMenu", () => {
   it("sets Save without a list apart from her lists", async () => {
     await createList({ name: "Cafés", color: null });
     fetchNearby.mockResolvedValue([near("1", 5)]);
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
+    renderMenu(PRESS, near("1", 5));
     const mine = await screen.findByRole("list", { name: "Save to…" });
-    expect(within(mine).getByRole("button", { name: /Cafés/ })).toBeVisible();
+    expect(await within(mine).findByRole("button", { name: /Cafés/ })).toBeVisible();
     expect(within(mine).queryByRole("button", { name: "Save without a list" })).toBeNull();
     expect(within(mine).queryByRole("button", { name: "New list" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Save without a list" })).toBeVisible();
@@ -676,10 +680,9 @@ describe("MapContextMenu", () => {
     const { hook } = memoryLocation({ path: "/" });
     render(
       <Router hook={hook}>
-        <MapContextMenu press={PRESS} onClose={() => {}} onSaved={onSaved} />
+        <MapContextMenu press={PRESS} found={near("1", 5)} onClose={() => {}} onSaved={onSaved} />
       </Router>,
     );
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Save without a list" }));
     await waitFor(() => expect(onSaved).toHaveBeenCalledOnce());
     expect(onSaved.mock.calls[0]?.[0]).toBe(saved);
@@ -691,8 +694,7 @@ describe("MapContextMenu", () => {
   it("lets go of the hold when the save fails", async () => {
     fetchNearby.mockResolvedValue([near("1", 5)]);
     savePlaceToList.mockRejectedValue(new Error("disk full"));
-    renderMenu();
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
+    renderMenu(PRESS, near("1", 5));
     await userEvent.click(await screen.findByRole("button", { name: "Save without a list" }));
     await screen.findByRole("alert");
     expect(pushesHeld(db)).toBe(false);
@@ -710,7 +712,6 @@ describe("MapContextMenu", () => {
         <Where />
       </Router>,
     );
-    await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
     await userEvent.click(await screen.findByRole("button", { name: "Save without a list" }));
     expect(pushesHeld(db)).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "map gone" }));
@@ -744,7 +745,7 @@ describe("MapContextMenu", () => {
     it("is a popover at the pressed spot, not a sheet", async () => {
       fetchNearby.mockResolvedValue([near("1", 5)]);
       renderMenu();
-      const dialog = screen.getByRole("dialog", { name: "Save a place here" });
+      const dialog = screen.getByRole("dialog", { name: "Places here" });
       expect(dialog).toHaveClass("mm-map-menu--popover");
       expect(dialog.style.left).toBe("300px");
       expect(dialog.style.top).toBe("200px");
@@ -758,7 +759,7 @@ describe("MapContextMenu", () => {
         height: 200,
       } as DOMRect);
       renderMenu({ ...PRESS, at: { x: window.innerWidth - 10, y: window.innerHeight - 10 } });
-      const dialog = screen.getByRole("dialog", { name: "Save a place here" });
+      const dialog = screen.getByRole("dialog", { name: "Places here" });
       expect(dialog.style.left).toBe(`${window.innerWidth - 8 - 300}px`);
       expect(dialog.style.top).toBe(`${window.innerHeight - 8 - 200}px`);
     });
@@ -770,17 +771,6 @@ describe("MapContextMenu", () => {
       fireEvent.pointerDown(row);
       expect(screen.getByRole("dialog")).toBeVisible();
       fireEvent.pointerDown(screen.getByRole("button", { name: "before" }));
-      expect(screen.queryByRole("dialog")).toBeNull();
-    });
-
-    it("Escape on the lists goes back to the places", async () => {
-      fetchNearby.mockResolvedValue([near("1", 5)]);
-      renderMenu();
-      await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
-      await screen.findByRole("button", { name: "Save without a list" });
-      await userEvent.keyboard("{Escape}");
-      expect(await screen.findByRole("button", { name: /Place 1/ })).toBeVisible();
-      await userEvent.keyboard("{Escape}");
       expect(screen.queryByRole("dialog")).toBeNull();
     });
 
@@ -801,15 +791,6 @@ describe("MapContextMenu", () => {
       expect(opener).toHaveFocus();
     });
 
-    it("stays open while focus moves inside it, from one step to the other", async () => {
-      fetchNearby.mockResolvedValue([near("1", 5)]);
-      renderMenu();
-      await userEvent.click(await screen.findByRole("button", { name: /Place 1/ }));
-      await userEvent.tab();
-      await userEvent.click(screen.getByRole("button", { name: "Back to the places" }));
-      expect(screen.getByRole("dialog")).toBeVisible();
-    });
-
     it("moves back inside the window when the window shrinks or turns", async () => {
       fetchNearby.mockResolvedValue([]);
       vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
@@ -819,7 +800,7 @@ describe("MapContextMenu", () => {
       const was = { w: window.innerWidth, h: window.innerHeight };
       try {
         renderMenu({ ...PRESS, at: { x: 600, y: 500 } });
-        const dialog = screen.getByRole("dialog", { name: "Save a place here" });
+        const dialog = screen.getByRole("dialog", { name: "Places here" });
         expect(dialog.style.left).toBe("600px");
         Object.defineProperty(window, "innerWidth", { value: 700, configurable: true });
         Object.defineProperty(window, "innerHeight", { value: 600, configurable: true });

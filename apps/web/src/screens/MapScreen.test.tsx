@@ -46,10 +46,10 @@ afterEach(() => {
 });
 
 describe("MapScreen", () => {
-  it("has a Save a place here button among the phone map's buttons, opening the menu at the centre", async () => {
+  it("has a Places here button among the phone map's buttons, opening the menu at the centre", async () => {
     await i18n.changeLanguage("en");
     const { container } = renderAt(390);
-    const button = screen.getByRole("button", { name: "Save a place here" });
+    const button = screen.getByRole("button", { name: "Places here" });
     expect(button).toHaveClass("mm-fab");
     expect(container.querySelector(".mm-map-tools")).toContainElement(button);
     await userEvent.click(button);
@@ -59,13 +59,13 @@ describe("MapScreen", () => {
   it("names it in Korean", async () => {
     await i18n.changeLanguage("ko");
     renderAt(390);
-    expect(screen.getByRole("button", { name: "이 위치에서 장소 저장" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "이 근처 장소" })).toBeVisible();
     await i18n.changeLanguage("en");
   });
 
   it("has no such button on a desktop", async () => {
     await i18n.changeLanguage("en");
     renderAt(1440);
-    expect(screen.queryByRole("button", { name: "Save a place here" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Places here" })).toBeNull();
   });
 });

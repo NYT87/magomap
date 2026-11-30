@@ -107,7 +107,7 @@
     "canvasHint": "Arrow keys move the map, and + and - zoom. Right-click, long-press, or press Shift+F10 to save a place here.",
     "save": {
       "titleFound": "Save place",
-      "title": "Save a place here",
+      "title": "Places here",
       "looking": "Looking for places nearby…",
       "none": "No Kakao place found here. Try pressing closer to the place.",
       "offline": "Looking for places needs a connection. Try again once you're online.",
@@ -132,8 +132,7 @@
       "savedNoList": "Saved",
       "undo": "Undo",
       "undoFailed": "Couldn't undo it.",
-      "back": "Back to the places",
-      "backToSearch": "Back to search",
+      "backToSearch": "Back",
       "close": "Close"
     }
   },
@@ -177,6 +176,8 @@
     },
     "notFound": "This place isn't on this device yet. If you just saved it, wait a moment for it to sync.",
     "openKakao": "Open in Kakao Map",
+    "previewGone": "Nothing to show here. Right-click the map to see the places there.",
+    "previewUnsaved": "Not saved yet. Add it to a list to keep it.",
     "call": "Call",
     "moved": "Moved",
     "movedFromTo": "{{address}} · {{from}} – {{until}}",
