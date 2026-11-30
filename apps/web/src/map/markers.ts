@@ -51,7 +51,8 @@ export function buildMarkers(input: MarkerInput): MapMarker[] {
   for (const item of input.memberships) {
     const list = lists.get(item.listId);
     if (!list || item.deletedAt != null || item.removedAtProvider != null) continue;
-    if (!input.visibleListIds.has(list.id)) continue;
+    // The open place keeps its lists, hidden or not: it is always shown, in its own colour.
+    if (!input.visibleListIds.has(list.id) && item.placeId !== input.selectedPlaceId) continue;
     const arr = byPlace.get(item.placeId) ?? [];
     arr.push({ item, list });
     byPlace.set(item.placeId, arr);
@@ -79,7 +80,10 @@ export function buildMarkers(input: MarkerInput): MapMarker[] {
       );
       const first = pool[0] as { item: ListItemRow; list: ListRow };
       color = membershipColor(first.item, first.list);
-    } else if (showSaved && input.saved.has(place.id) && !listedAnywhere.has(place.id)) {
+    } else if (
+      (showSaved && input.saved.has(place.id) && !listedAnywhere.has(place.id)) ||
+      place.id === input.selectedPlaceId
+    ) {
       color = THEME_PRIMARY;
     } else continue;
     if (place.lat != null && place.lng != null) {
