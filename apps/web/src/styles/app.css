@@ -2282,16 +2282,20 @@ a {
   bottom: calc(96px + var(--mm-peek-height, 136px) + var(--space-sm) + env(safe-area-inset-bottom));
 }
 
-/* Account: who she is, as label and value rows (her name with its edit icon, her Kakao login). */
+/* Account: who she is, each as a label with its value under it, across the whole card (her name
+   with its edit icon at the right, her Kakao login). */
 .mm-details {
   display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: var(--space-sm) var(--space-md);
+  grid-template-columns: 1fr;
+  row-gap: 2px;
   margin: 0;
+}
+.mm-details dd + dt {
+  margin-top: var(--space-md);
 }
 .mm-details dt {
   color: var(--color-text-secondary);
+  font-size: var(--text-sm);
 }
 .mm-details dd {
   display: flex;
