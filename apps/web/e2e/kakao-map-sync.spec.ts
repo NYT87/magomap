@@ -118,7 +118,7 @@ test("syncs from Kakao Map through the extension: confirm, pages, done, mismatch
   const sync = page.getByRole("region", { name: "Sync from Kakao Map" });
 
   // No extension: the desktop says how to get it, the phone that it works on a computer.
-  await page.goto("/account");
+  await page.goto("/sync");
   if (phone) await expect(sync).toContainText("Syncing from Kakao Map happens on a computer.");
   else await expect(sync.getByRole("link", { name: /Get the magomap extension/ })).toBeVisible();
   await showSection(page, "Sync from Kakao Map");
@@ -130,7 +130,7 @@ test("syncs from Kakao Map through the extension: confirm, pages, done, mismatch
     folder: phone ? 870_001 : 870_002,
     keyBase: phone ? 97_100_000 : 97_200_000,
   });
-  await page.goto("/account");
+  await page.goto("/sync");
   const button = sync.getByRole("button", { name: "Sync from Kakao Map" });
 
   // Signed out of Kakao Map: nothing is sent.
@@ -186,7 +186,7 @@ test("syncs from Kakao Map through the extension: confirm, pages, done, mismatch
   await expect(page.getByText("제주 가볼 곳").first()).toBeVisible();
 
   // Another Kakao Map account in this browser: refused, with no way to switch.
-  await page.goto("/account");
+  await page.goto("/sync");
   await expect(sync).toContainText("Last sync:");
   await setMode(page, "other");
   await button.click();
@@ -209,7 +209,7 @@ test("Korean: the same states read naturally", async ({ page, context }, info) =
   await signIn(context, phone ? "446" : "447", "호세");
   await page.addInitScript(() => localStorage.setItem("mm.lang", "ko"));
   // No extension yet: how to get it.
-  await page.goto("/account");
+  await page.goto("/sync");
   await expect(page.getByRole("region", { name: "카카오맵에서 동기화" })).toContainText(
     phone ? "카카오맵 동기화는 컴퓨터에서 해요." : "magomap 확장 프로그램 받기",
   );
@@ -221,7 +221,7 @@ test("Korean: the same states read naturally", async ({ page, context }, info) =
     folder: phone ? 870_003 : 870_004,
     keyBase: phone ? 97_300_000 : 97_400_000,
   });
-  await page.goto("/account");
+  await page.goto("/sync");
   const sync = page.getByRole("region", { name: "카카오맵에서 동기화" });
   const button = sync.getByRole("button", { name: "카카오맵에서 동기화" });
 

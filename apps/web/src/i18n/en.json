@@ -57,7 +57,6 @@
     "deleteUnsynced_one": "{{count}} change on this phone hasn't been sent yet and will be lost too.",
     "deleteUnsynced_other": "{{count}} changes on this phone haven't been sent yet and will be lost too.",
     "signOutOffline": "You can sign out once you're online. Your notes are safe on this phone.",
-    "unnamed": "Kakao account",
     "map": "Map",
     "mapAuto": "Automatic",
     "mapKakao": "Kakao Map",
@@ -65,6 +64,9 @@
     "mapHint": "Automatic uses Kakao Map in Korea and OpenStreetMap elsewhere.",
     "mapKakaoUnavailable": "Kakao Map isn't available right now, so the map shows OpenStreetMap.",
     "editName": "Edit name",
+    "nameShort": "Name in magomap",
+    "kakaoAccount": "Kakao account",
+    "kakaoEnding": "ending in {{tail}}",
     "nameLabel": "Nickname",
     "nameTooLong": "Up to {{max}} characters.",
     "save": "Save",
@@ -97,7 +99,7 @@
     "openPlace": "Open place",
     "close": "Close",
     "placesTitle": "Places on the map",
-    "empty": "No places on the map yet. Search for one, or sync your lists from Kakao Map in Account.",
+    "empty": "No places on the map yet. Search for one, or sync your lists from Kakao Map on the Sync page.",
     "previousLabel": "{{title}}, previous location until {{date}}",
     "selectedLabel": "{{title}}, selected",
     "hasPrevious": "Moved. Open it to see where it was.",
@@ -148,7 +150,7 @@
     "downloading": "Downloading…",
     "downloadWaiting": "Downloads at the next sync",
     "by": "by {{name}}",
-    "hint": "Your Kakao lists show up here after you sync them from Kakao Map in Account.",
+    "hint": "Your Kakao lists show up here after you sync them from Kakao Map on the Sync page.",
     "toggle": "Show {{name}} on the map"
   },
   "search": {
@@ -255,7 +257,7 @@
       },
       "errExtension": "The magomap extension didn't answer. Check that it's on, then try again.",
       "errAccount": "Kakao Map is signed in to a different Kakao Map account than the one linked to magomap. Nothing was changed.",
-      "errUnconfirmed": "Nothing is linked to magomap yet. Run Sync from Kakao Map in Account first.",
+      "errUnconfirmed": "Nothing is linked to magomap yet. Run Sync from Kakao Map on the Sync page first.",
       "errSignedOut": "Kakao Map isn't signed in. Sign in on map.kakao.com, then try again.",
       "errNotFound": "This place isn't in that Kakao Map list any more. Sync from Kakao Map to update.",
       "errNotOwner": "Only the list's owner can change its colours.",
@@ -263,7 +265,7 @@
       "errOffline": "You're offline. Nothing was changed.",
       "errServer": "Kakao Map has the new colour, but magomap couldn't save it here yet. Sync from Kakao Map to bring it in.",
       "errUnavailable": "Kakao Map didn't accept the change. Nothing was changed; try again.",
-      "errSyncFirst": "magomap doesn't know this list's owner yet. Run Sync from Kakao Map in Account, then try again. Nothing was changed.",
+      "errSyncFirst": "magomap doesn't know this list's owner yet. Run Sync from Kakao Map on the Sync page, then try again. Nothing was changed.",
       "errCheck": "magomap couldn't check the change. Nothing was changed; try again.",
       "errOutdated": "The magomap extension in this browser is too old to change this safely. Update it, then try again. Nothing was changed."
     },
@@ -277,7 +279,7 @@
       "saving": "Saving…",
       "errExtension": "The magomap extension didn't answer. Check that it's on, then try again.",
       "errAccount": "Kakao Map is signed in to a different Kakao Map account than the one linked to magomap. Nothing was changed.",
-      "errUnconfirmed": "Nothing is linked to magomap yet. Run Sync from Kakao Map in Account first.",
+      "errUnconfirmed": "Nothing is linked to magomap yet. Run Sync from Kakao Map on the Sync page first.",
       "errSignedOut": "Kakao Map isn't signed in. Sign in on map.kakao.com, then try again.",
       "errNotFound": "This place isn't in that Kakao Map list any more. Sync from Kakao Map to update.",
       "errNotOwner": "Only the list's owner can change its note.",
@@ -292,7 +294,7 @@
       "changedWarning": "Saving will overwrite the updated note with yours.",
       "overwrite": "Overwrite the updated note",
       "keepEditing": "Keep editing",
-      "errSyncFirst": "magomap doesn't know this list's owner yet. Run Sync from Kakao Map in Account, then try again. Nothing was changed.",
+      "errSyncFirst": "magomap doesn't know this list's owner yet. Run Sync from Kakao Map on the Sync page, then try again. Nothing was changed.",
       "errCheck": "magomap couldn't check the change. Nothing was changed; try again.",
       "errOutdated": "The magomap extension in this browser is too old to change this safely. Update it, then try again. Nothing was changed."
     }
@@ -390,7 +392,7 @@
       "resultAdded_other": "{{count}} places added to Kakao Map.",
       "resultLeftOut_one": "{{count}} place left out: it has no Kakao place or position.",
       "resultLeftOut_other": "{{count}} places left out: they have no Kakao place or position.",
-      "resultNotSynced": "The new list isn't here yet. Use Sync from Kakao Map in Account to bring it in.",
+      "resultNotSynced": "The new list isn't here yet. Use Sync from Kakao Map on the Sync page to bring it in.",
       "tryAgain": "Try again",
       "close": "Close",
       "errExtension": "The magomap extension didn't answer. Check that it's on, then try again.",
@@ -405,7 +407,7 @@
       "errPartialAtLeast_other": "At least {{count}} places were added to Kakao Map before it stopped. Try again to add the rest to the same list.",
       "errPartialUnknown": "It stopped partway, and some places may already be in the new Kakao Map list. Try again to add the rest to the same list.",
       "errListMissing": "The Kakao Map list being filled is gone, or isn't yours. Try again to make a new list.",
-      "errUnconfirmed": "Nothing is linked to magomap yet. Run Sync from Kakao Map in Account first, then copy."
+      "errUnconfirmed": "Nothing is linked to magomap yet. Run Sync from Kakao Map on the Sync page first, then copy."
     }
   },
   "sync": {

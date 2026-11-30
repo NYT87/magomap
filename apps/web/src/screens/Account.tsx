@@ -1,5 +1,6 @@
 import { LIMITS, type Me } from "@magomap/domain";
 import Dexie from "dexie";
+import { Pencil } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
@@ -23,7 +24,6 @@ import { useMapPrefs } from "../map/mapPrefs";
 import type { MapChoice } from "../map/providerChoice";
 import { onThemeChange, setTheme, storedTheme, type ThemeChoice } from "../theme";
 import { AboutSection } from "./AboutSection";
-import { KakaoMapSyncSection } from "./KakaoMapSyncSection";
 
 type Dialog =
   | null
@@ -58,6 +58,7 @@ export function Account({ me }: { me: Me }) {
   const nameLongId = useId();
   const nameInput = useRef<HTMLInputElement>(null);
   const editNameButton = useRef<HTMLButtonElement>(null);
+  const kakaoTail = me.identities.find((i) => i.provider === "kakao")?.idTail;
   const wasEditing = useRef(false);
   // Opening the editor focuses its field; closing it (Save or Cancel) gives focus back to Edit.
   useEffect(() => {
@@ -251,26 +252,36 @@ export function Account({ me }: { me: Me }) {
             </div>
           </form>
         ) : (
-          <div className="mm-section__head">
-            <h2 className="mm-h4">{me.displayName || t("account.unnamed")}</h2>
-            <button
-              ref={editNameButton}
-              type="button"
-              className="mm-button mm-button--secondary"
-              disabled={!online}
-              onClick={() => {
-                setNameDraft(me.displayName ?? "");
-                setNameError(false);
-                setEditingName(true);
-              }}
-            >
-              {t("account.editName")}
-            </button>
-          </div>
+          // Who she is, as the extension's account page says it: her name and her Kakao login.
+          <dl className="mm-details">
+            <dt>{t("account.nameShort")}</dt>
+            <dd>
+              <span>{me.displayName || "-"}</span>
+              <button
+                ref={editNameButton}
+                type="button"
+                className="mm-icon-button"
+                aria-label={t("account.editName")}
+                title={t("account.editName")}
+                disabled={!online}
+                onClick={() => {
+                  setNameDraft(me.displayName ?? "");
+                  setNameError(false);
+                  setEditingName(true);
+                }}
+              >
+                <Pencil aria-hidden size={18} strokeWidth={1.75} />
+              </button>
+            </dd>
+            {kakaoTail && (
+              <>
+                <dt>{t("account.kakaoAccount")}</dt>
+                <dd>{t("account.kakaoEnding", { tail: kakaoTail })}</dd>
+              </>
+            )}
+          </dl>
         )}
       </section>
-
-      <KakaoMapSyncSection me={me} />
 
       <section className="mm-card">
         <label className="mm-field">

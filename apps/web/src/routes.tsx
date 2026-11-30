@@ -11,6 +11,9 @@ const PlaceScreen = lazy(() =>
   import("./place/PlaceScreen").then((m) => ({ default: m.PlaceScreen })),
 );
 const Account = lazy(() => import("./screens/Account").then((m) => ({ default: m.Account })));
+const SyncScreen = lazy(() =>
+  import("./screens/SyncScreen").then((m) => ({ default: m.SyncScreen })),
+);
 const ListScreen = lazy(() =>
   import("./screens/ListScreen").then((m) => ({ default: m.ListScreen })),
 );
@@ -27,13 +30,16 @@ export function PageRoutes({ me }: { me: Me }) {
         <Route path="/account">
           <Account me={me} />
         </Route>
+        <Route path="/sync">
+          <SyncScreen me={me} />
+        </Route>
         <Route path="/lists">
           <ListsScreen />
         </Route>
         <Route path="/lists/:id">{(p) => <ListScreen id={decodeId(p.id)} />}</Route>
-        {/* Import lives in Account now; old links still land there. */}
+        {/* Syncing from Kakao Map lives on the Sync page now; old links still land there. */}
         <Route path="/import">
-          <Redirect to="/account" replace />
+          <Redirect to="/sync" replace />
         </Route>
         <Route path="/places/:id/details">
           {(p) => <PlaceScreen key={p.id} id={decodeId(p.id)} />}

@@ -2285,3 +2285,24 @@ a {
 .mm-shell--phone:has(.mm-place-peek) .mm-floating-card {
   bottom: calc(96px + var(--mm-peek-height, 136px) + var(--space-sm) + env(safe-area-inset-bottom));
 }
+
+/* Account: who she is, as label and value rows (her name with its edit icon, her Kakao login). */
+.mm-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  margin: 0;
+}
+.mm-details dt {
+  color: var(--color-text-secondary);
+}
+.mm-details dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

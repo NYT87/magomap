@@ -57,7 +57,6 @@
     "deleteUnsynced_one": "아직 보내지 못한 변경 {{count}}개도 함께 사라져요.",
     "deleteUnsynced_other": "아직 보내지 못한 변경 {{count}}개도 함께 사라져요.",
     "signOutOffline": "온라인일 때 로그아웃할 수 있어요. 메모는 이 휴대폰에 안전하게 남아 있어요.",
-    "unnamed": "카카오 계정",
     "map": "지도",
     "mapAuto": "자동",
     "mapKakao": "카카오맵",
@@ -65,6 +64,9 @@
     "mapHint": "자동은 한국에서는 카카오맵을, 다른 곳에서는 OpenStreetMap을 써요.",
     "mapKakaoUnavailable": "지금은 카카오맵을 쓸 수 없어서 OpenStreetMap을 보여 줘요.",
     "editName": "이름 바꾸기",
+    "nameShort": "magomap 이름",
+    "kakaoAccount": "카카오 계정",
+    "kakaoEnding": "끝자리 {{tail}}",
     "nameLabel": "닉네임",
     "nameTooLong": "{{max}}자까지 쓸 수 있어요.",
     "save": "저장",
@@ -97,7 +99,7 @@
     "openPlace": "장소 열기",
     "close": "닫기",
     "placesTitle": "지도에 있는 장소",
-    "empty": "아직 지도에 장소가 없어요. 장소를 검색하거나 계정에서 ‘카카오맵에서 동기화’를 해 보세요.",
+    "empty": "아직 지도에 장소가 없어요. 장소를 검색하거나 동기화 화면에서 ‘카카오맵에서 동기화’를 해 보세요.",
     "previousLabel": "{{title}}, {{date}}까지 있던 이전 위치",
     "selectedLabel": "{{title}}, 선택한 장소",
     "hasPrevious": "옮겨 간 장소예요. 열어서 이전 위치를 볼 수 있어요.",
@@ -148,7 +150,7 @@
     "downloading": "받아오는 중…",
     "downloadWaiting": "다음 동기화 때 받아와요",
     "by": "{{name}} 님의 리스트",
-    "hint": "카카오 리스트는 계정에서 ‘카카오맵에서 동기화’를 하면 여기에 나타나요.",
+    "hint": "카카오 리스트는 동기화 화면에서 ‘카카오맵에서 동기화’를 하면 여기에 나타나요.",
     "toggle": "지도에 {{name}} 표시"
   },
   "search": {
@@ -255,7 +257,7 @@
       },
       "errExtension": "magomap 확장 프로그램이 응답하지 않아요. 켜져 있는지 확인하고 다시 시도하세요.",
       "errAccount": "카카오맵에 로그인된 계정이 magomap에 연결된 계정과 달라요. 바뀐 것은 없어요.",
-      "errUnconfirmed": "아직 magomap에 연결된 카카오맵 계정이 없어요. 계정에서 ‘카카오맵에서 동기화’를 먼저 하세요.",
+      "errUnconfirmed": "아직 magomap에 연결된 카카오맵 계정이 없어요. 동기화 화면에서 ‘카카오맵에서 동기화’를 먼저 하세요.",
       "errSignedOut": "카카오맵에 로그인되어 있지 않아요. map.kakao.com에서 로그인한 뒤 다시 시도하세요.",
       "errNotFound": "이 장소는 더 이상 그 카카오맵 리스트에 없어요. ‘카카오맵에서 동기화’로 갱신하세요.",
       "errNotOwner": "리스트의 주인만 색을 바꿀 수 있어요.",
@@ -263,7 +265,7 @@
       "errOffline": "오프라인이에요. 바뀐 것은 없어요.",
       "errServer": "카카오맵에는 새 색이 적용됐지만 magomap에는 아직 저장하지 못했어요. ‘카카오맵에서 동기화’로 가져오세요.",
       "errUnavailable": "카카오맵이 변경을 받아들이지 않았어요. 바뀐 것은 없어요. 다시 시도하세요.",
-      "errSyncFirst": "magomap이 아직 이 리스트의 주인을 몰라요. 계정에서 ‘카카오맵에서 동기화’를 한 뒤 다시 시도하세요. 바뀐 것은 없어요.",
+      "errSyncFirst": "magomap이 아직 이 리스트의 주인을 몰라요. 동기화 화면에서 ‘카카오맵에서 동기화’를 한 뒤 다시 시도하세요. 바뀐 것은 없어요.",
       "errCheck": "magomap이 변경을 확인하지 못했어요. 바뀐 것은 없어요. 다시 시도하세요.",
       "errOutdated": "이 브라우저의 magomap 확장 프로그램이 오래돼서 안전하게 바꿀 수 없어요. 업데이트한 뒤 다시 시도하세요. 바뀐 것은 없어요."
     },
@@ -277,7 +279,7 @@
       "saving": "저장 중…",
       "errExtension": "magomap 확장 프로그램이 응답하지 않아요. 켜져 있는지 확인하고 다시 시도하세요.",
       "errAccount": "카카오맵에 로그인된 계정이 magomap에 연결된 계정과 달라요. 바뀐 것은 없어요.",
-      "errUnconfirmed": "아직 magomap에 연결된 카카오맵 계정이 없어요. 계정에서 ‘카카오맵에서 동기화’를 먼저 하세요.",
+      "errUnconfirmed": "아직 magomap에 연결된 카카오맵 계정이 없어요. 동기화 화면에서 ‘카카오맵에서 동기화’를 먼저 하세요.",
       "errSignedOut": "카카오맵에 로그인되어 있지 않아요. map.kakao.com에서 로그인한 뒤 다시 시도하세요.",
       "errNotFound": "이 장소는 더 이상 그 카카오맵 리스트에 없어요. ‘카카오맵에서 동기화’로 갱신하세요.",
       "errNotOwner": "리스트의 주인만 메모를 고칠 수 있어요.",
@@ -292,7 +294,7 @@
       "changedWarning": "저장하면 바뀐 메모를 내 메모로 덮어써요.",
       "overwrite": "바뀐 메모 덮어쓰기",
       "keepEditing": "계속 수정",
-      "errSyncFirst": "magomap이 아직 이 리스트의 주인을 몰라요. 계정에서 ‘카카오맵에서 동기화’를 한 뒤 다시 시도하세요. 바뀐 것은 없어요.",
+      "errSyncFirst": "magomap이 아직 이 리스트의 주인을 몰라요. 동기화 화면에서 ‘카카오맵에서 동기화’를 한 뒤 다시 시도하세요. 바뀐 것은 없어요.",
       "errCheck": "magomap이 변경을 확인하지 못했어요. 바뀐 것은 없어요. 다시 시도하세요.",
       "errOutdated": "이 브라우저의 magomap 확장 프로그램이 오래돼서 안전하게 바꿀 수 없어요. 업데이트한 뒤 다시 시도하세요. 바뀐 것은 없어요."
     }
@@ -388,7 +390,7 @@
       "copying": "카카오맵으로 복사하는 중…",
       "resultAdded_other": "{{count}}곳을 카카오맵에 추가했어요.",
       "resultLeftOut_other": "{{count}}곳은 카카오 장소나 위치가 없어 빠졌어요.",
-      "resultNotSynced": "새 리스트가 아직 여기에 없어요. 계정의 ‘카카오맵에서 동기화’로 가져오세요.",
+      "resultNotSynced": "새 리스트가 아직 여기에 없어요. 동기화 화면의 ‘카카오맵에서 동기화’로 가져오세요.",
       "tryAgain": "다시 시도",
       "close": "닫기",
       "errExtension": "magomap 확장 프로그램이 응답하지 않아요. 켜져 있는지 확인하고 다시 시도하세요.",
@@ -405,7 +407,7 @@
       "errPartialAtLeast_other": "멈추기 전에 {{count}}곳 이상을 카카오맵에 추가했어요. 다시 시도하면 같은 리스트에 나머지를 추가해요.",
       "errPartialUnknown": "중간에 멈췄어요. 새 카카오맵 리스트에 이미 들어간 장소가 있을 수 있어요. 다시 시도하면 같은 리스트에 나머지를 추가해요.",
       "errListMissing": "복사하던 카카오맵 리스트가 없어졌거나 내 리스트가 아니에요. 다시 시도하면 새 리스트를 만들어요.",
-      "errUnconfirmed": "아직 magomap에 연결된 카카오맵 계정이 없어요. 계정에서 ‘카카오맵에서 동기화’를 먼저 한 뒤 복사하세요."
+      "errUnconfirmed": "아직 magomap에 연결된 카카오맵 계정이 없어요. 동기화 화면에서 ‘카카오맵에서 동기화’를 먼저 한 뒤 복사하세요."
     }
   },
   "sync": {

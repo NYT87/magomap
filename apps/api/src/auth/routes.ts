@@ -143,13 +143,16 @@ async function meOf(c: Context<AppEnv>): Promise<Me> {
     .executeTakeFirst();
   const identities = await c.var.db.kysely
     .selectFrom("identities")
-    .select("provider")
+    .select(["provider", "provider_user_id"])
     .where("user_id", "=", c.var.userId)
     .execute();
   return {
     userId: c.var.userId,
     displayName: user?.display_name ?? null,
-    identities: identities.map((i) => ({ provider: i.provider as "kakao" | "google" })),
+    identities: identities.map((i) => ({
+      provider: i.provider as "kakao" | "google",
+      idTail: i.provider_user_id.slice(-4),
+    })),
   };
 }
 

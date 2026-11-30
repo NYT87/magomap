@@ -186,7 +186,7 @@ export async function syncFromKakao(page: Page, variant: Variant = { name: "base
   const me = await page.request.get("/api/me");
   if (!me.ok()) throw new Error(`not signed in: ${me.status()}`);
   const { userId } = (await me.json()) as { userId: string };
-  await page.goto("/account");
+  await page.goto("/sync");
   await page.evaluate(([key, read]) => sessionStorage.setItem(key, read), [
     READ_KEY,
     JSON.stringify(kakaoMapRead(`e2e-kakao-map-${userId}`, variant)),

@@ -35,7 +35,15 @@ beforeEach(() => {
   vi.mocked(apiFetch).mockImplementation(async () => ({}));
 });
 
-const me = { userId: "u1", displayName: "지은", identities: [{ provider: "kakao" as const }] };
+const me = {
+  userId: "u1",
+  displayName: "지은",
+  identities: [{ provider: "kakao" as const, idTail: "1929" }],
+};
+
+/** The value shown beside a label in the account's details. */
+const detail = (label: string) =>
+  screen.getByText(label, { selector: "dt" }).nextElementSibling as HTMLElement;
 
 function renderAccount(sync: Partial<SyncControls> = {}, who: Me = me) {
   const controls: SyncControls = {
@@ -270,27 +278,35 @@ describe("Account", () => {
     await waitFor(() => expect(window.location.pathname).toBe("/signin"));
   });
 
-  it("offers syncing from Kakao Map, and no longer an import from kakao-list", async () => {
+  it("leaves syncing from Kakao Map to the Sync page, and has no kakao-list import", async () => {
     await i18n.changeLanguage("en");
     renderAccount();
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Sync from Kakao Map" }),
-    ).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 2, name: "Sync from Kakao Map" })).toBeNull();
     expect(screen.queryByText(/kakao-list/)).toBeNull();
     expect(vi.mocked(apiFetch).mock.calls.map(([p]) => p)).not.toContain("/api/import/status");
   });
 
-  it("shows who is signed in, without sign-in or Google notes", async () => {
+  it("shows her name and which Kakao account she signed in with, without Google notes", async () => {
     await i18n.changeLanguage("en");
     renderAccount();
-    expect(screen.getByRole("heading", { level: 2, name: "지은" })).toBeInTheDocument();
+    const details = detail("Name in magomap");
+    expect(details).toHaveTextContent("지은");
+    expect(detail("Kakao account")).toHaveTextContent("ending in 1929");
     expect(screen.queryByText(/Signed in|Kakao login|Google/)).toBeNull();
   });
 
-  it("names the Kakao account when Kakao gave no name", async () => {
+  it("shows a dash when no name is set", async () => {
     await i18n.changeLanguage("en");
     renderAccount({}, { ...me, displayName: null });
-    expect(screen.getByRole("heading", { level: 2, name: "Kakao account" })).toBeInTheDocument();
+    expect(detail("Name in magomap")).toHaveTextContent(/^-$/);
+  });
+
+  it("edits the name from an icon button beside it", async () => {
+    await i18n.changeLanguage("en");
+    renderAccount();
+    const edit = screen.getByRole("button", { name: "Edit name" });
+    expect(edit.textContent?.trim()).toBe("");
+    expect(edit.closest("dd")).toBe(detail("Name in magomap"));
   });
 
   it("shows every account action as an outlined button", async () => {
@@ -355,7 +371,7 @@ describe("Account", () => {
       await user.type(screen.getByRole("textbox", { name: "Nickname" }), "x");
       await user.click(screen.getByRole("button", { name: "Cancel" }));
       expect(screen.queryByRole("textbox", { name: "Nickname" })).toBeNull();
-      expect(screen.getByRole("heading", { level: 2, name: "지은" })).toBeInTheDocument();
+      expect(detail("Name in magomap")).toHaveTextContent("지은");
       expect(apiFetch).not.toHaveBeenCalledWith("/api/me", expect.anything());
     });
 
