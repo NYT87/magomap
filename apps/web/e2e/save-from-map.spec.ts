@@ -2,11 +2,19 @@ import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { devLogin } from "./helpers";
 
 // Saving a place from the map: right-click (desktop) or long-press (phone), pick a nearby place,
-// pick a list, land on the place. The e2e Worker has no Kakao Local key, so the nearby lookup is
+// which opens it before it's saved; its + picks a list, and saving lands on the place. The e2e Worker has no Kakao Local key, so the nearby lookup is
 // answered here; its result isn't really signed, so pushes are held back (as if offline) and the
 // place stays on the device, where the app shows it.
 
-const MENU = "Save a place here";
+const MENU = "Places here";
+
+/** Choosing a place in the menu opens its preview; its + opens the list picker for it. */
+async function previewAndAdd(page: Page, title: string) {
+  await expect(page).toHaveURL(/\/places\/preview$/);
+  await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  await page.getByRole("button", { name: "Add to list" }).click();
+  return page.getByRole("dialog", { name: "Save place" });
+}
 
 function nearbyAnswer(externalId: string, title: string) {
   return {
@@ -88,18 +96,20 @@ test("a press on the map saves a nearby place to a new list and opens it", async
   await expect(row).toContainText("커피전문점");
   await expect(row).toContainText("12 m");
   await row.click();
-  await menu.getByRole("button", { name: "New list" }).click();
-  await menu.getByRole("textbox", { name: "List name" }).fill(`  ${listName} `);
-  await menu.getByRole("button", { name: "Save", exact: true }).click();
+  // Opened before it's saved: nothing is saved until she picks a list.
+  const picker = await previewAndAdd(page, title);
+  await picker.getByRole("button", { name: "New list" }).click();
+  await picker.getByRole("textbox", { name: "List name" }).fill(`  ${listName} `);
+  await picker.getByRole("button", { name: "Save", exact: true }).click();
 
   await expect(page).toHaveURL(new RegExp(`/places/p_kakao_${id}$`));
-  await expect(page.getByRole("dialog", { name: MENU })).toHaveCount(0);
+  await expect(page.getByRole("dialog", { name: "Save place" })).toHaveCount(0);
   await expect(page.getByRole("status").filter({ hasText: `Saved to ${listName}` })).toBeVisible();
   await page.goto(`/places/p_kakao_${id}/details`);
   await expect(page.getByRole("heading", { name: title })).toBeVisible();
   await expect(page.locator(".mm-membership").filter({ hasText: listName })).toBeVisible();
 
-  // The same place again, into the list it is already in: marked, and nothing doubles.
+  // The same place again: marked saved, and choosing it opens its own page, nothing doubles.
   await page.goto("/");
   await expect(page.locator(".mm-mapview__canvas.leaflet-container")).toBeVisible();
   await press(page, info.project.name);
@@ -107,9 +117,6 @@ test("a press on the map saves a nearby place to a new list and opens it", async
   const savedRow = again.getByRole("button", { name: new RegExp(title) });
   await expect(savedRow).toContainText("Saved");
   await savedRow.click();
-  const listRow = again.getByRole("button", { name: new RegExp(listName) });
-  await expect(listRow).toContainText("Already in");
-  await listRow.click();
   await expect(page).toHaveURL(new RegExp(`/places/p_kakao_${id}$`));
   await page.goto(`/places/p_kakao_${id}/details`);
   await expect(page.locator(".mm-membership").filter({ hasText: listName })).toHaveCount(1);
@@ -204,7 +211,9 @@ test("a long-press on the place card isn't a press on the map", async ({ page, c
   await press(page, "phone");
   const menu = page.getByRole("dialog", { name: MENU });
   await menu.getByRole("button", { name: new RegExp(title) }).click();
-  await menu.getByRole("button", { name: "Save without a list" }).click();
+  await (await previewAndAdd(page, title))
+    .getByRole("button", { name: "Save without a list" })
+    .click();
   await expect(page).toHaveURL(new RegExp(`/places/p_kakao_${id}$`));
   const card = page.locator(".mm-place-peek");
   await expect(card).toBeVisible();
@@ -241,7 +250,9 @@ test("on a phone, the Save button opens the menu at the map's centre, and Undo t
   expect(Number(url.searchParams.get("lng"))).toBeCloseTo(126.55, 0);
   const menu = page.getByRole("dialog", { name: MENU });
   await menu.getByRole("button", { name: new RegExp(title) }).click();
-  await menu.getByRole("button", { name: "Save without a list" }).click();
+  await (await previewAndAdd(page, title))
+    .getByRole("button", { name: "Save without a list" })
+    .click();
   await expect(page).toHaveURL(new RegExp(`/places/p_kakao_${id}$`));
   await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();

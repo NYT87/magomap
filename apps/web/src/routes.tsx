@@ -10,6 +10,9 @@ import { HomePanel } from "./screens/MapScreen";
 const PlaceScreen = lazy(() =>
   import("./place/PlaceScreen").then((m) => ({ default: m.PlaceScreen })),
 );
+const PlacePreview = lazy(() =>
+  import("./place/PlacePreview").then((m) => ({ default: m.PlacePreview })),
+);
 const Account = lazy(() => import("./screens/Account").then((m) => ({ default: m.Account })));
 const SyncScreen = lazy(() =>
   import("./screens/SyncScreen").then((m) => ({ default: m.SyncScreen })),
@@ -40,6 +43,10 @@ export function PageRoutes({ me }: { me: Me }) {
         {/* Syncing from Kakao Map lives on the Sync page now; old links still land there. */}
         <Route path="/import">
           <Redirect to="/sync" replace />
+        </Route>
+        {/* A place found on the map, before it's saved: a page on both layouts. */}
+        <Route path="/places/preview">
+          <PlacePreview />
         </Route>
         <Route path="/places/:id/details">
           {(p) => <PlaceScreen key={p.id} id={decodeId(p.id)} />}
