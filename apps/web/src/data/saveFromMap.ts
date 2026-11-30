@@ -16,6 +16,7 @@ import {
   addToList,
   createList,
   deleteList,
+  loadRowSchemas,
   removeFromList,
   removeKakaoAdd,
   savePlaceFromSearch,
@@ -81,6 +82,7 @@ async function relatedItems(placeId: string, listId: string | null) {
 export async function savePlaceToList(input: SaveToListInput): Promise<SavedFromMap> {
   const { result, listId, newListName } = input;
   const db = currentDb();
+  await loadRowSchemas(); // before the transaction: a lazy import inside it would end it early
   const updatedAtOf = async (table: UndoTable, id: string) =>
     ((await db.table(table).get(id)) as { updatedAt?: number } | undefined)?.updatedAt;
   const saved = await db.transaction("rw", db.tables, async (): Promise<SavedFromMap> => {
@@ -173,6 +175,7 @@ export async function savePlaceToList(input: SaveToListInput): Promise<SavedFrom
 export async function undoSave(saved: SavedFromMap): Promise<{ unsaved: boolean }> {
   if (!saved.changed) return { unsaved: false };
   const db = currentDb();
+  await loadRowSchemas();
   const unsaved = await db.transaction("rw", db.tables, async () => {
     const untouched = async () => {
       const pending = await db.outbox.bulkGet(saved.outbox);

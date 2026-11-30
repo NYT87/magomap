@@ -1,4 +1,5 @@
-import { LIMITS, type Me } from "@magomap/domain";
+import type { Me } from "@magomap/domain";
+import { LIMITS } from "@magomap/domain/limits";
 import Dexie from "dexie";
 import { Pencil } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";

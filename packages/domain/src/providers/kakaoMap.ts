@@ -8,7 +8,7 @@
 import { z } from "zod";
 import type { ImportItem, ImportListSummary } from "../importContract";
 import { LIMITS } from "../limits";
-import { isStorableText } from "../sync";
+import { isStorableText } from "../text";
 import { kakaoListExternalId, usableNickname } from "./kakao";
 import { kakaoFavoritePoint } from "./wcongnamul";
 

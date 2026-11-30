@@ -1,7 +1,7 @@
 // Kakao, the provider: its name, how its list ids are made, nicknames and favourite colours.
 // The Kakao Map adapter (kakaoMap.ts) maps a read from Kakao Map into the neutral import.
 import { LIMITS } from "../limits";
-import { isStorableText } from "../sync";
+import { isStorableText } from "../text";
 
 export const KAKAO = "kakao";
 

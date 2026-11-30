@@ -1,7 +1,8 @@
 // Driving an import run from the app: each list's pages, its finish, then the run's complete.
 // The Kakao Map sync (kakaoMap.ts) sends the pages; `post` and `codeOf` are shared with
 // duplicating a list to Kakao Map.
-import { type ApiErrorCode, type ImportSummary, LIMITS } from "@magomap/domain";
+import type { ApiErrorCode, ImportSummary } from "@magomap/domain";
+import { LIMITS } from "@magomap/domain/limits";
 import { ACCOUNT_HEADER, ApiError, apiFetch, NetworkError, UnauthorizedError } from "../api/client";
 import { syncNow } from "../data/sync";
 
