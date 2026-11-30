@@ -94,12 +94,32 @@ const FOLDERS: {
 ];
 
 /**
+ * Each account's own folders have their own ids, as in Kakao Map: a folder has one owner, and a
+ * list another user synced first would not be hers (FOLDERS' 101 becomes e.g. 4821101).
+ */
+function ownFolderId(account: string, folderid: number) {
+  let h = 0;
+  for (const c of account) h = (h * 31 + c.charCodeAt(0)) % 1_000_000;
+  return (h + 1) * 1000 + folderid;
+}
+
+/** The id of the signed-in user's Kakao list from her own folder `folderid` (101 or 102). */
+export async function ownKakaoListId(page: Page, folderid: number) {
+  const { userId } = (await (await page.request.get("/api/me")).json()) as { userId: string };
+  return `l_kakao_${ownFolderId(kakaoMapAccountOf(userId), folderid)}`;
+}
+
+const kakaoMapAccountOf = (userId: string) => `e2e-kakao-map-${userId}`;
+
+/**
  * A read as the magomap extension hands it to the page (raw `/folder/list` records and each
  * folder's raw favourites), from Kakao Map account `account`.
  */
 export function kakaoMapRead(account: string, variant: Variant = { name: "base" }) {
+  const idOf = (f: (typeof FOLDERS)[number]) =>
+    f.owner ? f.folderid : ownFolderId(account, f.folderid);
   const folders = FOLDERS.map((f) => ({
-    folderid: f.folderid,
+    folderid: idOf(f),
     title: f.title,
     status: "O",
     subscribe: f.owner ? "Y" : "N",
@@ -108,7 +128,7 @@ export function kakaoMapRead(account: string, variant: Variant = { name: "base" 
   }));
   const favorites: Record<string, unknown[]> = {};
   for (const f of FOLDERS) {
-    favorites[String(f.folderid)] = f.favourites
+    favorites[String(idOf(f))] = f.favourites
       .filter((v) => !(variant.name === "withoutFavourite" && String(v.seq) === variant.args[0]))
       .map((v) => ({
         seq: v.seq,
@@ -123,7 +143,7 @@ export function kakaoMapRead(account: string, variant: Variant = { name: "base" 
         lon: v.lon,
         color: v.color,
         ...(v.memo ? { memo: v.memo } : {}),
-        folderid: f.folderid,
+        folderid: idOf(f),
       }));
   }
   return {
@@ -131,8 +151,8 @@ export function kakaoMapRead(account: string, variant: Variant = { name: "base" 
     start: {
       folders,
       counts: FOLDERS.map((f) => ({
-        folderid: f.folderid,
-        itemCount: favorites[String(f.folderid)]?.length ?? 0,
+        folderid: idOf(f),
+        itemCount: favorites[String(idOf(f))]?.length ?? 0,
       })),
     },
     favorites,
@@ -189,7 +209,7 @@ export async function syncFromKakao(page: Page, variant: Variant = { name: "base
   await page.goto("/sync");
   await page.evaluate(([key, read]) => sessionStorage.setItem(key, read), [
     READ_KEY,
-    JSON.stringify(kakaoMapRead(`e2e-kakao-map-${userId}`, variant)),
+    JSON.stringify(kakaoMapRead(kakaoMapAccountOf(userId), variant)),
   ] as const);
   const section = page.getByRole("region", { name: /^(Sync from Kakao Map|카카오맵에서 동기화)$/ });
   const completed = page.waitForResponse((r) => isComplete(r.url(), r.request().method()), {
