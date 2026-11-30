@@ -81,12 +81,21 @@ export function Memberships({ placeId }: { placeId: string }) {
     }
   }, [memberships, t]);
   /** After a chip goes, focus moves to the chip that takes its place, or to Add to list. */
-  const focusAfterRemoving = (index: number) =>
-    requestAnimationFrame(() => {
-      const chips = [...(chipsRef.current?.children ?? [])];
-      const next = chips[Math.min(index, chips.length - 1)]?.querySelector<HTMLElement>("button");
-      (next ?? addButton.current)?.focus();
-    });
+  // Where the keyboard goes once a removed chip is gone: applied after the list redraws without
+  // it (the local database can report the removal after the next frame), never before.
+  const refocusAt = useRef<number | null>(null);
+  const focusAfterRemoving = (index: number) => {
+    refocusAt.current = index;
+  };
+  useEffect(() => {
+    void memberships;
+    const index = refocusAt.current;
+    if (index === null) return;
+    refocusAt.current = null;
+    const chips = [...(chipsRef.current?.children ?? [])];
+    const next = chips[Math.min(index, chips.length - 1)]?.querySelector<HTMLElement>("button");
+    (next ?? addButton.current)?.focus();
+  }, [memberships]);
   if (!memberships || !ownLists || !kakaoLists) return null;
   const inList = new Set(memberships.map((m) => m.list.id));
   const addable = ownLists.filter((l) => !inList.has(l.id));
@@ -279,12 +288,13 @@ export function Memberships({ placeId }: { placeId: string }) {
                     className="mm-icon-button mm-chip__remove"
                     aria-label={t("place.pendingRemove", { name: list.name })}
                     aria-describedby={`pending-${item.id}`}
-                    onClick={() =>
+                    onClick={() => {
+                      // Marked first: the list may redraw before the removal's promise settles.
+                      focusAfterRemoving(index);
                       void removeKakaoAdd(pending.id).then(() => {
                         setSaid(t("place.pendingCancelled", { name: list.name }));
-                        focusAfterRemoving(index);
-                      })
-                    }
+                      });
+                    }}
                   >
                     <X aria-hidden size={18} strokeWidth={1.75} />
                   </button>
@@ -323,9 +333,11 @@ export function Memberships({ placeId }: { placeId: string }) {
                     type="button"
                     className="mm-icon-button mm-chip__remove"
                     aria-label={t("place.removeFrom", { name: list.name })}
-                    onClick={() =>
-                      void removeFromList(item.id).then(() => focusAfterRemoving(index))
-                    }
+                    onClick={() => {
+                      // Marked first: the list may redraw before the removal's promise settles.
+                      focusAfterRemoving(index);
+                      void removeFromList(item.id);
+                    }}
                   >
                     <X aria-hidden size={18} strokeWidth={1.75} />
                   </button>

@@ -115,6 +115,23 @@ describe("Memberships: her Kakao lists", () => {
     await waitFor(() => expect(document.activeElement?.closest(".mm-memberships")).not.toBeNull());
   });
 
+  it("keeps the keyboard on a remaining chip even when the list redraws after the next frame", async () => {
+    // CI's slow case: the frame comes before the local database says the row is gone. Focus
+    // must wait for the list to redraw, not land on the chip being removed.
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      cb(0);
+      return 0;
+    });
+    const user = userEvent.setup();
+    await open((db) => db.kakao_adds.put(pendingRow()));
+    await user.click(await screen.findByRole("button", { name: "Don't add to 새 리스트" }));
+    await waitFor(() =>
+      expect(screen.queryByText("새 리스트", { selector: ".mm-chip__name" })).toBeNull(),
+    );
+    await waitFor(() => expect(document.activeElement?.closest(".mm-memberships")).not.toBeNull());
+    vi.restoreAllMocks();
+  });
+
   it("a failed add says the list is gone from Kakao Map, and can be removed", async () => {
     await open((db) => db.kakao_adds.put(pendingRow("list_missing")));
     expect(await screen.findByText(/This list no longer exists in Kakao Map/)).toBeInTheDocument();
