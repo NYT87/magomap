@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.1.18](https://github.com/NYT87/magomap/compare/magomap-v0.1.17...magomap-v0.1.18) (2026-11-30)
+
+
+### Features
+
+* **web:** a Sync page from the sync status, and Account shows who you are ([a340a93](https://github.com/NYT87/magomap/commit/a340a93e92dbcb8ce409e7f90814c9c0379ecd36))
+* **web:** a Sync page from the sync status, and Account shows who you are ([1b96b57](https://github.com/NYT87/magomap/commit/1b96b57e7b78c6a65de5be2f7a65c9f82d0c8854))
+* **web:** the open place always shows its pin, and the place page uses icons ([5b66e27](https://github.com/NYT87/magomap/commit/5b66e275bc28d7c91b74aa7ced49ce287652bbf1))
+* **web:** the open place always shows its pin, and the place page uses icons ([cefb8b4](https://github.com/NYT87/magomap/commit/cefb8b414cd740727caf5c25beb00474d115c69d))
+
+
+### Bug Fixes
+
+* a magomap account syncs only from the Kakao Map account it was first linked to ([9f16b50](https://github.com/NYT87/magomap/commit/9f16b50d9f251562bad23fc4f8209caa29f8328b))
+* a magomap account syncs only from the Kakao Map account it was first linked to ([5939d63](https://github.com/NYT87/magomap/commit/5939d631980271c23cceef968065dffcdee25d19))
+
 ## [0.1.17](https://github.com/NYT87/magomap/compare/magomap-v0.1.16...magomap-v0.1.17) (2026-11-29)
 
 

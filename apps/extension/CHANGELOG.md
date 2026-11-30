@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.10](https://github.com/NYT87/magomap/compare/extension-v0.1.9...extension-v0.1.10) (2026-11-30)
+
+
+### Bug Fixes
+
+* a magomap account syncs only from the Kakao Map account it was first linked to ([9f16b50](https://github.com/NYT87/magomap/commit/9f16b50d9f251562bad23fc4f8209caa29f8328b))
+* a magomap account syncs only from the Kakao Map account it was first linked to ([5939d63](https://github.com/NYT87/magomap/commit/5939d631980271c23cceef968065dffcdee25d19))
+
 ## [0.1.9](https://github.com/NYT87/magomap/compare/extension-v0.1.8...extension-v0.1.9) (2026-11-29)
 
 
