@@ -2,12 +2,8 @@
 // page uploads that read through an upload run (start, each list's pages of ≤ 500 favourites,
 // finish, complete). The read stays in this page's memory only, never stored and never logged.
 // All interpretation of the raw records is the server's (and the domain adapter's).
-import {
-  type ApiErrorCode,
-  type ImportSummary,
-  type KakaoMapAccountHint,
-  LIMITS,
-} from "@magomap/domain";
+import type { ApiErrorCode, ImportSummary, KakaoMapAccountHint } from "@magomap/domain";
+import { LIMITS } from "@magomap/domain/limits";
 import { kakaoFolderIdOf } from "@magomap/domain/providers/kakao";
 import { ApiError } from "../api/client";
 import { currentDb, dbUserId } from "../data/db";

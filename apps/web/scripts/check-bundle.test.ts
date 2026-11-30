@@ -49,6 +49,18 @@ describe("check-bundle", () => {
     expect(problems[0]).toMatch(/first JavaScript is \d+ bytes gzip, over the 200000 byte budget/);
   });
 
+  it("fails when the first JavaScript carries zod, which only writes and imports need", () => {
+    const dir = site({
+      "index.html":
+        '<script type="module" src="/assets/index-A.js"></script><link rel="modulepreload" href="/assets/schemas-B.js">',
+      "assets/index-A.js": "console.log(1);",
+      "assets/schemas-B.js": "inst._zod.def=def;",
+    });
+    expect(checkBundle(dir).problems).toEqual([
+      "/assets/schemas-B.js loads zod at startup; import it lazily (see data/writes.ts)",
+    ]);
+  });
+
   it("fails a page with no entry script", () => {
     const dir = site({ "index.html": "<p>no script</p>" });
     expect(checkBundle(dir).problems).toEqual(["index.html loads no script"]);

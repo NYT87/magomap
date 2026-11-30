@@ -22,13 +22,20 @@ export function entryScripts(html) {
 export function checkBundle(dir, budget = INITIAL_JS_BUDGET) {
   const scripts = entryScripts(readFileSync(join(dir, "index.html"), "utf8"));
   if (scripts.length === 0) return { gzipBytes: 0, problems: ["index.html loads no script"] };
-  const gzipBytes = scripts
-    .map((src) => gzipSync(readFileSync(join(dir, src.replace(/^\//, ""))), { level: 9 }).length)
+  const bodies = scripts.map((src) => readFileSync(join(dir, src.replace(/^\//, ""))));
+  const gzipBytes = bodies
+    .map((body) => gzipSync(body, { level: 9 }).length)
     .reduce((a, b) => a + b, 0);
   const problems =
     gzipBytes > budget
       ? [`the first JavaScript is ${gzipBytes} bytes gzip, over the ${budget} byte budget`]
       : [];
+  // zod is about 25 kB gzip; its code always carries the `_zod` property.
+  scripts.forEach((src, i) => {
+    if (bodies[i].includes("_zod")) {
+      problems.push(`${src} loads zod at startup; import it lazily (see data/writes.ts)`);
+    }
+  });
   return { gzipBytes, problems };
 }
 

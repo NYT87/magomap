@@ -1,14 +1,13 @@
 // Every local change: the row and its outbox entry in one Dexie transaction.
-import {
-  type ClientWritableTable,
-  type KakaoAddRow,
-  type LinkRow,
-  type ListItemRow,
-  type ListRow,
-  mutationRowSchemas,
-  type PlaceRow,
-  type SearchResult,
-  type VisitNoteRow,
+import type {
+  ClientWritableTable,
+  KakaoAddRow,
+  LinkRow,
+  ListItemRow,
+  ListRow,
+  PlaceRow,
+  SearchResult,
+  VisitNoteRow,
 } from "@magomap/domain";
 import {
   kakaoAddRowId,
@@ -40,13 +39,23 @@ const TABLES = [
   "outbox",
 ] as const;
 
+// zod is too big for first load: the schemas load before the first write's transaction opens
+// (awaiting an import inside a Dexie transaction would commit it early).
+let schemas: typeof import("@magomap/domain")["mutationRowSchemas"] | undefined;
+
+/** Call before opening a transaction of your own that wraps these writes (saveFromMap does). */
+export async function loadRowSchemas(): Promise<void> {
+  schemas ??= (await import("@magomap/domain")).mutationRowSchemas;
+}
+
 async function upsert<T extends ClientWritableTable>(
   db: MagomapDexie,
   table: T,
   row: { id: string; updatedAt: number },
   wire: object = row,
 ) {
-  mutationRowSchemas[table].parse(wire);
+  if (!schemas) throw new Error("Write outside tx(): row schemas not loaded");
+  schemas[table].parse(wire);
   await (db.table(table) as MagomapDexie["places"]).put(row as never);
   await db.outbox.add({
     mutationId: newId(),
@@ -71,6 +80,7 @@ async function tx<T>(
   fn: (db: MagomapDexie) => Promise<T>,
   db: MagomapDexie = currentDb(),
 ): Promise<T> {
+  await loadRowSchemas();
   const out = await db.transaction(
     "rw",
     TABLES.map((t) => db.table(t)),
