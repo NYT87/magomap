@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.1.19](https://github.com/NYT87/magomap/compare/magomap-v0.1.18...magomap-v0.1.19) (2026-11-30)
+
+
+### Features
+
+* **web:** the map's menu opens a place before it's saved ([42ca1cd](https://github.com/NYT87/magomap/commit/42ca1cd0905809a6479176967660f53e9c47f552))
+* **web:** the map's menu opens a place before it's saved ([fb77357](https://github.com/NYT87/magomap/commit/fb77357976cb779579b90a9cb55759151fe2132e))
+
+
+### Bug Fixes
+
+* **web:** a Kakao list's note is the second line of its row, under the name ([1d4437e](https://github.com/NYT87/magomap/commit/1d4437eba1f1b0535150ee8aeefd1dd31ce28279))
+* **web:** a Kakao list's note is the second line of its row, under the name ([c262a97](https://github.com/NYT87/magomap/commit/c262a9719f62dbd36875100d424c30aee20d3da9))
+* **web:** Account's details show each label above its value, across the card ([acdcbab](https://github.com/NYT87/magomap/commit/acdcbaba14dd347f9e7b7455ed5bb42c263235f6))
+* **web:** Account's details show each label above its value, across the card ([72ffb90](https://github.com/NYT87/magomap/commit/72ffb9073c8754221d887af96af8ab07e431d3e6))
+* **web:** focus after removing a list chip waits for the list to redraw ([4261554](https://github.com/NYT87/magomap/commit/42615547019f1dfc312c44835d3bd9ab1c2271b5))
+* **web:** focus after removing a list chip waits for the list to redraw ([13226f8](https://github.com/NYT87/magomap/commit/13226f836b04b0c7ccd9240ebb5433998a043e32))
+* **web:** the place's Open in Kakao Map icon is centred on the title's first line ([696c716](https://github.com/NYT87/magomap/commit/696c71634fdeaf22c42d970b6b0f6f5325c94f2f))
+* **web:** the place's Open in Kakao Map icon is centred on the title's first line ([1bbf87c](https://github.com/NYT87/magomap/commit/1bbf87c47b398b2e7c293d5994fe17b6f31e9dbb))
+
+
+### Performance Improvements
+
+* **web:** keep zod out of the first load (−25 kB gzip) ([bd688fe](https://github.com/NYT87/magomap/commit/bd688fe27b802cb53fb01a28b0b1c085ff59c485))
+* **web:** keep zod out of the first load (191.6 → 167.0 kB gzip) ([e892714](https://github.com/NYT87/magomap/commit/e8927148a258a552b8754b650a9f37df87fea12e))
+
 ## [0.1.18](https://github.com/NYT87/magomap/compare/magomap-v0.1.17...magomap-v0.1.18) (2026-11-30)
 
 
