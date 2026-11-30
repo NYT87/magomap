@@ -160,7 +160,7 @@ describe("KakaoMapSyncSection", () => {
     );
   });
 
-  it("a different Kakao Map account says so", async () => {
+  it("a different Kakao Map account is refused: it says so, with no way to switch", async () => {
     runKakaoMapSync.mockRejectedValueOnce(
       new KakaoMapSyncError(
         "kakao_account_mismatch",
@@ -170,21 +170,18 @@ describe("KakaoMapSyncSection", () => {
     );
     await startSync();
     const dialog = await screen.findByRole("alertdialog");
-    // It names the account she syncs from and the one signed in, and what switching keeps.
+    // It names the account she syncs from and the one signed in, and why it can't switch.
     expect(dialog).toHaveTextContent(
-      "Your magomap syncs from 호세's Kakao Map account ending in 7800, but this browser is signed in to 수지's Kakao Map account ending in 1234. Sign in to yours, or switch to this account.",
+      "Your magomap syncs from 호세's Kakao Map account ending in 7800, but this browser is signed in to 수지's Kakao Map account ending in 1234. Sign in to Kakao Map with yours to sync.",
     );
     expect(dialog).toHaveTextContent(
-      "Your notes and saved places stay. Lists that aren't in this Kakao Map account will show as “Removed from Kakao” after the sync.",
+      "A magomap account only syncs from the Kakao Map account it was first linked to. To use this one, sign in to magomap with its Kakao account.",
     );
     const signIn = within(dialog).getByRole("link", { name: /Sign in to yours/ });
     expect(signIn).toHaveAttribute("href", "https://map.kakao.com");
-    runKakaoMapSync.mockResolvedValueOnce(summary);
-    await userEvent.click(within(dialog).getByRole("button", { name: "Switch to this account" }));
-    expect(runKakaoMapSync).toHaveBeenLastCalledWith(expect.any(Function), {
-      account: "A",
-      confirmAccount: "1234",
-    });
+    expect(within(dialog).queryByRole("button", { name: /Switch/ })).toBeNull();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(runKakaoMapSync).toHaveBeenCalledTimes(1);
   });
 
   it("signed out of Kakao Map shows the sign-in hint with a link to map.kakao.com", async () => {

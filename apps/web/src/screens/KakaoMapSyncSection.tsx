@@ -384,6 +384,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
             outcome.mismatch ? (
               <>
                 {cancelAction}
+                {/* No switching: a magomap account only syncs from the Kakao Map it was linked to. */}
                 <OutLink
                   href={KAKAO_MAP}
                   className="mm-button mm-button--secondary"
@@ -391,7 +392,6 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
                 >
                   {t("kakaoMap.signInToYours")}
                 </OutLink>
-                {syncAction(outcome, t("kakaoMap.switch"))}
               </>
             ) : (
               <>
@@ -413,7 +413,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
                       current: accountText(t, outcome.account),
                     })}
               </p>
-              <p className="mm-muted">{t("kakaoMap.mismatchKeeps")}</p>
+              <p className="mm-muted">{t("kakaoMap.mismatchLinked")}</p>
             </>
           ) : (
             <>
