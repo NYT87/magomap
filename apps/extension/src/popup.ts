@@ -313,7 +313,7 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
     return section;
   }
 
-  async function magomapSection(state: PopupState, key: string): Promise<HTMLElement> {
+  async function magomapSection(key: string): Promise<HTMLElement> {
     const section = el(
       "section",
       { className: "magomap" },
@@ -528,7 +528,7 @@ export async function startPopup(doc: Document, api: PopupChrome): Promise<void>
     main.replaceChildren(
       el("h1", { textContent: state.place.title || key }),
       await kakaoSection(state, key),
-      await magomapSection(state, key),
+      await magomapSection(key),
       footer,
     );
     if (state.pending) showWarning(key);

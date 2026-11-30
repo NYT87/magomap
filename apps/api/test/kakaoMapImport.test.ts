@@ -359,7 +359,7 @@ describe("the Kakao Map account", () => {
     expect(await bindingOf(user)).toBeNull();
   });
 
-  it("a different Kakao Map account is refused until confirmed", async () => {
+  it("a different Kakao Map account is refused, even confirmed: the link never switches", async () => {
     const cookie = await devLogin("km-mismatch");
     const user = await userIdOf(cookie);
     await upload(cookie, smallRead("u1-mm-aaaa", 32001), "u1-mm-aaaa");
@@ -376,9 +376,13 @@ describe("the Kakao Map account", () => {
     expect(await runsOf(user)).toBe(runs);
     expect((await bindingOf(user))?.id).toBe("u1-mm-aaaa");
 
-    const switched = await startRun(cookie, startBody(other, { confirmAccount: "u2-mm-bbbb" }));
-    expect(switched.res.status).toBe(200);
-    expect(await bindingOf(user)).toEqual({ id: "u2-mm-bbbb", nickname: "호세" });
+    // Syncing someone else's Kakao Map into her magomap (a browser signed in to the other
+    // account) is never allowed, confirmed or not.
+    const confirmed = await startRun(cookie, startBody(other, { confirmAccount: "u2-mm-bbbb" }));
+    expect(confirmed.res.status).toBe(409);
+    expect(confirmed.body.error).toBe("kakao_account_mismatch");
+    expect(await runsOf(user)).toBe(runs);
+    expect((await bindingOf(user))?.id).toBe("u1-mm-aaaa");
   });
 
   it("an account bound to another user is refused", async () => {

@@ -185,20 +185,20 @@ test("syncs from Kakao Map through the extension: confirm, pages, done, mismatch
   await page.goto("/lists");
   await expect(page.getByText("제주 가볼 곳").first()).toBeVisible();
 
-  // Another Kakao Map account in this browser: refused, with a way to switch.
+  // Another Kakao Map account in this browser: refused, with no way to switch.
   await page.goto("/account");
   await expect(sync).toContainText("Last sync:");
   await setMode(page, "other");
   await button.click();
   const mismatch = page.getByRole("alertdialog");
   await expect(mismatch).toContainText(
-    `Your magomap syncs from 수지's Kakao Map account ending in ${tail}, but this browser is signed in to 민수's Kakao Map account ending in 9999. Sign in to yours, or switch to this account.`,
+    `Your magomap syncs from 수지's Kakao Map account ending in ${tail}, but this browser is signed in to 민수's Kakao Map account ending in 9999. Sign in to Kakao Map with yours to sync.`,
   );
   await expect(mismatch).toContainText(
-    "Your notes and saved places stay. Lists that aren't in this Kakao Map account will show as “Removed from Kakao” after the sync.",
+    "A magomap account only syncs from the Kakao Map account it was first linked to.",
   );
   await expect(mismatch.getByRole("link", { name: /Sign in to yours/ })).toBeVisible();
-  await expect(mismatch.getByRole("button", { name: "Switch to this account" })).toBeVisible();
+  await expect(mismatch.getByRole("button", { name: /Switch/ })).toHaveCount(0);
   await shoot(page, "en-mismatch");
   await mismatch.getByRole("button", { name: "Cancel" }).click();
   await expect(mismatch).toBeHidden();

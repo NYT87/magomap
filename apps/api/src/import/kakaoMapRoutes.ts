@@ -192,8 +192,10 @@ async function checkAccount(
     return;
   }
   if (holder !== null) throw new Refusal(409, { error: "kakao_account_taken" });
-  if (confirmAccount !== account.kakaoMapUserId) {
-    const bound = await boundKakaoMapAccount(db, userId);
+  const bound = await boundKakaoMapAccount(db, userId);
+  // Once linked, only that Kakao Map syncs into this magomap: another one is refused even when
+  // confirmed, so a browser signed in to the other person's account can never switch the link.
+  if (bound || confirmAccount !== account.kakaoMapUserId) {
     throw new Refusal(409, {
       error: bound ? "kakao_account_mismatch" : "kakao_account_unconfirmed",
       account: {
