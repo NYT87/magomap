@@ -1,8 +1,8 @@
 import type { PlaceLocationRow, PlaceRow } from "@magomap/domain";
-import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "wouter";
+import { Icon } from "../components/Icon";
 import { formatDate } from "../i18n";
 import { switchesPlace } from "../layout/placeRoute";
 
@@ -42,7 +42,7 @@ export function PreviousLocationCard({
           className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
           onClick={onClose}
         >
-          <X aria-hidden size={20} strokeWidth={1.75} />
+          <Icon name="x" size={20} strokeWidth={1.75} />
           <span className="mm-visually-hidden">{t("map.close")}</span>
         </button>
       </div>

@@ -1,8 +1,8 @@
 import type { ListRow } from "@magomap/domain";
-import { ChevronRight, Lock } from "lucide-react";
 import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
+import { Icon } from "../components/Icon";
 import { SAVED_GROUP } from "../data/queries";
 import { useListArrival } from "../data/useSyncStatus";
 import { providerUi } from "../providers";
@@ -76,8 +76,8 @@ function Row({
           <span className="mm-switch__name">{name}</span>
           <span className="mm-muted">{detail}</span>
         </span>
-        {readOnly && <Lock aria-hidden size={16} strokeWidth={1.75} className="mm-muted" />}
-        <ChevronRight aria-hidden size={18} strokeWidth={1.75} className="mm-muted" />
+        {readOnly && <Icon name="lock-keyhole" size={16} strokeWidth={1.75} className="mm-muted" />}
+        <Icon name="chevron-right" size={18} strokeWidth={1.75} className="mm-muted" />
       </Link>
       <Switch
         checked={!hidden.has(id)}

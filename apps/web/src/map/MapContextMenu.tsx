@@ -1,10 +1,10 @@
 import type { NearbyResult } from "@magomap/domain";
 import { placeRowId } from "@magomap/domain/ids";
-import { ArrowLeft, X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
+import { Icon } from "../components/Icon";
 import { Sheet } from "../components/Sheet";
 import { currentDb } from "../data/db";
 import { holdPushes } from "../data/events";
@@ -130,7 +130,7 @@ function Popover({
           className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
           onClick={onClose}
         >
-          <X aria-hidden size={20} strokeWidth={1.75} />
+          <Icon name="x" size={20} strokeWidth={1.75} />
           <span className="mm-visually-hidden">{t("map.save.close")}</span>
         </button>
       </div>
@@ -409,7 +409,7 @@ export function MapContextMenu({
           aria-disabled={busy}
           onClick={back}
         >
-          <ArrowLeft aria-hidden size={20} strokeWidth={1.75} />
+          <Icon name="arrow-left" size={20} strokeWidth={1.75} />
           <span className="mm-visually-hidden">{t("map.save.backToSearch")}</span>
         </button>
         <span className="mm-hit__title">{chosen.result.title}</span>

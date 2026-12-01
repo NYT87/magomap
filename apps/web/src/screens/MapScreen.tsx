@@ -1,7 +1,7 @@
-import { Layers, List as ListIcon, LocateFixed, Map as MapIcon, MapPinPlus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
+import { Icon } from "../components/Icon";
 import { SyncIndicator } from "../components/SyncIndicator";
 import { NoticeSlot } from "../layout/AppLayout";
 import { placeRouteOf } from "../layout/placeRoute";
@@ -59,16 +59,16 @@ export function MapScreen() {
             <div className="mm-map-tools">
               <SyncIndicator compact />
               <button type="button" className="mm-fab" onClick={() => navigate("/lists")}>
-                <Layers aria-hidden size={22} strokeWidth={1.75} />
+                <Icon name="layers" size={22} strokeWidth={1.75} />
                 <span className="mm-visually-hidden">{t("map.layers")}</span>
               </button>
               <button type="button" className="mm-fab" onClick={locate}>
-                <LocateFixed aria-hidden size={22} strokeWidth={1.75} />
+                <Icon name="locate-fixed" size={22} strokeWidth={1.75} />
                 <span className="mm-visually-hidden">{t("map.myLocation")}</span>
               </button>
               {/* Without a long-press: the save menu at the map's centre. */}
               <button type="button" className="mm-fab" onClick={() => saveHere.current?.()}>
-                <MapPinPlus aria-hidden size={22} strokeWidth={1.75} />
+                <Icon name="map-pin-plus" size={22} strokeWidth={1.75} />
                 <span className="mm-visually-hidden">{t("map.save.title")}</span>
               </button>
               <button
@@ -78,9 +78,9 @@ export function MapScreen() {
                 onClick={() => setAsList((v) => !v)}
               >
                 {asList ? (
-                  <MapIcon aria-hidden size={22} strokeWidth={1.75} />
+                  <Icon name="map" size={22} strokeWidth={1.75} />
                 ) : (
-                  <ListIcon aria-hidden size={22} strokeWidth={1.75} />
+                  <Icon name="list" size={22} strokeWidth={1.75} />
                 )}
                 <span className="mm-visually-hidden">
                   {asList ? t("map.mapView") : t("map.listView")}
@@ -109,7 +109,7 @@ export function MapScreen() {
       {layout === "desktop" && (
         <div className="mm-map-tools">
           <button type="button" className="mm-fab" onClick={locate}>
-            <LocateFixed aria-hidden size={22} strokeWidth={1.75} />
+            <Icon name="locate-fixed" size={22} strokeWidth={1.75} />
             <span className="mm-visually-hidden">{t("map.myLocation")}</span>
           </button>
           <div role="status">{denied && <p className="ds-alert">{t("map.locationDenied")}</p>}</div>

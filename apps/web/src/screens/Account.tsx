@@ -1,13 +1,13 @@
 import type { Me } from "@magomap/domain";
 import { LIMITS } from "@magomap/domain/limits";
 import Dexie from "dexie";
-import { Pencil } from "lucide-react";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { ACCOUNT_HEADER, apiFetch, NetworkError, withTimeLimit } from "../api/client";
 import { forgetMe, notifyMeChanged } from "../auth/useMe";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { Icon } from "../components/Icon";
 import {
   closeUserDb,
   dbName,
@@ -271,7 +271,7 @@ export function Account({ me }: { me: Me }) {
                   setEditingName(true);
                 }}
               >
-                <Pencil aria-hidden size={18} strokeWidth={1.75} />
+                <Icon name="pencil" size={18} strokeWidth={1.75} />
               </button>
             </dd>
             {kakaoTail && (

@@ -1,8 +1,8 @@
 import type { VisitNoteRow } from "@magomap/domain";
-import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { Icon } from "../components/Icon";
 import { locationAt, usePlaceLocations, usePlaceNotes, visitMoment } from "../data/queries";
 import { deleteVisitNote } from "../data/writes";
 import { formatDate } from "../i18n";
@@ -130,7 +130,7 @@ export function Diary({ placeId }: { placeId: string }) {
           aria-expanded={editing === "new"}
           onClick={() => setEditing(editing === "new" ? null : "new")}
         >
-          <Plus aria-hidden size={20} strokeWidth={1.75} />
+          <Icon name="plus" size={20} strokeWidth={1.75} />
         </button>
       </div>
       {editing === "new" && <NoteEditor placeId={placeId} onDone={() => setEditing(null)} />}

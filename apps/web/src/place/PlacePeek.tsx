@@ -1,8 +1,8 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { ChevronUp, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
+import { Icon } from "../components/Icon";
 import { currentDb } from "../data/db";
 import { usePlaceMemberships } from "../data/queries";
 import { goBackOr } from "../layout/appHistory";
@@ -81,7 +81,7 @@ export function PlacePeek({ id }: { id: string }) {
       className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
       onClick={() => goBackOr(navigate, "/")}
     >
-      <X aria-hidden size={22} strokeWidth={1.75} />
+      <Icon name="x" size={22} strokeWidth={1.75} />
       <span className="mm-visually-hidden">{t("place.peek.close")}</span>
     </button>
   );
@@ -120,7 +120,7 @@ export function PlacePeek({ id }: { id: string }) {
             className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
             onClick={openDetails}
           >
-            <ChevronUp aria-hidden size={22} strokeWidth={1.75} />
+            <Icon name="chevron-up" size={22} strokeWidth={1.75} />
             <span className="mm-visually-hidden">{t("place.peek.openDetails")}</span>
           </button>
           {close}

@@ -1,7 +1,7 @@
-import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { Icon } from "./Icon";
 import { useInertBackground } from "./useInertBackground";
 
 /**
@@ -66,7 +66,7 @@ export function Sheet({
             className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
             onClick={onClose}
           >
-            <X aria-hidden size={20} strokeWidth={1.75} />
+            <Icon name="x" size={20} strokeWidth={1.75} />
             <span className="mm-visually-hidden">{t("map.close")}</span>
           </button>
         </div>

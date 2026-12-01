@@ -1,7 +1,7 @@
-import { ArrowLeft, List, Map as MapIcon, UserRound } from "lucide-react";
 import { createContext, type ReactNode, useContext, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "wouter";
+import { Icon } from "../components/Icon";
 import { goBackOr } from "./appHistory";
 import { placeRouteOf, switchesPlace } from "./placeRoute";
 import { useLayout } from "./useLayout";
@@ -36,16 +36,16 @@ const HEADER_TITLES: Record<string, string> = {
 };
 
 const NAV = [
-  { href: "/", key: "nav.map", Icon: MapIcon },
-  { href: "/lists", key: "nav.lists", Icon: List },
-  { href: "/account", key: "nav.account", Icon: UserRound },
+  { href: "/", key: "nav.map", icon: "map" },
+  { href: "/lists", key: "nav.lists", icon: "list" },
+  { href: "/account", key: "nav.account", icon: "user" },
 ] as const;
 
 function Nav({ current }: { current: string }) {
   const { t } = useTranslation();
   return (
     <nav className="mm-nav" aria-label={t("nav.menu")}>
-      {NAV.map(({ href, key, Icon }) => {
+      {NAV.map(({ href, key, icon }) => {
         const active = href === "/" ? current === "/" : current.startsWith(href);
         return (
           <Link
@@ -54,7 +54,7 @@ function Nav({ current }: { current: string }) {
             className="mm-nav__item"
             aria-current={active ? "page" : undefined}
           >
-            <Icon aria-hidden size={22} strokeWidth={1.75} />
+            <Icon name={icon} size={22} strokeWidth={1.75} />
             <span>{t(key)}</span>
           </Link>
         );
@@ -169,7 +169,7 @@ export function AppLayout({ map, children, status, notice }: Props) {
               className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
               onClick={back}
             >
-              <ArrowLeft aria-hidden size={22} strokeWidth={1.75} />
+              <Icon name="arrow-left" size={22} strokeWidth={1.75} />
               <span className="mm-visually-hidden">{t("nav.back")}</span>
             </button>
             {titleKey && <h1 className="mm-page__title">{t(titleKey)}</h1>}
