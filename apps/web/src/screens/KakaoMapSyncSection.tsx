@@ -294,7 +294,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
       </h2>
       <p className="mm-muted">{t("kakaoMap.lead")}</p>
       {!online && (
-        <p className="mm-note" id={offlineId}>
+        <p className="ds-alert" id={offlineId}>
           {t("kakaoMap.offline")}
         </p>
       )}
@@ -302,10 +302,10 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
       {!running &&
         extension === "missing" &&
         (layout === "phone" ? (
-          <p className="mm-note">{t("kakaoMap.missingPhone")}</p>
+          <p className="ds-alert">{t("kakaoMap.missingPhone")}</p>
         ) : (
           <>
-            <p className="mm-note">{t("kakaoMap.missingDesktop")}</p>
+            <p className="ds-alert">{t("kakaoMap.missingDesktop")}</p>
             <OutLink href={EXTENSION_RELEASES} className="ds-btn ds-btn--secondary ds-btn--lg">
               {t("kakaoMap.install")}
             </OutLink>
@@ -329,7 +329,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
       )}
       <div aria-live="polite" className="mm-stack" ref={region} tabIndex={-1}>
         {running && <span className="mm-visually-hidden">{t("kakaoMap.started")}</span>}
-        {interrupted && <p className="mm-note">{t("kakaoMap.interrupted")}</p>}
+        {interrupted && <p className="ds-alert">{t("kakaoMap.interrupted")}</p>}
         {outcome.kind === "done" && (
           <div>
             <p className="mm-strong">{t("kakaoMap.done")}</p>
@@ -339,7 +339,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
       </div>
       {outcome.kind === "failed" && (
         <div className="mm-stack">
-          <p className="mm-note" role="alert">
+          <p className="ds-alert" role="alert">
             {t(errorKey(outcome.code))}
           </p>
           {outcome.code === "kakao_signed_out" && (
@@ -431,12 +431,12 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
             </>
           )}
           {outcome.error && (
-            <p className="mm-note" role="alert">
+            <p className="ds-alert" role="alert">
               {t(errorKey(outcome.error))}
             </p>
           )}
           {blocked && (
-            <p className="mm-note" id={dialogReasonId}>
+            <p className="ds-alert" id={dialogReasonId}>
               {t("kakaoMap.offline")}
             </p>
           )}

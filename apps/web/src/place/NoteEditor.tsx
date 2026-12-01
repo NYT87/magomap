@@ -129,12 +129,12 @@ function Editor({ placeId, note, onDone, draftKey: key }: Props & { draftKey: st
       }}
     >
       {restored && <p className="mm-muted">{t("place.draftRestored")}</p>}
-      <label className="mm-field" htmlFor={dateId}>
-        <span className="mm-field__label">{t("place.date")}</span>
+      <label className="ds-field" htmlFor={dateId}>
+        <span className="ds-field__label">{t("place.date")}</span>
       </label>
       <input
         id={dateId}
-        className="mm-input mm-input--date"
+        className="ds-control mm-input--date"
         type="date"
         value={visitedOn}
         max={localToday()}
@@ -143,13 +143,13 @@ function Editor({ placeId, note, onDone, draftKey: key }: Props & { draftKey: st
           setVisitedOn(e.target.value);
         }}
       />
-      <label className="mm-field" htmlFor={bodyId}>
-        <span className="mm-field__label">{t("place.note")}</span>
+      <label className="ds-field" htmlFor={bodyId}>
+        <span className="ds-field__label">{t("place.note")}</span>
       </label>
       <textarea
         ref={textarea}
         id={bodyId}
-        className="mm-input mm-editor__body"
+        className="ds-control ds-control--area mm-editor__body"
         rows={6}
         value={body}
         required
@@ -161,7 +161,7 @@ function Editor({ placeId, note, onDone, draftKey: key }: Props & { draftKey: st
         }}
       />
       {(tooLong || failed) && (
-        <p className="mm-error" role="alert" id={errorId}>
+        <p className="ds-field__error" role="alert" id={errorId}>
           {tooLong ? t("place.tooLong") : t("place.saveFailed")}
         </p>
       )}

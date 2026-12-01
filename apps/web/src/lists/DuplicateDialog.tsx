@@ -193,12 +193,12 @@ export function DuplicateDialog({ list, onClose }: { list: ListRow; onClose: () 
       }
     >
       <div className="mm-stack">
-        <label className="mm-field" htmlFor={nameId}>
-          <span className="mm-field__label">{t("lists.duplicate.name")}</span>
+        <label className="ds-field" htmlFor={nameId}>
+          <span className="ds-field__label">{t("lists.duplicate.name")}</span>
         </label>
         <input
           id={nameId}
-          className="mm-input"
+          className="ds-control"
           value={name}
           maxLength={LIMITS.listName}
           disabled={copying || kakao.kind === "done"}
@@ -228,12 +228,12 @@ export function DuplicateDialog({ list, onClose }: { list: ListRow; onClose: () 
           </div>
         )}
         {kakao.kind === "failed" && (
-          <p role="alert" className="mm-error">
+          <p role="alert" className="ds-field__error">
             {t(failedKey(kakao), { count: kakao.added ?? 0 })}
           </p>
         )}
         {failed && (
-          <p role="alert" className="mm-error">
+          <p role="alert" className="ds-field__error">
             {t("lists.duplicate.failed")}
           </p>
         )}

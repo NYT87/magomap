@@ -142,13 +142,13 @@ export function SearchBar() {
       </p>
       {showResults && (
         <div className="mm-search__results" id={resultsId}>
-          {search.mode === "local" && <p className="mm-note">{t("search.offline")}</p>}
-          {search.error === "rate_limited" && <p className="mm-note">{t("search.rateLimited")}</p>}
+          {search.mode === "local" && <p className="ds-alert">{t("search.offline")}</p>}
+          {search.error === "rate_limited" && <p className="ds-alert">{t("search.rateLimited")}</p>}
           {search.error === "search_unavailable" && (
-            <p className="mm-note">{t("search.unavailable")}</p>
+            <p className="ds-alert">{t("search.unavailable")}</p>
           )}
           {saveFailed && (
-            <p className="mm-error" role="alert">
+            <p className="ds-field__error" role="alert">
               {t("search.saveFailed")}
             </p>
           )}
@@ -170,7 +170,7 @@ export function SearchBar() {
                       <span className="mm-hit__title">{p.title}</span>
                       <span className="mm-muted">{p.roadAddress ?? p.address ?? ""}</span>
                     </button>
-                    <span className="mm-badge">{t("search.saved")}</span>
+                    <span className="ds-badge ds-badge--accent">{t("search.saved")}</span>
                   </li>
                 );
               }
@@ -190,7 +190,7 @@ export function SearchBar() {
                     </span>
                   </button>
                   {hit.savedPlaceId ? (
-                    <span className="mm-badge">{t("search.saved")}</span>
+                    <span className="ds-badge ds-badge--accent">{t("search.saved")}</span>
                   ) : (
                     <button
                       type="button"

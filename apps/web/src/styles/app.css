@@ -322,67 +322,16 @@ a {
   line-height: 1.5;
 }
 
-.mm-error {
-  color: var(--color-error);
-  font-size: var(--mm-text-md);
-}
-
-.mm-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
-
-.mm-field__label {
-  color: var(--color-text-secondary);
-  font-size: var(--mm-text-md);
-}
-
-.mm-input {
-  min-height: 44px;
-  width: 100%;
-  padding: 10px 12px;
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-input);
-  font: inherit;
-}
-
-.mm-input:focus-visible {
-  border-color: var(--color-pine);
-}
-
 /* Full width (the design system has no such button). */
 .mm-button--wide {
   width: 100%;
 }
 
-/* shortcut: @nyt87/ui 0.2.5 never wraps a button's label, so at twice the text size a long one is
-   cut off on a phone; remove this once the design system lets labels wrap (its next release). */
-.ds-btn {
-  white-space: normal;
-  line-height: 1.25;
-  text-align: center;
-  padding-block: var(--space-xs);
-}
-
 /* A checkbox with its label: the whole row is the target. */
+/* The delete-account checkbox: a 44px tap row, centred. */
 .mm-check {
-  display: flex;
   align-items: center;
-  gap: var(--space-sm);
   min-height: 44px;
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.mm-check input {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--color-pine);
 }
 
 /* ---------- Dialogs ---------- */
@@ -652,27 +601,16 @@ a {
   pointer-events: none;
 }
 
+/* Notes over the map float: a shadow, and they take taps (the notes area itself lets them through). */
+.mm-map-notes .ds-alert {
+  box-shadow: var(--shadow-md);
+  pointer-events: auto;
+}
+
 .mm-map-notes__live {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-}
-
-.mm-note {
-  padding: var(--space-sm) var(--space-md);
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-clay);
-  border-radius: var(--radius-button);
-  box-shadow: var(--shadow-md);
-  font-size: var(--mm-text-md);
-  line-height: 1.5;
-  pointer-events: auto;
-}
-
-.mm-panel .mm-note {
-  box-shadow: none;
 }
 
 .mm-list-overlay {
@@ -1206,18 +1144,8 @@ a {
   font-weight: 600;
 }
 
-.mm-badge {
-  flex: none;
-  padding: 2px 10px;
-  color: var(--color-pine);
-  background: color-mix(in srgb, var(--color-pine) 12%, transparent);
-  border-radius: var(--radius-pill);
-  font-size: var(--mm-text-xs);
-  font-weight: 600;
-}
-
 /* In the save menu, pine-deep: 4.5:1 or more on the badge's tint over a hovered row, in both themes. */
-.mm-map-menu__body .mm-badge {
+.mm-map-menu__body .ds-badge {
   color: var(--color-pine-deep);
 }
 
@@ -1422,11 +1350,6 @@ a {
   color: var(--color-error);
 }
 
-.mm-badge--quiet {
-  color: var(--color-text-secondary);
-  background: var(--color-bg);
-}
-
 .mm-editor {
   display: flex;
   flex-direction: column;
@@ -1612,7 +1535,7 @@ a {
   gap: var(--space-sm);
 }
 
-.mm-inline-form .mm-input {
+.mm-inline-form .ds-control {
   flex: 1;
 }
 

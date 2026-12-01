@@ -336,7 +336,7 @@ export function MapContextMenu({
     <p
       role="status"
       className={
-        !statusShown ? "mm-visually-hidden" : lookup.kind === "failed" ? "mm-note" : "mm-muted"
+        !statusShown ? "mm-visually-hidden" : lookup.kind === "failed" ? "ds-alert" : "mm-muted"
       }
     >
       {mounted ? status : ""}
@@ -380,7 +380,9 @@ export function MapContextMenu({
                   </span>
                   <span className="mm-map-menu__meta">
                     <span className="mm-map-menu__distance">{distance(row.distanceM)}</span>
-                    {saved && <span className="mm-badge">{t("map.save.saved")}</span>}
+                    {saved && (
+                      <span className="ds-badge ds-badge--accent">{t("map.save.saved")}</span>
+                    )}
                   </span>
                 </button>
               </li>
@@ -411,9 +413,11 @@ export function MapContextMenu({
           <span className="mm-visually-hidden">{t("map.save.backToSearch")}</span>
         </button>
         <span className="mm-hit__title">{chosen.result.title}</span>
-        {chosenState?.saved && <span className="mm-badge">{t("map.save.saved")}</span>}
+        {chosenState?.saved && (
+          <span className="ds-badge ds-badge--accent">{t("map.save.saved")}</span>
+        )}
       </div>
-      <p id={chooseId} className="mm-field__label">
+      <p id={chooseId} className="ds-field__label">
         {t("map.save.chooseList")}
       </p>
       <ul className="mm-map-menu__list mm-map-menu__list--mine" aria-labelledby={chooseId}>
@@ -430,7 +434,9 @@ export function MapContextMenu({
                 <span className="mm-map-menu__text">
                   <span className="mm-map-menu__name">{list.name}</span>
                 </span>
-                {inIt && <span className="mm-badge">{t("map.save.alreadyIn")}</span>}
+                {inIt && (
+                  <span className="ds-badge ds-badge--accent">{t("map.save.alreadyIn")}</span>
+                )}
               </button>
             </li>
           );
@@ -459,12 +465,12 @@ export function MapContextMenu({
             if (newName) void save({ newListName: newName });
           }}
         >
-          <label className="mm-field" htmlFor={nameId}>
-            <span className="mm-field__label">{t("map.save.newListName")}</span>
+          <label className="ds-field" htmlFor={nameId}>
+            <span className="ds-field__label">{t("map.save.newListName")}</span>
           </label>
           <input
             id={nameId}
-            className="mm-input"
+            className="ds-control"
             value={name}
             ref={nameField}
             maxLength={100}
@@ -482,7 +488,7 @@ export function MapContextMenu({
       )}
       {kakaoLists.length > 0 && (
         <div className="mm-map-menu__kakao">
-          <p id={kakaoId} className="mm-field__label">
+          <p id={kakaoId} className="ds-field__label">
             {t("map.save.kakaoLists")}
           </p>
           <ul className="mm-map-menu__list mm-map-menu__list--kakao" aria-labelledby={kakaoId}>
@@ -499,7 +505,9 @@ export function MapContextMenu({
                     <span className="mm-map-menu__text">
                       <span className="mm-map-menu__name">{list.name}</span>
                     </span>
-                    {inIt && <span className="mm-badge">{t("map.save.alreadyIn")}</span>}
+                    {inIt && (
+                      <span className="ds-badge ds-badge--accent">{t("map.save.alreadyIn")}</span>
+                    )}
                   </button>
                 </li>
               );
@@ -529,7 +537,7 @@ export function MapContextMenu({
         </p>
       )}
       {failed && (
-        <p className="mm-error" role="alert">
+        <p className="ds-field__error" role="alert">
           {t("map.save.saveFailed")}
         </p>
       )}

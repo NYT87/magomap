@@ -73,7 +73,7 @@ export function AboutSection({ children }: { children?: ReactNode }) {
           </dl>
         )}
         {server.state === "offline" && <p className="mm-muted">{t("about.offline")}</p>}
-        {note && <p className="mm-note">{note}</p>}
+        {note && <p className="ds-alert">{note}</p>}
       </div>
       {waiting && (
         <button

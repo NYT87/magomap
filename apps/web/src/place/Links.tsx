@@ -49,12 +49,12 @@ function LinkForm({
         void save();
       }}
     >
-      <label className="mm-field" htmlFor={urlId}>
-        <span className="mm-field__label">{t("place.url")}</span>
+      <label className="ds-field" htmlFor={urlId}>
+        <span className="ds-field__label">{t("place.url")}</span>
       </label>
       <input
         id={urlId}
-        className="mm-input"
+        className="ds-control"
         type="url"
         inputMode="url"
         autoComplete="off"
@@ -66,16 +66,16 @@ function LinkForm({
         }}
       />
       {bad && (
-        <p className="mm-error" role="alert">
+        <p className="ds-field__error" role="alert">
           {t("place.badUrl")}
         </p>
       )}
-      <label className="mm-field" htmlFor={titleId}>
-        <span className="mm-field__label">{t("place.linkTitle")}</span>
+      <label className="ds-field" htmlFor={titleId}>
+        <span className="ds-field__label">{t("place.linkTitle")}</span>
       </label>
       <input
         id={titleId}
-        className="mm-input"
+        className="ds-control"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />

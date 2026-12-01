@@ -202,7 +202,7 @@ export function Memberships({ placeId }: { placeId: string }) {
             </label>
             <input
               id={nameId}
-              className="mm-input"
+              className="ds-control"
               value={newName}
               placeholder={t("place.newListName")}
               onChange={(e) => setNewName(e.target.value)}

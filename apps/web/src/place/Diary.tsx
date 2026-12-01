@@ -58,7 +58,7 @@ function Entry({
             {formatDate(visitMoment(note.visitedOn))}
           </time>
         ) : imported ? (
-          <span className="mm-badge mm-badge--quiet">{t("place.fromKakaoList")}</span>
+          <span className="ds-badge">{t("place.fromKakaoList")}</span>
         ) : (
           <span className="mm-entry__date">{t("place.noDate")}</span>
         )}

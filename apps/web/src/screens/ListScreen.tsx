@@ -44,7 +44,7 @@ export function ListScreen({ id }: { id: string }) {
           <p className="mm-muted">{t("picker.by", { name: list.ownerName })}</p>
         )}
         {list && !own && (
-          <p className="mm-note">{t(meta?.addable ? "lists.readOnlyOwn" : "lists.readOnly")}</p>
+          <p className="ds-alert">{t(meta?.addable ? "lists.readOnlyOwn" : "lists.readOnly")}</p>
         )}
         {list && (
           <div className="mm-place__actions">

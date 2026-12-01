@@ -80,7 +80,7 @@ export function ColorPicker({
         {busy ? t("place.color.saving") : ""}
       </p>
       {error && (
-        <p role="alert" className="mm-error">
+        <p role="alert" className="ds-field__error">
           {t(errorKey(error))}
         </p>
       )}

@@ -27,19 +27,19 @@ export function ListForm({
         if (name.trim()) onSubmit({ name: name.trim(), color });
       }}
     >
-      <label className="mm-field" htmlFor={nameId}>
-        <span className="mm-field__label">{t("lists.name")}</span>
+      <label className="ds-field" htmlFor={nameId}>
+        <span className="ds-field__label">{t("lists.name")}</span>
       </label>
       <input
         id={nameId}
-        className="mm-input"
+        className="ds-control"
         value={name}
         maxLength={LIMITS.listName}
         required
         onChange={(e) => setName(e.target.value)}
       />
       <fieldset className="mm-colors">
-        <legend className="mm-field__label">{t("lists.color")}</legend>
+        <legend className="ds-field__label">{t("lists.color")}</legend>
         {LIST_COLORS.map((c) => (
           <label key={c.key} className="mm-color">
             <input

@@ -107,7 +107,7 @@ export function KakaoNoteEditor({
       <textarea
         id={boxId}
         ref={box}
-        className="mm-input mm-note-editor__box"
+        className="ds-control ds-control--area mm-note-editor__box"
         rows={4}
         maxLength={LIMITS.importText}
         value={text}
@@ -178,7 +178,7 @@ export function KakaoNoteEditor({
         {busy ? t("place.kakaoNoteEdit.saving") : ""}
       </p>
       {error && (
-        <p id={errorId} role="alert" className="mm-error">
+        <p id={errorId} role="alert" className="ds-field__error">
           {t(errorKey(error))}
         </p>
       )}
