@@ -44,14 +44,14 @@ const NAV = [
 function Nav({ current }: { current: string }) {
   const { t } = useTranslation();
   return (
-    <nav className="mm-nav" aria-label={t("nav.menu")}>
+    <nav className="ds-tabbar mm-nav" aria-label={t("nav.menu")}>
       {NAV.map(({ href, key, icon }) => {
         const active = href === "/" ? current === "/" : current.startsWith(href);
         return (
           <Link
             key={href}
             href={href}
-            className="mm-nav__item"
+            className="ds-tabbar__item mm-nav__item"
             aria-current={active ? "page" : undefined}
           >
             <Icon name={icon} size={22} strokeWidth={1.75} />

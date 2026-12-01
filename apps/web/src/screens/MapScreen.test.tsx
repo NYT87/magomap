@@ -50,7 +50,7 @@ describe("MapScreen", () => {
     await i18n.changeLanguage("en");
     const { container } = renderAt(390);
     const button = screen.getByRole("button", { name: "Places here" });
-    expect(button).toHaveClass("mm-fab");
+    expect(button).toHaveClass("ds-btn--floating");
     expect(container.querySelector(".mm-map-tools")).toContainElement(button);
     await userEvent.click(button);
     expect(saveHere).toHaveBeenCalledOnce();

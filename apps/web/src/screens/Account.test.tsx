@@ -306,7 +306,7 @@ describe("Account", () => {
     renderAccount();
     const edit = screen.getByRole("button", { name: "Edit name" });
     expect(edit.textContent?.trim()).toBe("");
-    expect(edit.closest("dd")).toBe(detail("Name in magomap"));
+    expect(edit.closest(".ds-details__row")).toBe(detail("Name in magomap").parentElement);
   });
 
   it("shows every account action as an outlined button", async () => {

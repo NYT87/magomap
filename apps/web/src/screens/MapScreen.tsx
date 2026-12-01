@@ -58,22 +58,34 @@ export function MapScreen() {
             </div>
             <div className="mm-map-tools">
               <SyncIndicator compact />
-              <button type="button" className="mm-fab" onClick={() => navigate("/lists")}>
+              <button
+                type="button"
+                className="ds-btn ds-btn--floating ds-btn--icon-only ds-btn--lg"
+                onClick={() => navigate("/lists")}
+              >
                 <Icon name="layers" size={22} strokeWidth={1.75} />
                 <span className="mm-visually-hidden">{t("map.layers")}</span>
               </button>
-              <button type="button" className="mm-fab" onClick={locate}>
+              <button
+                type="button"
+                className="ds-btn ds-btn--floating ds-btn--icon-only ds-btn--lg"
+                onClick={locate}
+              >
                 <Icon name="locate-fixed" size={22} strokeWidth={1.75} />
                 <span className="mm-visually-hidden">{t("map.myLocation")}</span>
               </button>
               {/* Without a long-press: the save menu at the map's centre. */}
-              <button type="button" className="mm-fab" onClick={() => saveHere.current?.()}>
+              <button
+                type="button"
+                className="ds-btn ds-btn--floating ds-btn--icon-only ds-btn--lg"
+                onClick={() => saveHere.current?.()}
+              >
                 <Icon name="map-pin-plus" size={22} strokeWidth={1.75} />
                 <span className="mm-visually-hidden">{t("map.save.title")}</span>
               </button>
               <button
                 type="button"
-                className="mm-fab"
+                className="ds-btn ds-btn--floating ds-btn--icon-only ds-btn--lg"
                 aria-pressed={asList}
                 onClick={() => setAsList((v) => !v)}
               >
@@ -108,7 +120,11 @@ export function MapScreen() {
       {layout === "phone" && placeRoute && !placeRoute.details && <PlacePeek id={placeRoute.id} />}
       {layout === "desktop" && (
         <div className="mm-map-tools">
-          <button type="button" className="mm-fab" onClick={locate}>
+          <button
+            type="button"
+            className="ds-btn ds-btn--floating ds-btn--icon-only ds-btn--lg"
+            onClick={locate}
+          >
             <Icon name="locate-fixed" size={22} strokeWidth={1.75} />
             <span className="mm-visually-hidden">{t("map.myLocation")}</span>
           </button>

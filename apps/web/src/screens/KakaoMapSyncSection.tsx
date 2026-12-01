@@ -320,7 +320,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
               : t("kakaoMap.running", { current: active.current, total: active.total })}
           </p>
           <progress
-            className="mm-progress"
+            className="ds-progress"
             max={Math.max(active.total, 1)}
             value={active.total === 0 ? undefined : active.current}
             aria-label={t("kakaoMap.title")}

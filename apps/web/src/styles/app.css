@@ -161,25 +161,19 @@ a {
 
 /* Nav: tabs in the panel, a bottom bar on the phone map. */
 .mm-nav {
-  display: flex;
   gap: var(--space-xs);
 }
 
+/* px, not the system's rem: the tabs must not grow with the device's text size (see tokens.css). */
 .mm-nav__item {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 2px;
   min-height: 56px;
-  color: var(--color-text-secondary);
+  padding: 4px;
   font-size: var(--mm-text-xs);
   font-weight: 500;
   /* Manrope's own line height is tall: at twice the text size the bar would grow into the
      96px the place card and map caption leave for it. */
   line-height: 1.2;
-  text-decoration: none;
   border-radius: var(--radius-button);
 }
 
@@ -189,6 +183,8 @@ a {
 
 .mm-panel .mm-nav {
   padding: 0 var(--space-lg);
+  background: none;
+  border-top: 0;
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -538,20 +534,7 @@ a {
   right: var(--space-md);
 }
 
-.mm-fab {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-button);
-  box-shadow: var(--shadow-md);
-  cursor: pointer;
-}
-
-.mm-fab[aria-pressed="true"] {
+.ds-btn--floating[aria-pressed="true"] {
   color: var(--color-pine);
   border-color: var(--color-pine);
 }
@@ -911,23 +894,12 @@ a {
   top: calc(env(safe-area-inset-top) + var(--space-md));
   left: 50%;
   z-index: 1100;
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
   width: max-content;
   max-width: calc(100vw - 2 * var(--space-md));
-  min-height: 56px;
-  padding: var(--space-xs) var(--space-md);
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-md);
   transform: translateX(-50%);
 }
 
-.mm-save-confirmation__text {
-  margin: 0;
+.mm-save-confirmation .ds-toast__text {
   min-width: 0;
   font-size: var(--mm-text-md);
   overflow-wrap: break-word;
@@ -941,47 +913,8 @@ a {
   gap: var(--space-sm);
 }
 
-.mm-search__box {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-  min-height: 48px;
-  padding: 0 var(--space-xs) 0 var(--space-md);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-button);
-}
-
-.mm-map-top .mm-search__box {
+.mm-map-top .mm-search__box .ds-control {
   box-shadow: var(--shadow-md);
-}
-
-.mm-search__box:focus-within {
-  border-color: var(--color-pine);
-}
-
-.mm-search__icon {
-  flex: none;
-  color: var(--color-text-secondary);
-}
-
-.mm-search__input {
-  flex: 1;
-  min-width: 0;
-  min-height: 44px;
-  padding: 0 var(--space-xs);
-  color: var(--color-text);
-  background: transparent;
-  border: 0;
-  font: inherit;
-}
-
-.mm-search__input:focus-visible {
-  outline: none;
-}
-
-.mm-search__input::-webkit-search-cancel-button {
-  display: none;
 }
 
 .mm-search__results {
@@ -1439,12 +1372,6 @@ a {
   margin-bottom: var(--space-xs);
 }
 
-.mm-progress {
-  width: 100%;
-  height: 8px;
-  accent-color: var(--color-pine);
-}
-
 /* ---------- Sync status ---------- */
 
 .mm-sync {
@@ -1663,57 +1590,25 @@ a {
 }
 
 .mm-update {
-  display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs);
   max-width: 100%;
-  padding: 2px 4px 2px 12px;
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 1px solid var(--color-pine);
-  border-radius: var(--radius-card);
   font-size: var(--mm-text-md);
+}
+
+.mm-update .ds-toast__text {
+  flex: 1 1 auto;
+  min-width: 8em;
+  font-size: inherit;
 }
 
 /* On the phone map the banner sits in the notes stack; the stack itself ignores touches. */
 .mm-map-notes .mm-update {
   pointer-events: auto;
-  box-shadow: var(--shadow-md);
 }
 
 /* On phone pages it is a strip under the header. */
 .mm-page__notice .mm-update {
   margin: var(--space-sm) var(--space-md) 0;
-}
-
-.mm-update__icon {
-  flex: none;
-  color: var(--color-pine);
-}
-
-.mm-update__text {
-  flex: 1 1 auto;
-  min-width: 8em;
-}
-
-.mm-update__button {
-  flex: none;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 10px;
-  color: var(--color-pine);
-  background: none;
-  border: 0;
-  border-radius: var(--radius-pill);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.mm-update__button--quiet {
-  color: var(--color-text-secondary);
-  font-weight: 500;
 }
 
 .mm-about__update {
@@ -1880,31 +1775,6 @@ a {
    own height (PlacePeek), so it stays clear at any text size. */
 .mm-shell--phone:has(.mm-place-peek) .mm-floating-card {
   bottom: calc(96px + var(--mm-peek-height, 136px) + var(--space-sm) + env(safe-area-inset-bottom));
-}
-
-/* Account: who she is, each as a label with its value under it, across the whole card (her name
-   with its edit icon at the right, her Kakao login). */
-.mm-details {
-  display: grid;
-  grid-template-columns: 1fr;
-  row-gap: 2px;
-  margin: 0;
-}
-.mm-details dd + dt {
-  margin-top: var(--space-md);
-}
-.mm-details dt {
-  color: var(--color-text-secondary);
-  font-size: var(--mm-text-sm);
-}
-.mm-details dd {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 /* On a place, each list takes its whole row: its name, then its icons at the end. */

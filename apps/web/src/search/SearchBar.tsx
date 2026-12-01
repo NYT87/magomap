@@ -97,14 +97,14 @@ export function SearchBar() {
   const showResults = q.trim().length > 0;
   return (
     <search className="mm-search">
-      <div className="mm-search__box">
-        <Icon name="search" size={20} strokeWidth={1.75} className="mm-search__icon" />
+      <div className="ds-search mm-search__box">
+        <Icon name="search" size={20} strokeWidth={1.75} className="ds-search__icon" />
         <label htmlFor={SEARCH_INPUT_ID} className="mm-visually-hidden">
           {t("search.label")}
         </label>
         <input
           id={SEARCH_INPUT_ID}
-          className="mm-search__input"
+          className="ds-control"
           type="search"
           enterKeyHint="search"
           autoComplete="off"
@@ -117,11 +117,7 @@ export function SearchBar() {
           }}
         />
         {q && (
-          <button
-            type="button"
-            className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
-            onClick={() => setQ("")}
-          >
+          <button type="button" className="ds-search__clear" onClick={() => setQ("")}>
             <Icon name="x" size={18} strokeWidth={1.75} />
             <span className="mm-visually-hidden">{t("search.clear")}</span>
           </button>

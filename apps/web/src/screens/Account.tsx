@@ -254,31 +254,33 @@ export function Account({ me }: { me: Me }) {
           </form>
         ) : (
           // Who she is, as the extension's account page says it: her name and her Kakao login.
-          <dl className="mm-details">
-            <dt>{t("account.nameShort")}</dt>
-            <dd>
-              <span>{me.displayName || "-"}</span>
-              <button
-                ref={editNameButton}
-                type="button"
-                className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
-                aria-label={t("account.editName")}
-                title={t("account.editName")}
-                disabled={!online}
-                onClick={() => {
-                  setNameDraft(me.displayName ?? "");
-                  setNameError(false);
-                  setEditingName(true);
-                }}
-              >
-                <Icon name="pencil" size={18} strokeWidth={1.75} />
-              </button>
-            </dd>
+          <dl className="ds-details">
+            <div className="ds-details__row">
+              <dt>{t("account.nameShort")}</dt>
+              <dd>{me.displayName || "-"}</dd>
+              <div className="ds-details__action">
+                <button
+                  ref={editNameButton}
+                  type="button"
+                  className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
+                  aria-label={t("account.editName")}
+                  title={t("account.editName")}
+                  disabled={!online}
+                  onClick={() => {
+                    setNameDraft(me.displayName ?? "");
+                    setNameError(false);
+                    setEditingName(true);
+                  }}
+                >
+                  <Icon name="pencil" size={18} strokeWidth={1.75} />
+                </button>
+              </div>
+            </div>
             {kakaoTail && (
-              <>
+              <div className="ds-details__row">
                 <dt>{t("account.kakaoAccount")}</dt>
                 <dd>{t("account.kakaoEnding", { tail: kakaoTail })}</dd>
-              </>
+              </div>
             )}
           </dl>
         )}

@@ -100,8 +100,8 @@ export function SaveConfirmation({
     ? t("map.save.savedTo", { list: saved.listName })
     : t("map.save.savedNoList");
   return createPortal(
-    <div ref={ref} className="mm-save-confirmation">
-      <p role="status" className="mm-save-confirmation__text">
+    <div ref={ref} className="ds-toast mm-save-confirmation">
+      <p role="status" className="ds-toast__text">
         {failed ? t("map.save.undoFailed") : text}
       </p>
       {saved.changed && (
