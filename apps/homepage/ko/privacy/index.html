@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-accent="pine">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -17,19 +17,38 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="%SITE_URL%/type-1200x630.png" />
     <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/menu.ts"></script>
   </head>
   <body>
-    <header class="wrap top">
-      <a class="mark" href="/magomap/ko/"><img src="/magomap/favicon.svg" alt="" width="28" height="28" />magomap</a>
-      <nav aria-label="소개">
-        <a href="/magomap/ko/">소개</a>
-        <a href="/magomap/ko/get-started/">시작하기</a>
-        <a href="/magomap/ko/privacy/" aria-current="page">개인정보</a>
-        <a href="/magomap/privacy/" hreflang="en" lang="en">English</a>
+    <a class="ds-skip" href="#main">본문으로 건너뛰기</a>
+    <header class="ds-header">
+      <div class="ds-container ds-header__bar">
+        <a class="ds-brand" href="/magomap/ko/">
+          <span class="ds-brand__mark" aria-hidden="true"><img src="/magomap/favicon.svg" alt="" width="28" height="28" /></span>
+          <span class="ds-brand__name">magomap</span>
+        </a>
+        <nav class="ds-header__nav" aria-label="소개">
+          <a class="ds-header__link" href="/magomap/ko/">소개</a>
+          <a class="ds-header__link" href="/magomap/ko/get-started/">시작하기</a>
+          <a class="ds-header__link" href="/magomap/ko/privacy/" aria-current="page">개인정보</a>
+          <a class="ds-header__link" href="/magomap/privacy/" hreflang="en" lang="en">English</a>
+        </nav>
+        <div class="ds-header__actions">
+          <a class="ds-btn ds-btn--primary ds-btn--sm" data-app-link href="%APP_URL%">magomap 열기</a>
+          <button class="ds-header__menu" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="메뉴 열기" data-label-open="메뉴 열기" data-label-close="메뉴 닫기"><span class="ds-header__burger" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <nav id="site-menu" class="ds-header__panel" aria-label="소개" hidden>
+        <div class="ds-container">
+            <a class="ds-header__link" href="/magomap/ko/">소개</a>
+            <a class="ds-header__link" href="/magomap/ko/get-started/">시작하기</a>
+            <a class="ds-header__link" href="/magomap/ko/privacy/" aria-current="page">개인정보</a>
+            <a class="ds-header__link" href="/magomap/privacy/" hreflang="en" lang="en">English</a>
+        </div>
       </nav>
     </header>
-    <main class="wrap">
-      <div class="page">
+    <main id="main" class="ds-container">
+      <div class="ds-prose">
         <h1>개인정보</h1>
         <p class="lead">magomap은 지도를 쓰는 데 필요한 것만 저장해요.</p>
         <h2>저장하는 것</h2>
@@ -45,10 +64,16 @@
         <p>이 소개 페이지에는 추적, 분석 도구, 쿠키가 없어요.</p>
       </div>
     </main>
-    <footer>
-      <div class="wrap">
-        <p class="footer-line">magomap은 개인이 만든 독립 프로젝트예요. 카카오와는 관련이 없어요.</p>
-        <p class="footer-line"><a href="https://github.com/NYT87/magomap">코드는 GitHub에 있어요.</a></p>
+    <footer class="ds-footer">
+      <div class="ds-container">
+        <div class="ds-footer__top">
+          <div class="ds-footer__brand"><a class="ds-brand" href="/magomap/ko/"><span class="ds-brand__name">magomap</span></a></div>
+        </div>
+        <div class="ds-footer__bottom">
+          <p class="ds-footer__credit">&copy; 2026 magomap. <a class="ds-footer__link ds-footer__link--inline" href="https://nyt87.github.io/" target="_blank" rel="noopener noreferrer">nyt87</a>이 <span role="img" aria-label="사랑" class="ds-footer__heart">&#10084;</span>을 담아 만들었어요.</p>
+          <p class="ds-footer__note">magomap은 개인이 만든 독립 프로젝트예요. 카카오와는 관련이 없어요.</p>
+          <p class="ds-footer__note"><a class="ds-footer__link ds-footer__link--inline" href="https://github.com/NYT87/magomap">코드는 GitHub에 있어요.</a></p>
+        </div>
       </div>
     </footer>
   </body>

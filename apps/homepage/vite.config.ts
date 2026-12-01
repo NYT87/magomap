@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import { defineTheme } from "@nyt87/tokens/theme";
 import { defineConfig, type Plugin } from "vite";
 import { appUrlOf } from "./scripts/check-pages";
 
@@ -6,10 +7,23 @@ import { appUrlOf } from "./scripts/check-pages";
 const APP_URL = appUrlOf(process.env.APP_URL);
 const SITE_URL = (process.env.SITE_URL || "https://nyt87.github.io/magomap").replace(/\/$/, "");
 
+// magomap's pine as the accent (<html data-accent="pine">); the build fails below WCAG contrast.
+const pine = defineTheme({
+  name: "pine",
+  light: { accent: "#1f6f5c", "on-accent": "#ffffff", "accent-ink": "#1f6f5c", ring: "#1f6f5c" },
+  dark: { accent: "#6fc2a8", "on-accent": "#141816", "accent-ink": "#6fc2a8", ring: "#6fc2a8" },
+});
+if (pine.failures.length > 0) {
+  throw new Error(`pine theme contrast: ${JSON.stringify(pine.failures)}`);
+}
+
 const inject = (): Plugin => ({
   name: "magomap-urls",
   transformIndexHtml: (html) =>
-    html.replaceAll("%APP_URL%", APP_URL).replaceAll("%SITE_URL%", SITE_URL),
+    html
+      .replaceAll("%APP_URL%", APP_URL)
+      .replaceAll("%SITE_URL%", SITE_URL)
+      .replace("</head>", `<style>${pine.css}</style>\n  </head>`),
 });
 
 // English is the default at the root; Korean lives under ko/.
