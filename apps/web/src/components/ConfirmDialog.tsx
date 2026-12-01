@@ -13,7 +13,11 @@ interface Props {
   stackActions?: boolean;
 }
 
-/** A small modal confirmation: focus moves in, Esc cancels, focus returns on close. */
+/**
+ * A small modal confirmation, as the design system's modal: a native <dialog> opened with
+ * showModal() (above everything, with its backdrop). Focus moves in, Esc cancels, focus returns
+ * on close.
+ */
 export function ConfirmDialog({
   title,
   children,
@@ -24,13 +28,14 @@ export function ConfirmDialog({
 }: Props) {
   const titleId = useId();
   const bodyId = useId();
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLDialogElement>(null);
   useInertBackground();
   // The latest onCancel, without re-running the focus effect when a parent re-renders.
   const cancel = useRef(onCancel);
   cancel.current = onCancel;
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
+    ref.current?.showModal();
     ref.current?.querySelector<HTMLElement>("input, button")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") cancel.current();
@@ -41,47 +46,30 @@ export function ConfirmDialog({
       before?.focus();
     };
   }, []);
-  const content = (
-    <>
-      <h2 id={titleId} className="mm-dialog__title">
-        {title}
-      </h2>
-      <div className="mm-dialog__body" id={bodyId}>
-        {children}
-      </div>
-      {actions && (
-        <div className={`mm-dialog__actions${stackActions ? " mm-dialog__actions--stack" : ""}`}>
-          {actions}
-        </div>
-      )}
-    </>
-  );
   return createPortal(
-    <div className="mm-scrim">
-      {role === "dialog" ? (
-        <div
-          ref={ref}
-          className="mm-dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={titleId}
-          aria-describedby={bodyId}
-        >
-          {content}
+    <dialog
+      ref={ref}
+      className="ds-modal ds-modal--sm mm-dialog"
+      role={role === "alertdialog" ? "alertdialog" : undefined}
+      aria-labelledby={titleId}
+      aria-describedby={bodyId}
+      // Esc is handled above, so the parent decides; the dialog must not close itself.
+      onCancel={(e) => e.preventDefault()}
+    >
+      <div className="ds-modal__panel">
+        <h2 id={titleId} className="ds-modal__title">
+          {title}
+        </h2>
+        <div className="ds-modal__body mm-dialog__body" id={bodyId}>
+          {children}
         </div>
-      ) : (
-        <div
-          ref={ref}
-          className="mm-dialog"
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby={titleId}
-          aria-describedby={bodyId}
-        >
-          {content}
-        </div>
-      )}
-    </div>,
+        {actions && (
+          <div className={`ds-modal__foot${stackActions ? " mm-dialog__actions--stack" : ""}`}>
+            {actions}
+          </div>
+        )}
+      </div>
+    </dialog>,
     document.body,
   );
 }

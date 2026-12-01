@@ -336,51 +336,18 @@ a {
 
 /* ---------- Dialogs ---------- */
 
-.mm-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 1100;
-  display: grid;
-  place-items: end center;
-  padding: var(--space-md);
-  background: var(--color-scrim);
-}
-
-@media (min-width: 768px) {
-  .mm-scrim {
-    place-items: center;
-  }
-}
-
-.mm-dialog {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  width: min(440px, 100%);
-  padding: var(--space-lg);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-modal);
-  box-shadow: var(--shadow-md);
-}
-
-.mm-dialog__title {
-  font-size: var(--mm-text-2xl);
-  font-weight: 600;
-  line-height: 1.35;
-}
-
 .mm-dialog__body {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
 }
 
-.mm-dialog__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-sm);
+/* Dialogs (ConfirmDialog) are the design system's modal. On phones they sit near the bottom, in
+   thumb reach, rather than in the middle. */
+@media (max-width: 767px) {
+  .mm-dialog {
+    margin-block: auto var(--space-md);
+  }
 }
 
 /* Three actions, or long ones, stack full width on phones; the primary stays last (bottom). */
@@ -815,58 +782,6 @@ a {
 
 /* ---------- Sheet ---------- */
 
-.mm-sheet-host {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-.mm-sheet-scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--color-scrim);
-  border: 0;
-}
-
-.mm-sheet {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  max-height: 85dvh;
-  background: var(--color-bg);
-  border-radius: var(--radius-modal) var(--radius-modal) 0 0;
-  box-shadow: var(--shadow-md);
-  animation: mm-sheet-in 180ms ease-out;
-}
-
-@keyframes mm-sheet-in {
-  from {
-    transform: translateY(24px);
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mm-sheet {
-    animation: none;
-  }
-}
-
-.mm-sheet__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--space-sm) var(--space-sm) 0 var(--space-md);
-}
-
-.mm-sheet__body {
-  overflow-y: auto;
-  padding: var(--space-sm) var(--space-md) calc(var(--space-lg) + env(safe-area-inset-bottom));
-}
-
 /* ---------- Save a place from the map ---------- */
 
 /* Desktop: a popover at the right-clicked spot (phones use the sheet). */
@@ -887,10 +802,6 @@ a {
 
 /* Focus lands on the sheet or popover itself only to start from: no ring around all of it. */
 .mm-map-menu--popover:focus-visible,
-.mm-sheet:focus-visible {
-  outline: none;
-}
-
 .mm-map-menu__head {
   display: flex;
   align-items: center;
