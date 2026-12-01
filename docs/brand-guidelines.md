@@ -1,7 +1,9 @@
 # Brand Guidelines v1.0
 
-> Last updated: 2026-11-19
+> Last updated: 2026-12-01
 > Status: Draft. Every choice here is the designer's call, open to the owner's correction.
+
+> **Since 2026-12-01 magomap is built on the nyt87 design system** ([NYT87/design-system](https://github.com/NYT87/design-system), its `DESIGN.md`). Surfaces, text and status colours, spacing, radii and type come from `@nyt87/tokens`, and components from `@nyt87/ui`. magomap keeps its own **Pine accent** (light #1F6F5C, dark #6FC2A8), the **map marker presets** and Clay for previous locations; Korean text uses **Pretendard**. Where this document disagrees with the system on those shared parts, the system wins.
 
 ## Quick Reference
 
@@ -9,7 +11,7 @@
 |---------|-------|
 | Primary Color | #1F6F5C |
 | Secondary Color | #B4552A |
-| Primary Font | Pretendard |
+| Primary Font | Manrope (body), Space Grotesk (headings), Pretendard (Korean) |
 | Voice | Warm, Calm, Personal |
 
 **The idea in one line:** magomap is your own map, shaped by you. It is named after **Mago Halmi (마고할미)**, the giant creation goddess of Korean mythology who sculpted the mountains, rivers and islands. In magomap, each person shapes their own personal geography: the places they keep, and what they remember about them.
@@ -95,15 +97,16 @@ These contrast ratios are measured:
 
 ### Font Stack
 
+From `@nyt87/tokens`. The brand faces have no Hangul, so Korean text falls through to Pretendard:
+
 ```css
---font-heading: 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
---font-body: 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
---font-display: 'Gowun Batang', 'Nanum Myeongjo', serif; /* homepage titles and the wordmark only */
---font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+--font-heading: 'Space Grotesk Variable', 'Space Grotesk', 'Pretendard Variable', Pretendard, ui-sans-serif, system-ui, sans-serif;
+--font-sans: 'Manrope Variable', 'Manrope', 'Pretendard Variable', Pretendard, ui-sans-serif, system-ui, sans-serif;
+--font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
 ```
 
-- **Pretendard** handles Korean and Latin evenly, is open-source (SIL OFL), and stays readable at small sizes. The app self-hosts it from the `pretendard` npm package, so offline use works.
-- **Gowun Batang** (Google Fonts, SIL OFL) adds a quiet, storybook feel. It is used on the homepage and in the wordmark only, **never inside the app UI**.
+- All three faces and **Pretendard** are self-hosted from npm packages (`@fontsource-variable/*`, `pretendard`), so offline use works.
+- Gowun Batang is no longer used.
 
 ### Type Scale
 

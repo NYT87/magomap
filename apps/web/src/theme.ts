@@ -2,11 +2,11 @@ export type ThemeChoice = "system" | "light" | "dark";
 
 const KEY = "mm.theme";
 const DARK_QUERY = "(prefers-color-scheme: dark)";
-// The browser bar colours. Dark is --dark-color-bg in styles/tokens.css and is repeated in the
-// inline script in index.html (it runs before any CSS): keep the three in step.
-// theme.test.ts fails if this one drifts from tokens.css.
+// The browser bar colours. Dark is the design system's dark --bg (@nyt87/tokens) and is repeated in
+// the inline script in index.html (it runs before any CSS): keep the three in step.
+// theme.test.ts fails if this one drifts from the tokens.
 export const LIGHT_BAR = "#1F6F5C";
-export const DARK_BAR = "#141816";
+export const DARK_BAR = "#0e1216";
 
 const isChoice = (v: unknown): v is ThemeChoice => v === "system" || v === "light" || v === "dark";
 

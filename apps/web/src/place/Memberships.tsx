@@ -1,5 +1,5 @@
 import { Palette, Pencil, Plus, X } from "lucide-react";
-import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentDb } from "../data/db";
 import { kakaoListsFor, sectionOf, useLibrary, usePlaceMemberships } from "../data/queries";
@@ -254,7 +254,6 @@ export function Memberships({ placeId }: { placeId: string }) {
                     <figure
                       className="mm-kakao-note"
                       aria-label={`${t("place.kakaoNote")}: ${list.name}`}
-                      style={{ "--note-color": color } as CSSProperties}
                     >
                       <p className="mm-kakao-note__text">{note}</p>
                       {/* Only the list's owner can change its note; a list she follows says nothing. */}

@@ -1,5 +1,8 @@
+import "@nyt87/tokens/tokens.css";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/manrope";
+// Korean: the brand faces have no Hangul, so the token stacks fall through to Pretendard.
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
-import "@fontsource/gowun-batang/latin-700.css";
 import "./styles/tokens.css";
 import "./styles/app.css";
 import "./i18n";

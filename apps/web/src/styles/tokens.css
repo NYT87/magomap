@@ -1,54 +1,52 @@
-/* === PRIMITIVES === */
+/* magomap on the nyt87 design system. The colours, fonts, spacing, radii and shadows come from
+   @nyt87/tokens (imported first in main.tsx), with magomap's pine as the accent (vite.config.ts).
+   The app's own names below are aliases onto them, so its styles follow the system in light and
+   dark; screens move to the system's ds-* components one at a time. */
 :root {
-  --primitive-color-primary-50: #e9f1ef;
-  --primitive-color-primary-100: #d2e2de;
-  --primitive-color-primary-200: #a5c5be;
-  --primitive-color-primary-300: #79a99d;
-  --primitive-color-primary-400: #4c8c7d;
-  --primitive-color-primary-500: #1f6f5c;
-  --primitive-color-primary-600: #1a5e4e;
-  --primitive-color-primary-700: #164e40;
-  --primitive-color-primary-800: #113d33;
-  --primitive-color-primary-900: #0c2c25;
-  --primitive-color-secondary-50: #f8eeea;
-  --primitive-color-secondary-100: #f0ddd4;
-  --primitive-color-secondary-200: #e1bbaa;
-  --primitive-color-secondary-300: #d2997f;
-  --primitive-color-secondary-400: #c37755;
-  --primitive-color-secondary-500: #b4552a;
-  --primitive-color-secondary-600: #994824;
-  --primitive-color-secondary-700: #7e3b1d;
-  --primitive-color-secondary-800: #632f17;
-  --primitive-color-secondary-900: #482211;
-}
+  --color-pine: var(--accent);
+  --color-pine-deep: color-mix(in srgb, var(--accent) 85%, var(--fg));
+  --color-river: var(--link);
+  --color-bg: var(--bg);
+  --color-surface: var(--bg-sunken);
+  --color-text: var(--fg);
+  --color-text-secondary: var(--fg-muted);
+  --color-border: var(--border);
+  --color-on-primary: var(--on-accent);
+  --color-success: var(--ok);
+  --color-warning: var(--warn);
+  --color-warning-fill: var(--warn);
+  --color-on-warning: var(--on-status);
+  --color-error: var(--danger);
+  --color-info: var(--link);
+  --color-danger-bg: var(--danger);
+  --color-on-danger: var(--on-status);
+  --color-scrim: var(--scrim);
 
-/* Brand tokens from docs/brand-guidelines.md (the source of truth). */
-:root {
-  color-scheme: light dark;
-  --color-pine: #1f6f5c;
-  --color-pine-deep: #185848;
-  --color-clay: #b4552a;
-  --color-river: #2f6fa3;
-  --color-bg: #fbf8f2;
-  --color-surface: #f3eee4;
-  /* The edge of a pin or colour dot: a darker shade of its own fill, in both themes. */
+  --font-body: var(--font-sans);
+  --font-display: var(--font-heading);
+
+  /* Spacing stays in pixels, unlike the system's rem steps (the same sizes at normal text): with
+     twice the text size a phone's map keeps its room, and the place card and caption, set 96px
+     above the bottom, stay clear of the tab bar. */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  --radius-button: var(--radius-md);
+  --radius-card: var(--radius-lg);
+  --radius-input: var(--radius-md);
+  --radius-modal: var(--radius-lg);
+  --radius-pill: var(--radius-full);
+
+  /* magomap's own, not theme: the edge of a pin or colour dot, a darker shade of its own fill. */
   --color-pin-edge: rgb(0 0 0 / 0.35);
-  --color-text: #1e2321;
-  --color-text-secondary: #5e6660;
-  --color-border: #e3dccf;
-  --color-on-primary: #ffffff;
-  --color-success: #2e7d4f;
-  --color-warning: #a86a12;
-  /* Warning as a fill under 11px text (the sync count): #ffffff on it is 5.1:1. */
-  --color-warning-fill: #9a6110;
-  --color-on-warning: #ffffff;
-  --color-error: #b3261e;
-  --color-info: #2f6fa3;
-  --color-danger-bg: #b3261e;
-  --color-on-danger: #ffffff;
-  --color-scrim: rgba(20, 24, 22, 0.4);
+  /* Clay marks a place's previous location on the map. */
+  --color-clay: #b4552a;
 
-  /* Own-list colour presets ("Map Markers") */
+  /* Own-list colour presets ("Map Markers"): data colours, the same in both themes. */
   --list-pine: #1f6f5c;
   --list-clay: #b4552a;
   --list-river: #2f6fa3;
@@ -57,121 +55,33 @@
   --list-moss: #6b7a2f;
   --list-slate: #4a5a68;
   --list-rose: #b84a62;
-
-  --font-body:
-    "Pretendard Variable", "Pretendard", system-ui, -apple-system, "Apple SD Gothic Neo",
-    "Noto Sans KR", sans-serif;
-  --font-display: "Gowun Batang", "Nanum Myeongjo", serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
-
-  --space-xs: 4px;
-  --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-  --space-2xl: 48px;
-
-  --radius-button: 12px;
-  --radius-card: 16px;
-  --radius-input: 12px;
-  --radius-modal: 20px;
-  --radius-pill: 9999px;
-
-  --shadow: 0 1px 2px rgba(30, 35, 33, 0.06), 0 4px 16px rgba(30, 35, 33, 0.08);
 }
 
-/* Dark values: the one copy of each. The two rules below only map them onto the live tokens
-   (CSS cannot join a media query and an attribute selector in one rule). The dark bar colour
-   is --dark-color-bg: keep src/theme.ts and the inline script in index.html in step
-   (theme.test.ts fails if they drift). */
-:root {
-  --dark-color-pine: #6fc2a8;
-  --dark-color-pine-deep: #8fd3bd;
-  --dark-color-clay: #e38b5e;
-  --dark-color-river: #7db3e0;
-  --dark-color-bg: #141816;
-  --dark-color-surface: #1d2220;
-  --dark-color-text: #e8e4dc;
-  --dark-color-text-secondary: #a7afa9;
-  --dark-color-border: #2e3532;
-  --dark-color-on-primary: #141816;
-  /* The sync count's warning fill in dark: #141816 on it is 7.9:1. */
-  --dark-color-warning-fill: #e0a03a;
-  --dark-color-on-warning: #141816;
-  --dark-color-info: #7db3e0;
-  /* Not in the guidelines: #b3261e is too dark on Night Background (2.6:1); this is 9.6:1. */
-  --dark-color-error: #f2b8b5;
-  --dark-color-danger-bg: #f2b8b5;
-  --dark-color-on-danger: #141816;
-  --dark-color-scrim: rgba(0, 0, 0, 0.55);
-  --dark-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.35);
-  --dark-kakao-note-darken: 0%;
-}
-
-:root[data-theme="light"] {
-  color-scheme: light;
-}
-
+/* Dark values of magomap's own tokens (the system's handle themselves). CSS cannot join a media
+   query and an attribute selector in one rule, so they are written twice. */
 :root[data-theme="dark"] {
-  color-scheme: dark;
-  --color-pine: var(--dark-color-pine);
-  --color-pine-deep: var(--dark-color-pine-deep);
-  --color-clay: var(--dark-color-clay);
-  --color-river: var(--dark-color-river);
-  --color-bg: var(--dark-color-bg);
-  --color-surface: var(--dark-color-surface);
-  --color-text: var(--dark-color-text);
-  --color-text-secondary: var(--dark-color-text-secondary);
-  --color-border: var(--dark-color-border);
-  --color-on-primary: var(--dark-color-on-primary);
-  --color-warning-fill: var(--dark-color-warning-fill);
-  --color-on-warning: var(--dark-color-on-warning);
-  --color-info: var(--dark-color-info);
-  --color-error: var(--dark-color-error);
-  --color-danger-bg: var(--dark-color-danger-bg);
-  --color-on-danger: var(--dark-color-on-danger);
-  --color-scrim: var(--dark-color-scrim);
-  --shadow: var(--dark-shadow);
-  --kakao-note-darken: var(--dark-kakao-note-darken);
+  --color-clay: #e38b5e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-pine: var(--dark-color-pine);
-    --color-pine-deep: var(--dark-color-pine-deep);
-    --color-clay: var(--dark-color-clay);
-    --color-river: var(--dark-color-river);
-    --color-bg: var(--dark-color-bg);
-    --color-surface: var(--dark-color-surface);
-    --color-text: var(--dark-color-text);
-    --color-text-secondary: var(--dark-color-text-secondary);
-    --color-border: var(--dark-color-border);
-    --color-on-primary: var(--dark-color-on-primary);
-    --color-warning-fill: var(--dark-color-warning-fill);
-    --color-on-warning: var(--dark-color-on-warning);
-    --color-info: var(--dark-color-info);
-    --color-error: var(--dark-color-error);
-    --color-danger-bg: var(--dark-color-danger-bg);
-    --color-on-danger: var(--dark-color-on-danger);
-    --color-scrim: var(--dark-color-scrim);
-    --shadow: var(--dark-shadow);
-    --kakao-note-darken: var(--dark-kakao-note-darken);
+    --color-clay: #e38b5e;
   }
 }
 
 /* Text: one capped base (the device's text size, at most twice the normal size) and a scale from it. */
 :root {
-  --text-base: min(1rem, 32px);
-  --text-2xs: calc(var(--text-base) * 0.6875);
-  --text-xs: calc(var(--text-base) * 0.75);
-  --text-sm: calc(var(--text-base) * 0.8125);
-  --text-md: calc(var(--text-base) * 0.875);
-  --text-ms: calc(var(--text-base) * 0.9375);
-  --text-base-size: calc(var(--text-base) * 1);
-  --text-lg: calc(var(--text-base) * 1.0625);
-  --text-xl: calc(var(--text-base) * 1.125);
-  --text-2xl: calc(var(--text-base) * 1.25);
-  --text-3xl: calc(var(--text-base) * 1.375);
-  --text-4xl: calc(var(--text-base) * 1.5);
-  --text-5xl: calc(var(--text-base) * 1.625);
+  --mm-text-base: min(1rem, 32px);
+  --mm-text-2xs: calc(var(--mm-text-base) * 0.6875);
+  --mm-text-xs: calc(var(--mm-text-base) * 0.75);
+  --mm-text-sm: calc(var(--mm-text-base) * 0.8125);
+  --mm-text-md: calc(var(--mm-text-base) * 0.875);
+  --mm-text-ms: calc(var(--mm-text-base) * 0.9375);
+  --mm-text-base-size: calc(var(--mm-text-base) * 1);
+  --mm-text-lg: calc(var(--mm-text-base) * 1.0625);
+  --mm-text-xl: calc(var(--mm-text-base) * 1.125);
+  --mm-text-2xl: calc(var(--mm-text-base) * 1.25);
+  --mm-text-3xl: calc(var(--mm-text-base) * 1.375);
+  --mm-text-4xl: calc(var(--mm-text-base) * 1.5);
+  --mm-text-5xl: calc(var(--mm-text-base) * 1.625);
 }
