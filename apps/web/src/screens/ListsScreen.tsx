@@ -1,8 +1,8 @@
-import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { Icon } from "../components/Icon";
 import { createList } from "../data/writes";
 import { useLayout } from "../layout/useLayout";
 import { ListForm } from "../lists/ListForm";
@@ -26,7 +26,7 @@ export function ListsScreen() {
           className="ds-btn ds-btn--primary ds-btn--lg"
           onClick={() => setCreating(true)}
         >
-          <Plus aria-hidden size={18} strokeWidth={1.75} />
+          <Icon name="plus" size={18} strokeWidth={1.75} />
           {t("lists.newList")}
         </button>
       </div>

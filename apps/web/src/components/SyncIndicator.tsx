@@ -1,4 +1,3 @@
-import { AlertTriangle, Check, CloudOff, Loader, LogIn } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
@@ -8,6 +7,7 @@ import { currentDb, dbUserId, openDbOrNull } from "../data/db";
 import { dismissRejected, useRejected } from "../data/queries";
 import { useSyncStatus } from "../data/useSyncStatus";
 import { useOnline } from "../import/useOnline";
+import { Icon } from "./Icon";
 import { Sheet } from "./Sheet";
 
 const KIND: Record<RejectedEntry["table"], string> = {
@@ -83,15 +83,15 @@ export function useSyncSummary(size: number) {
   const n = status.unsynced;
 
   let tone: "ok" | "busy" | "warn" | "error" = "ok";
-  let icon = <Check aria-hidden size={size} strokeWidth={2} />;
+  let icon = <Icon name="check" size={size} strokeWidth={2} />;
   let text = t("sync.synced");
   if (!online || status.state === "offline") {
     tone = "warn";
-    icon = <CloudOff aria-hidden size={size} strokeWidth={2} />;
+    icon = <Icon name="cloud-off" size={size} strokeWidth={2} />;
     text = n > 0 ? t("sync.offlineSaved", { count: n }) : t("sync.offline");
   } else if (status.state === "needs_signin") {
     tone = "warn";
-    icon = <LogIn aria-hidden size={size} strokeWidth={2} />;
+    icon = <Icon name="log-in" size={size} strokeWidth={2} />;
     // Name the account whose data this device holds, so it's clear who should sign in.
     const db = openDbOrNull();
     const name = db ? accountName(dbUserId(db)) : null;
@@ -103,15 +103,15 @@ export function useSyncSummary(size: number) {
     }
   } else if (status.state === "error") {
     tone = "warn";
-    icon = <CloudOff aria-hidden size={size} strokeWidth={2} />;
+    icon = <Icon name="cloud-off" size={size} strokeWidth={2} />;
     text = t("sync.error");
   } else if (status.state === "clock_ahead") {
     tone = "warn";
-    icon = <AlertTriangle aria-hidden size={size} strokeWidth={2} />;
+    icon = <Icon name="triangle-exclamation-point" size={size} strokeWidth={2} />;
     text = t("sync.clockAhead");
   } else if (status.state === "syncing" || n > 0) {
     tone = "busy";
-    icon = <Loader aria-hidden size={size} strokeWidth={2} />;
+    icon = <Icon name="loader" size={size} strokeWidth={2} />;
     text = t("sync.syncing");
   }
 

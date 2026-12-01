@@ -1,9 +1,9 @@
 import type { LinkRow } from "@magomap/domain";
 import { httpUrl } from "@magomap/domain";
-import { ExternalLink, Plus } from "lucide-react";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { Icon } from "../components/Icon";
 import { usePlaceLinks } from "../data/queries";
 import { addLink, deleteLink, editLink } from "../data/writes";
 import { useSyncMarks } from "./syncMarks";
@@ -113,7 +113,7 @@ export function Links({ placeId }: { placeId: string }) {
           aria-expanded={editing === "new"}
           onClick={() => setEditing(editing === "new" ? null : "new")}
         >
-          <Plus aria-hidden size={20} strokeWidth={1.75} />
+          <Icon name="plus" size={20} strokeWidth={1.75} />
         </button>
       </div>
       {editing === "new" && <LinkForm placeId={placeId} onDone={() => setEditing(null)} />}
@@ -137,8 +137,8 @@ export function Links({ placeId }: { placeId: string }) {
                 <span className="mm-link-row__title">{link.title || host(link.url)}</span>
                 <span className="mm-muted">{host(link.url)}</span>
                 <span className="mm-visually-hidden">{t("place.newTab")}</span>
-                <ExternalLink
-                  aria-hidden
+                <Icon
+                  name="external-link"
                   size={16}
                   strokeWidth={1.75}
                   className="mm-link-row__icon"

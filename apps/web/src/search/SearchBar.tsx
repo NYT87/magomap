@@ -1,9 +1,9 @@
 import { placeRowId } from "@magomap/domain/ids";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Search, X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
+import { Icon } from "../components/Icon";
 import { currentDb } from "../data/db";
 import { savePlaceFromSearch } from "../data/writes";
 import { SEARCH_INPUT_ID } from "../layout/AppLayout";
@@ -98,7 +98,7 @@ export function SearchBar() {
   return (
     <search className="mm-search">
       <div className="mm-search__box">
-        <Search aria-hidden size={20} strokeWidth={1.75} className="mm-search__icon" />
+        <Icon name="search" size={20} strokeWidth={1.75} className="mm-search__icon" />
         <label htmlFor={SEARCH_INPUT_ID} className="mm-visually-hidden">
           {t("search.label")}
         </label>
@@ -122,7 +122,7 @@ export function SearchBar() {
             className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
             onClick={() => setQ("")}
           >
-            <X aria-hidden size={18} strokeWidth={1.75} />
+            <Icon name="x" size={18} strokeWidth={1.75} />
             <span className="mm-visually-hidden">{t("search.clear")}</span>
           </button>
         )}

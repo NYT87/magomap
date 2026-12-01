@@ -1,6 +1,6 @@
-import { Palette, Pencil, Plus, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../components/Icon";
 import { currentDb } from "../data/db";
 import { kakaoListsFor, sectionOf, useLibrary, usePlaceMemberships } from "../data/queries";
 import {
@@ -133,7 +133,7 @@ export function Memberships({ placeId }: { placeId: string }) {
             if (e.key === "Escape" && open) close();
           }}
         >
-          <Plus aria-hidden size={20} strokeWidth={1.75} />
+          <Icon name="plus" size={20} strokeWidth={1.75} />
         </button>
       </div>
       {open && (
@@ -295,7 +295,7 @@ export function Memberships({ placeId }: { placeId: string }) {
                       });
                     }}
                   >
-                    <X aria-hidden size={18} strokeWidth={1.75} />
+                    <Icon name="x" size={18} strokeWidth={1.75} />
                   </button>
                 )}
                 {/* The note's add/edit beside the colour, as an icon in the list's row. Before the colour
@@ -310,7 +310,7 @@ export function Memberships({ placeId }: { placeId: string }) {
                     aria-expanded={editingNote === item.id}
                     onClick={() => setEditingNote(editingNote === item.id ? null : item.id)}
                   >
-                    <Pencil aria-hidden size={18} strokeWidth={1.75} />
+                    <Icon name="pencil" size={18} strokeWidth={1.75} />
                   </button>
                 )}
                 {canColor && (
@@ -324,7 +324,7 @@ export function Memberships({ placeId }: { placeId: string }) {
                     disabled={!colorReady}
                     onClick={() => setColoring(coloring === item.id ? null : item.id)}
                   >
-                    <Palette aria-hidden size={18} strokeWidth={1.75} />
+                    <Icon name="palette" size={18} strokeWidth={1.75} />
                   </button>
                 )}
                 {section === "mine" && (
@@ -338,7 +338,7 @@ export function Memberships({ placeId }: { placeId: string }) {
                       void removeFromList(item.id);
                     }}
                   >
-                    <X aria-hidden size={18} strokeWidth={1.75} />
+                    <Icon name="x" size={18} strokeWidth={1.75} />
                   </button>
                 )}
               </div>

@@ -1,6 +1,6 @@
-import { ExternalLink, Phone } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../components/Icon";
 import { usePlace, usePlaceSources } from "../data/queries";
 import { useLayout } from "../layout/useLayout";
 import { useMapStage } from "../map/MapStage";
@@ -66,13 +66,13 @@ export function PlaceScreen({ id }: { id: string }) {
               openKakaoPlace(links);
             }}
           >
-            <ExternalLink aria-hidden size={20} strokeWidth={1.75} />
+            <Icon name="external-link" size={20} strokeWidth={1.75} />
           </a>
         )}
         {place.phone && (
           <div className="mm-place__actions">
             <a className="ds-btn ds-btn--ghost ds-btn--lg" href={`tel:${place.phone}`}>
-              <Phone aria-hidden size={18} strokeWidth={1.75} />
+              <Icon name="phone" size={18} strokeWidth={1.75} />
               {t("place.call")}
             </a>
           </div>

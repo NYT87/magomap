@@ -1,7 +1,7 @@
 import type { Me } from "@magomap/domain";
-import { AlertTriangle, LogIn } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Icon } from "../components/Icon";
 import { RejectedSheet, useSyncSummary } from "../components/SyncIndicator";
 import { useLayout } from "../layout/useLayout";
 import { KakaoMapSyncSection } from "./KakaoMapSyncSection";
@@ -24,7 +24,7 @@ export function SyncScreen({ me }: { me: Me }) {
         </p>
         {s.status.state === "needs_signin" && (
           <a href="/api/auth/kakao/start" className="mm-sync__pill mm-sync__pill--action">
-            <LogIn aria-hidden size={16} strokeWidth={2} />
+            <Icon name="log-in" size={16} strokeWidth={2} />
             {t("sync.signIn")}
           </a>
         )}
@@ -36,7 +36,7 @@ export function SyncScreen({ me }: { me: Me }) {
             data-tone="error"
             onClick={() => setRefusedOpen(true)}
           >
-            <AlertTriangle aria-hidden size={16} strokeWidth={2} />
+            <Icon name="triangle-exclamation-point" size={16} strokeWidth={2} />
             {s.refused}
           </button>
         )}
