@@ -353,58 +353,18 @@ a {
   border-color: var(--color-pine);
 }
 
-.mm-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  min-height: 44px;
-  padding: 10px 18px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-button);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.mm-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.mm-button--primary {
-  color: var(--color-on-primary);
-  background: var(--color-pine);
-}
-
-.mm-button--primary:hover:not(:disabled) {
-  background: var(--color-pine-deep);
-}
-
-.mm-button--secondary {
-  color: var(--color-pine);
-  background: transparent;
-  border-color: var(--color-border);
-}
-
-.mm-button--tertiary {
-  color: var(--color-text-secondary);
-  background: transparent;
-}
-
-.mm-button--danger {
-  color: var(--color-on-danger);
-  background: var(--color-danger-bg);
-}
-
-.mm-button--danger-text {
-  color: var(--color-error);
-  background: transparent;
-}
-
+/* Full width (the design system has no such button). */
 .mm-button--wide {
   width: 100%;
+}
+
+/* shortcut: @nyt87/ui 0.2.5 never wraps a button's label, so at twice the text size a long one is
+   cut off on a phone; remove this once the design system lets labels wrap (its next release). */
+.ds-btn {
+  white-space: normal;
+  line-height: 1.25;
+  text-align: center;
+  padding-block: var(--space-xs);
 }
 
 /* A checkbox with its label: the whole row is the target. */
@@ -423,32 +383,6 @@ a {
   height: 20px;
   margin: 0;
   accent-color: var(--color-pine);
-}
-
-.mm-button--danger-outline {
-  color: var(--color-error);
-  background: transparent;
-  border-color: var(--color-error);
-}
-
-.mm-button--danger-outline:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-error) 8%, transparent);
-}
-
-.mm-icon-button {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--color-text);
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-}
-
-.mm-icon-button:hover {
-  background: var(--color-surface);
 }
 
 /* ---------- Dialogs ---------- */
@@ -869,18 +803,6 @@ a {
   gap: var(--space-xs);
 }
 
-.mm-link-button {
-  min-height: 44px;
-  padding: 0 var(--space-sm);
-  color: var(--color-pine);
-  background: none;
-  border: 0;
-  font: inherit;
-  font-size: var(--mm-text-md);
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .mm-switch {
   display: flex;
   align-items: center;
@@ -1073,7 +995,7 @@ a {
 }
 
 .mm-map-menu__row[aria-disabled="true"],
-.mm-map-menu__body .mm-button[aria-disabled="true"] {
+.mm-map-menu__body .ds-btn[aria-disabled="true"] {
   cursor: default;
   opacity: 0.6;
 }
@@ -1299,12 +1221,6 @@ a {
   color: var(--color-pine-deep);
 }
 
-.mm-button--small {
-  min-height: 44px;
-  padding: 6px 14px;
-  font-size: var(--mm-text-md);
-}
-
 /* ---------- Place page ---------- */
 
 .mm-place__head {
@@ -1503,10 +1419,6 @@ a {
 }
 
 .mm-entry__state--error {
-  color: var(--color-error);
-}
-
-.mm-link-button--danger {
   color: var(--color-error);
 }
 

@@ -238,14 +238,14 @@ export function Account({ me }: { me: Me }) {
             <div className="mm-editor__actions">
               <button
                 type="submit"
-                className="mm-button mm-button--primary"
+                className="ds-btn ds-btn--primary ds-btn--lg"
                 disabled={savingName || nameTooLong}
               >
                 {t("account.save")}
               </button>
               <button
                 type="button"
-                className="mm-button mm-button--secondary"
+                className="ds-btn ds-btn--secondary ds-btn--lg"
                 onClick={() => setEditingName(false)}
               >
                 {t("account.cancel")}
@@ -261,7 +261,7 @@ export function Account({ me }: { me: Me }) {
               <button
                 ref={editNameButton}
                 type="button"
-                className="mm-icon-button"
+                className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
                 aria-label={t("account.editName")}
                 title={t("account.editName")}
                 disabled={!online}
@@ -338,7 +338,7 @@ export function Account({ me }: { me: Me }) {
       <section className="mm-stack mm-account-actions">
         <button
           type="button"
-          className="mm-button mm-button--secondary mm-button--wide"
+          className="ds-btn ds-btn--secondary ds-btn--lg mm-button--wide"
           disabled={!online || exporting || busy}
           aria-describedby={exportError ? exportErrorId : exportHintId}
           onClick={() => void exportData()}
@@ -364,7 +364,7 @@ export function Account({ me }: { me: Me }) {
         </label>
         <button
           type="button"
-          className="mm-button mm-button--secondary mm-button--wide"
+          className="ds-btn ds-btn--secondary ds-btn--lg mm-button--wide"
           disabled={busy}
           onClick={() => void signOut(false)}
         >
@@ -372,7 +372,7 @@ export function Account({ me }: { me: Me }) {
         </button>
         <button
           type="button"
-          className="mm-button mm-button--secondary mm-button--wide"
+          className="ds-btn ds-btn--secondary ds-btn--lg mm-button--wide"
           disabled={busy}
           onClick={() => void signOut(true)}
         >
@@ -380,7 +380,7 @@ export function Account({ me }: { me: Me }) {
         </button>
         <button
           type="button"
-          className="mm-button mm-button--danger-outline mm-button--wide"
+          className="ds-btn ds-btn--danger-outline ds-btn--lg mm-button--wide"
           disabled={busy}
           onClick={() => {
             setTyped("");
@@ -404,14 +404,14 @@ export function Account({ me }: { me: Me }) {
             <>
               <button
                 type="button"
-                className="mm-button mm-button--secondary"
+                className="ds-btn ds-btn--secondary ds-btn--lg"
                 onClick={() => setDialog(null)}
               >
                 {t("account.cancel")}
               </button>
               <button
                 type="button"
-                className="mm-button mm-button--primary"
+                className="ds-btn ds-btn--primary ds-btn--lg"
                 onClick={() => {
                   const everywhere = dialog.everywhere;
                   setDialog(null);
@@ -437,14 +437,14 @@ export function Account({ me }: { me: Me }) {
             <>
               <button
                 type="button"
-                className="mm-button mm-button--secondary"
+                className="ds-btn ds-btn--secondary ds-btn--lg"
                 onClick={() => setDialog(null)}
               >
                 {t("account.cancel")}
               </button>
               <button
                 type="button"
-                className="mm-button mm-button--danger"
+                className="ds-btn ds-btn--danger ds-btn--lg"
                 disabled={typed.trim() !== word || busy}
                 onClick={() => void deleteAccount()}
               >

@@ -125,7 +125,11 @@ function Popover({
         <h2 id={headingId} className="mm-h4">
           {title}
         </h2>
-        <button type="button" className="mm-icon-button" onClick={onClose}>
+        <button
+          type="button"
+          className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
+          onClick={onClose}
+        >
           <X aria-hidden size={20} strokeWidth={1.75} />
           <span className="mm-visually-hidden">{t("map.save.close")}</span>
         </button>
@@ -346,7 +350,7 @@ export function MapContextMenu({
       {canRetry && (
         <button
           type="button"
-          className="mm-button mm-button--secondary mm-map-menu__retry"
+          className="ds-btn ds-btn--secondary ds-btn--lg mm-map-menu__retry"
           aria-disabled={lookup.kind === "loading" || undefined}
           onClick={retry}
         >
@@ -397,7 +401,12 @@ export function MapContextMenu({
   const listStep = chosen && (
     <div className="mm-map-menu__step">
       <div className="mm-map-menu__chosen">
-        <button type="button" className="mm-icon-button" aria-disabled={busy} onClick={back}>
+        <button
+          type="button"
+          className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
+          aria-disabled={busy}
+          onClick={back}
+        >
           <ArrowLeft aria-hidden size={20} strokeWidth={1.75} />
           <span className="mm-visually-hidden">{t("map.save.backToSearch")}</span>
         </button>
@@ -463,7 +472,7 @@ export function MapContextMenu({
           />
           <button
             type="submit"
-            className="mm-button mm-button--primary"
+            className="ds-btn ds-btn--primary ds-btn--lg"
             disabled={!newName}
             aria-disabled={busy}
           >

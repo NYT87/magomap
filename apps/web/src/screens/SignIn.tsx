@@ -50,11 +50,17 @@ export function SignIn() {
         <p className={announced ? "mm-note" : "mm-visually-hidden"} role="status">
           {announced ? t(announced) : ""}
         </p>
-        <a className="mm-button mm-button--primary mm-button--wide" href="/api/auth/kakao/start">
+        <a
+          className="ds-btn ds-btn--primary ds-btn--lg mm-button--wide"
+          href="/api/auth/kakao/start"
+        >
           {t("signin.kakao")}
         </a>
         {/* Another person on this device: Kakao would otherwise reuse the browser's Kakao login. */}
-        <a className="mm-link-button mm-welcome__alt" href="/api/auth/kakao/start?account=other">
+        <a
+          className="ds-btn ds-btn--ghost ds-btn--lg mm-welcome__alt"
+          href="/api/auth/kakao/start?account=other"
+        >
           {t("signin.otherAccount")}
         </a>
         {config?.devLoginEnabled && (
@@ -73,7 +79,7 @@ export function SignIn() {
               <span className="mm-field__label">{t("signin.devName")}</span>
               <input className="mm-input" value={name} onChange={(e) => setName(e.target.value)} />
             </label>
-            <button type="submit" className="mm-button mm-button--secondary">
+            <button type="submit" className="ds-btn ds-btn--secondary ds-btn--lg">
               {t("signin.devSubmit")}
             </button>
             {failed && (

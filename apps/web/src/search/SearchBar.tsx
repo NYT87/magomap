@@ -117,7 +117,11 @@ export function SearchBar() {
           }}
         />
         {q && (
-          <button type="button" className="mm-icon-button" onClick={() => setQ("")}>
+          <button
+            type="button"
+            className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
+            onClick={() => setQ("")}
+          >
             <X aria-hidden size={18} strokeWidth={1.75} />
             <span className="mm-visually-hidden">{t("search.clear")}</span>
           </button>
@@ -190,7 +194,7 @@ export function SearchBar() {
                   ) : (
                     <button
                       type="button"
-                      className="mm-button mm-button--secondary mm-button--small"
+                      className="ds-btn ds-btn--secondary ds-btn--lg"
                       disabled={saving === r.externalId}
                       aria-describedby={`hit-${key}`}
                       onClick={(e) => void save(hit, e.currentTarget)}

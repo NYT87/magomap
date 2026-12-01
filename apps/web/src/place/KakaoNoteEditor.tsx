@@ -142,14 +142,14 @@ export function KakaoNoteEditor({
           <div className="mm-note-editor__actions">
             <button
               type="button"
-              className="mm-button mm-button--primary"
+              className="ds-btn ds-btn--primary ds-btn--lg"
               onClick={() => save(true)}
             >
               {t("place.kakaoNoteEdit.overwrite")}
             </button>
             <button
               type="button"
-              className="mm-button mm-button--secondary"
+              className="ds-btn ds-btn--secondary ds-btn--lg"
               onClick={() => setChanged(null)}
             >
               {t("place.kakaoNoteEdit.keepEditing")}
@@ -160,14 +160,14 @@ export function KakaoNoteEditor({
       <div className="mm-note-editor__actions">
         <button
           type="submit"
-          className="mm-button mm-button--primary"
+          className="ds-btn ds-btn--primary ds-btn--lg"
           disabled={busy || changed !== null}
         >
           {t("place.kakaoNoteEdit.save")}
         </button>
         <button
           type="button"
-          className="mm-button mm-button--secondary"
+          className="ds-btn ds-btn--secondary ds-btn--lg"
           disabled={busy}
           onClick={cancel}
         >

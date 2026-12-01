@@ -22,7 +22,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: 
           <p className="mm-welcome__lead">{i18n.t("crash.body")}</p>
           <button
             type="button"
-            className="mm-button mm-button--primary mm-button--wide"
+            className="ds-btn ds-btn--primary ds-btn--lg mm-button--wide"
             onClick={() => window.location.reload()}
           >
             {i18n.t("crash.reload")}

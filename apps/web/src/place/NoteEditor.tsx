@@ -170,18 +170,18 @@ function Editor({ placeId, note, onDone, draftKey: key }: Props & { draftKey: st
         {(restored || body.trim().length > 0) && (
           <button
             type="button"
-            className="mm-button mm-button--danger-text mm-editor__discard"
+            className="ds-btn ds-btn--danger-outline ds-btn--lg mm-editor__discard"
             onClick={() => void discard()}
           >
             {t("place.discardDraft")}
           </button>
         )}
-        <button type="button" className="mm-button mm-button--tertiary" onClick={onDone}>
+        <button type="button" className="ds-btn ds-btn--ghost ds-btn--lg" onClick={onDone}>
           {t("place.close")}
         </button>
         <button
           type="submit"
-          className="mm-button mm-button--primary"
+          className="ds-btn ds-btn--primary ds-btn--lg"
           disabled={saving || !body.trim() || tooLong}
         >
           {t("place.saveNote")}

@@ -107,7 +107,7 @@ export function SaveConfirmation({
       {saved.changed && (
         <button
           type="button"
-          className="mm-button mm-button--secondary mm-button--small"
+          className="ds-btn ds-btn--secondary ds-btn--lg"
           aria-disabled={undoing || undefined}
           onClick={() => void undo()}
         >

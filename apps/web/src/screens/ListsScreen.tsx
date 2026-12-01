@@ -23,7 +23,7 @@ export function ListsScreen() {
         {layout === "desktop" && <h1 className="mm-screen__title">{t("lists.title")}</h1>}
         <button
           type="button"
-          className="mm-button mm-button--primary"
+          className="ds-btn ds-btn--primary ds-btn--lg"
           onClick={() => setCreating(true)}
         >
           <Plus aria-hidden size={18} strokeWidth={1.75} />

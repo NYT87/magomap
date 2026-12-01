@@ -44,7 +44,7 @@ export function PlacePreview() {
         )}
         {links && (
           <a
-            className="mm-icon-button mm-place__kakao"
+            className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg mm-place__kakao"
             href={layout === "phone" ? links.app : links.web}
             target={layout === "phone" ? undefined : "_blank"}
             rel="noopener noreferrer"
@@ -61,7 +61,7 @@ export function PlacePreview() {
         )}
         {place.phone && (
           <div className="mm-place__actions">
-            <a className="mm-button mm-button--tertiary" href={`tel:${place.phone}`}>
+            <a className="ds-btn ds-btn--ghost ds-btn--lg" href={`tel:${place.phone}`}>
               <Phone aria-hidden size={18} strokeWidth={1.75} />
               {t("place.call")}
             </a>
@@ -75,7 +75,7 @@ export function PlacePreview() {
           </h2>
           <button
             type="button"
-            className="mm-icon-button"
+            className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
             aria-label={t("place.addToList")}
             title={t("place.addToList")}
             onClick={(e) => {

@@ -55,10 +55,10 @@ export function ListForm({
         ))}
       </fieldset>
       <div className="mm-dialog__actions">
-        <button type="button" className="mm-button mm-button--secondary" onClick={onCancel}>
+        <button type="button" className="ds-btn ds-btn--secondary ds-btn--lg" onClick={onCancel}>
           {t("lists.cancel")}
         </button>
-        <button type="submit" className="mm-button mm-button--primary" disabled={!name.trim()}>
+        <button type="submit" className="ds-btn ds-btn--primary ds-btn--lg" disabled={!name.trim()}>
           {submitLabel}
         </button>
       </div>

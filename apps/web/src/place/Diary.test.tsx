@@ -43,7 +43,7 @@ describe("Diary", () => {
     render(<Diary placeId={PLACE.id} />);
     const add = await screen.findByRole("button", { name: "Add visit note" });
     expect(add.textContent?.trim()).toBe("");
-    expect(add).toHaveClass("mm-icon-button");
+    expect(add).toHaveClass("ds-btn--icon-only");
     expect(add).toHaveAttribute("aria-expanded", "false");
     await user.click(add);
     expect(screen.getByRole("textbox", { name: "Note" })).toBeInTheDocument();

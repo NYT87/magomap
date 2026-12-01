@@ -76,7 +76,11 @@ export function PlacePeek({ id }: { id: string }) {
 
   if (place === undefined) return null;
   const close = (
-    <button type="button" className="mm-icon-button" onClick={() => goBackOr(navigate, "/")}>
+    <button
+      type="button"
+      className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
+      onClick={() => goBackOr(navigate, "/")}
+    >
       <X aria-hidden size={22} strokeWidth={1.75} />
       <span className="mm-visually-hidden">{t("place.peek.close")}</span>
     </button>
@@ -111,7 +115,11 @@ export function PlacePeek({ id }: { id: string }) {
           )}
         </div>
         <div className="mm-place-peek__actions">
-          <button type="button" className="mm-icon-button" onClick={openDetails}>
+          <button
+            type="button"
+            className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
+            onClick={openDetails}
+          >
             <ChevronUp aria-hidden size={22} strokeWidth={1.75} />
             <span className="mm-visually-hidden">{t("place.peek.openDetails")}</span>
           </button>

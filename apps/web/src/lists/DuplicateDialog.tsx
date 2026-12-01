@@ -152,7 +152,7 @@ export function DuplicateDialog({ list, onClose }: { list: ListRow; onClose: () 
           <button
             ref={closeRef}
             type="button"
-            className="mm-button mm-button--primary"
+            className="ds-btn ds-btn--primary ds-btn--lg"
             onClick={onClose}
           >
             {t("lists.duplicate.close")}
@@ -161,7 +161,7 @@ export function DuplicateDialog({ list, onClose }: { list: ListRow; onClose: () 
           <>
             <button
               type="button"
-              className="mm-button mm-button--secondary"
+              className="ds-btn ds-btn--secondary ds-btn--lg"
               disabled={copying}
               onClick={onClose}
             >
@@ -171,7 +171,7 @@ export function DuplicateDialog({ list, onClose }: { list: ListRow; onClose: () 
               <button
                 ref={kakaoRef}
                 type="button"
-                className="mm-button mm-button--primary"
+                className="ds-btn ds-btn--primary ds-btn--lg"
                 disabled={blank || busy || copying}
                 onClick={copyToKakao}
               >
@@ -182,7 +182,7 @@ export function DuplicateDialog({ list, onClose }: { list: ListRow; onClose: () 
             )}
             <button
               type="button"
-              className="mm-button mm-button--primary"
+              className="ds-btn ds-btn--primary ds-btn--lg"
               disabled={blank || busy || copying}
               onClick={copy}
             >

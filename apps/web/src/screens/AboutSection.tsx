@@ -78,7 +78,7 @@ export function AboutSection({ children }: { children?: ReactNode }) {
       {waiting && (
         <button
           type="button"
-          className="mm-button mm-button--primary mm-about__update"
+          className="ds-btn ds-btn--primary ds-btn--lg mm-about__update"
           aria-disabled={updating || undefined}
           onClick={() => void update()}
         >

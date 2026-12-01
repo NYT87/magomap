@@ -20,7 +20,7 @@ describe("Links", () => {
     render(<Links placeId={PLACE.id} />);
     const add = await screen.findByRole("button", { name: "Add link" });
     expect(add.textContent?.trim()).toBe("");
-    expect(add).toHaveClass("mm-icon-button");
+    expect(add).toHaveClass("ds-btn--icon-only");
     expect(add).toHaveAttribute("aria-expanded", "false");
     await user.click(add);
     expect(add).toHaveAttribute("aria-expanded", "true");

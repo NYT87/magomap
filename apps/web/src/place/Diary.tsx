@@ -15,7 +15,7 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       type="button"
-      className="mm-link-button"
+      className="ds-btn ds-btn--ghost ds-btn--lg"
       onClick={() =>
         void navigator.clipboard?.writeText(text).then(
           () => setDone(true),
@@ -80,7 +80,7 @@ function Entry({
         <span className="mm-entry__actions">
           <button
             type="button"
-            className="mm-link-button"
+            className="ds-btn ds-btn--ghost ds-btn--lg"
             onClick={onEdit}
             aria-label={t("place.editNote", { date: when })}
           >
@@ -88,7 +88,7 @@ function Entry({
           </button>
           <button
             type="button"
-            className="mm-link-button mm-link-button--danger"
+            className="ds-btn ds-btn--danger-outline ds-btn--lg"
             onClick={onDelete}
             aria-label={t("place.deleteNote", { date: when })}
           >
@@ -124,7 +124,7 @@ export function Diary({ placeId }: { placeId: string }) {
         {/* As Lists does: a + beside the title that opens and closes the new note. */}
         <button
           type="button"
-          className="mm-icon-button"
+          className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
           aria-label={t("place.addNote")}
           title={t("place.addNote")}
           aria-expanded={editing === "new"}
@@ -167,14 +167,14 @@ export function Diary({ placeId }: { placeId: string }) {
             <>
               <button
                 type="button"
-                className="mm-button mm-button--secondary"
+                className="ds-btn ds-btn--secondary ds-btn--lg"
                 onClick={() => setDeleting(null)}
               >
                 {t("place.cancel")}
               </button>
               <button
                 type="button"
-                className="mm-button mm-button--danger"
+                className="ds-btn ds-btn--danger ds-btn--lg"
                 onClick={() => {
                   void deleteVisitNote(deleting.id);
                   setDeleting(null);

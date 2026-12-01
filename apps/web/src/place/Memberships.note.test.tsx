@@ -58,7 +58,7 @@ describe("Memberships: editing a Kakao note", () => {
     await open();
     const pencil = await screen.findByRole("button", { name: "Edit Kakao note in 제주 카페" });
     expect(pencil.textContent?.trim()).toBe("");
-    expect(pencil).toHaveClass("mm-icon-button");
+    expect(pencil).toHaveClass("ds-btn--icon-only");
     const chip = pencil.closest(".mm-chip");
     expect(chip).not.toBeNull();
     expect(chip?.querySelector("[aria-label='Change colour in 제주 카페']")).not.toBeNull();

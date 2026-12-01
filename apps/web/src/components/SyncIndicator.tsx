@@ -50,7 +50,7 @@ export function RejectedSheet({ onClose }: { onClose: () => void }) {
                 {text && (
                   <button
                     type="button"
-                    className="mm-link-button"
+                    className="ds-btn ds-btn--ghost ds-btn--lg"
                     onClick={() =>
                       void navigator.clipboard?.writeText(text).then(() => setCopied(e.mutationId))
                     }
@@ -60,7 +60,7 @@ export function RejectedSheet({ onClose }: { onClose: () => void }) {
                 )}
                 <button
                   type="button"
-                  className="mm-link-button"
+                  className="ds-btn ds-btn--ghost ds-btn--lg"
                   onClick={() => void dismissRejected(currentDb(), e.mutationId)}
                 >
                   {t("sync.dismiss")}

@@ -274,7 +274,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
   const syncAction = (o: ConfirmOutcome, label: string) => (
     <button
       type="button"
-      className="mm-button mm-button--primary"
+      className="ds-btn ds-btn--primary ds-btn--lg"
       disabled={blocked}
       aria-describedby={blocked ? dialogReasonId : undefined}
       onClick={() => start(o)}
@@ -283,7 +283,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
     </button>
   );
   const cancelAction = (
-    <button type="button" className="mm-button mm-button--secondary" onClick={cancelConfirm}>
+    <button type="button" className="ds-btn ds-btn--secondary ds-btn--lg" onClick={cancelConfirm}>
       {t("account.cancel")}
     </button>
   );
@@ -306,7 +306,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
         ) : (
           <>
             <p className="mm-note">{t("kakaoMap.missingDesktop")}</p>
-            <OutLink href={EXTENSION_RELEASES} className="mm-button mm-button--secondary">
+            <OutLink href={EXTENSION_RELEASES} className="ds-btn ds-btn--secondary ds-btn--lg">
               {t("kakaoMap.install")}
             </OutLink>
           </>
@@ -343,7 +343,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
             {t(errorKey(outcome.code))}
           </p>
           {outcome.code === "kakao_signed_out" && (
-            <OutLink href={KAKAO_MAP} className="mm-button mm-button--secondary">
+            <OutLink href={KAKAO_MAP} className="ds-btn ds-btn--secondary ds-btn--lg">
               {t("kakaoMap.openKakaoMap")}
             </OutLink>
           )}
@@ -352,7 +352,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
       {(ready || running) && (
         <button
           type="button"
-          className="mm-button mm-button--primary"
+          className="ds-btn ds-btn--primary ds-btn--lg"
           disabled={blocked || running || !ready}
           aria-describedby={reason}
           onClick={() => start()}
@@ -387,7 +387,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
                 {/* No switching: a magomap account only syncs from the Kakao Map it was linked to. */}
                 <OutLink
                   href={KAKAO_MAP}
-                  className="mm-button mm-button--secondary"
+                  className="ds-btn ds-btn--secondary ds-btn--lg"
                   onClick={cancelConfirm}
                 >
                   {t("kakaoMap.signInToYours")}
