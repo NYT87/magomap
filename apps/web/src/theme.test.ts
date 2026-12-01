@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { setColorScheme } from "./test/setup";
@@ -109,9 +110,12 @@ describe("theme", () => {
     stop();
   });
 
-  it("keeps the dark bar colour equal to the dark background in tokens.css", () => {
-    const css = readFileSync(resolve(__dirname, "styles/tokens.css"), "utf8");
-    const dark = /--dark-color-bg:\s*(#[0-9a-fA-F]{6})/.exec(css)?.[1];
+  it("keeps the dark bar colour equal to the design system's dark background", () => {
+    const css = readFileSync(
+      createRequire(import.meta.url).resolve("@nyt87/tokens/tokens.css"),
+      "utf8",
+    );
+    const dark = /:root\[data-theme='dark'\] \{[^}]*?--bg:\s*(#[0-9a-fA-F]{6})/.exec(css)?.[1];
     expect(dark?.toLowerCase()).toBe(DARK_BAR.toLowerCase());
     const html = readFileSync(resolve(__dirname, "../index.html"), "utf8");
     expect(html.toLowerCase()).toContain(`"${DARK_BAR.toLowerCase()}"`);

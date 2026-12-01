@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-accent="pine">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#1F6F5C" />
     <script>
       // Applies a saved theme before first paint. The dark bar colour repeats DARK_BAR in
-      // src/theme.ts, which is --dark-color-bg in src/styles/tokens.css: keep them in step.
+      // src/theme.ts, which is the design system's dark --bg: keep them in step.
       (() => {
         let t = null;
         try {
           t = localStorage.getItem("mm.theme");
           if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
           if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches))
-            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#141816");
+            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0e1216");
         } catch {
           // storage blocked: the device's setting applies
         }

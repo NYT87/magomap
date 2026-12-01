@@ -1,9 +1,25 @@
+import { defineTheme } from "@nyt87/tokens/theme";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { readBuildInfo } from "./build-info";
 
 const build = readBuildInfo();
+
+// magomap's pine as the accent (<html data-accent="pine">), as on the homepage; the build fails
+// below WCAG contrast. https://github.com/NYT87/design-system (Theming)
+const pine = defineTheme({
+  name: "pine",
+  light: { accent: "#1f6f5c", "on-accent": "#ffffff", "accent-ink": "#1f6f5c", ring: "#1f6f5c" },
+  dark: { accent: "#6fc2a8", "on-accent": "#141816", "accent-ink": "#6fc2a8", ring: "#6fc2a8" },
+});
+if (pine.failures.length > 0) {
+  throw new Error(`pine theme contrast: ${JSON.stringify(pine.failures)}`);
+}
+const pineTheme = (): Plugin => ({
+  name: "magomap-pine",
+  transformIndexHtml: (html) => html.replace("</head>", `<style>${pine.css}</style>\n  </head>`),
+});
 
 // https://vite-pwa-org.netlify.app/guide/ (generateSW), https://developer.chrome.com/docs/workbox/
 // https://vite.dev/config/shared-options.html#define (values are code text, so JSON.stringify strings)
@@ -15,6 +31,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    pineTheme(),
     VitePWA({
       strategies: "generateSW",
       registerType: "prompt",
