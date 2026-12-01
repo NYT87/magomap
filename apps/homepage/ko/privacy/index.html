@@ -52,18 +52,42 @@
     <main id="main" class="ds-container">
       <div class="ds-prose">
         <h1>개인정보</h1>
-        <p class="lead">magomap은 지도를 쓰는 데 필요한 것만 저장해요.</p>
-        <h2>저장하는 것</h2>
+        <p class="lead">magomap은 지도에 필요한 것만 저장하고, 광고나 추적에 쓰는 정보는 저장하지 않아요.</p>
+        <p>최종 수정: 2026년 12월 1일</p>
+        <p>magomap은 초대받은 사람만 쓰는 개인의 비상업 프로젝트예요. 개인정보 보호책임자는 만든 사람이며, <a href="mailto:nyt87@proton.me">nyt87@proton.me</a>로 연락할 수 있어요.</p>
+        <h2>magomap 서버에 저장하는 것</h2>
         <ul>
-          <li>카카오 사용자 ID와 닉네임 (로그인용)</li>
-          <li>저장한 장소, 리스트, 방문 메모, 링크</li>
-          <li>장소의 이전 위치 기록</li>
-          <li>로그인 세션 (토큰은 해시로만 저장)</li>
+          <li>로그인을 위한 카카오 회원번호와 닉네임</li>
+          <li>저장한 장소, 리스트, 방문 메모와 링크, 장소의 이전 위치</li>
+          <li>카카오맵 동기화로 가져온 카카오맵 리스트, 그 장소와 메모, 그리고 어느 카카오맵 계정에서 왔는지</li>
+          <li>로그인 세션 (토큰은 해시로만 저장해요)</li>
         </ul>
-        <h2>지우는 방법</h2>
-        <p>앱에서 계정 → 계정 삭제를 누르면 서버와 이 기기에서 내 데이터가 지워져요. 카카오맵과 카카오 계정은 그대로예요.</p>
-        <h2>추적하지 않아요</h2>
-        <p>이 소개 페이지에는 추적, 분석 도구, 쿠키가 없어요.</p>
+        <p>장소 정보(이름, 주소, 위치)는 같은 장소를 저장한 사람들이 함께 써요. 방문 메모와 링크는 나만 봐요. 카카오맵에서 공개한 리스트는 카카오맵에서 그 리스트를 구독한 magomap 사용자에게도 같은 리스트로 보여요.</p>
+        <h2>기기에 남는 것</h2>
+        <ul>
+          <li>오프라인에서도 쓸 수 있도록 내 데이터의 사본</li>
+          <li>테마, 지도 같은 설정</li>
+          <li>최대 30일 동안 로그인을 유지하는 쿠키 <code>mm_session</code> 하나. 앱이 동작하는 데 꼭 필요해서 쿠키 동의 배너는 없어요. 다른 쿠키는 쓰지 않아요.</li>
+        </ul>
+        <h2>함께 쓰는 서비스</h2>
+        <ul>
+          <li><strong>카카오</strong>: 카카오 로그인, 장소 검색(magomap 서버가 검색어나, 주변 장소를 볼 때 누른 지도 위치를 카카오에 보내요), 그리고 카카오 지도를 고르면 카카오에서 불러오는 지도.</li>
+          <li><strong>OpenStreetMap</strong>: 기본 지도. 브라우저가 OpenStreetMap 서버에서 지도 이미지를 불러오며, 이때 IP 주소가 전달돼요.</li>
+          <li><strong>Cloudflare</strong>: magomap을 호스팅해요. 다른 웹 호스팅처럼 요청을 처리하고 짧은 기간 기술 로그를 남겨요.</li>
+        </ul>
+        <p>각 서비스는 자체 개인정보 처리방침을 따라요. magomap은 그 밖의 누구에게도 데이터를 팔거나 넘기지 않고, 분석 도구도 쓰지 않아요.</p>
+        <h2>magomap 확장 프로그램</h2>
+        <p>컴퓨터의 확장 프로그램은 동기화하거나 장소를 열 때에만 브라우저에서 카카오맵 리스트를 읽고, 내 magomap에만 보내요. 로그인 토큰을 보관하고, 읽은 내용의 사본과 저장하지 않은 메모 초안은 브라우저를 닫을 때까지만 보관해요.</p>
+        <h2>보관 기간</h2>
+        <p>계정이 있는 동안 보관해요. 카카오맵 동기화 중에 올린 리스트는 동기화가 끝나면 지우고, 중간에 멈춘 경우 7일 뒤에 지워요.</p>
+        <h2>내 데이터 내려받기와 삭제</h2>
+        <p>앱의 계정 → 내 데이터 내려받기에서 메모, 링크, 리스트와 저장한 장소를 JSON 파일로 받을 수 있어요. 계정 → 계정 삭제를 누르면 서버와 그 기기에서 내 데이터가 지워져요. 카카오맵과 카카오 계정은 그대로예요. <a href="mailto:nyt87@proton.me">nyt87@proton.me</a>로 요청해도 돼요.</p>
+        <h2>어린이</h2>
+        <p>magomap은 만 14세 미만 어린이를 위한 서비스가 아니에요.</p>
+        <h2>이 홈페이지</h2>
+        <p>이 홈페이지는 추적, 분석 도구, 쿠키를 쓰지 않아요.</p>
+        <h2>변경</h2>
+        <p>이 페이지가 바뀌면 위의 날짜가 바뀌어요.</p>
       </div>
     </main>
     <footer class="ds-footer">
@@ -71,6 +95,7 @@
         <div class="ds-footer__bottom">
           <p class="ds-footer__credit">&copy; 2026 magomap. <a class="ds-footer__link ds-footer__link--inline" href="https://nyt87.github.io/" target="_blank" rel="noopener noreferrer">nyt87</a>이 <span role="img" aria-label="사랑" class="ds-footer__heart">&#10084;</span>을 담아 만들었어요.</p>
           <p class="ds-footer__note">magomap은 개인이 만든 독립 프로젝트예요. 카카오와는 관련이 없어요.</p>
+          <p class="ds-footer__note"><a class="ds-footer__link ds-footer__link--inline" href="/magomap/ko/privacy/">개인정보</a> · <a class="ds-footer__link ds-footer__link--inline" href="/magomap/ko/terms/">이용약관</a> · <a class="ds-footer__link ds-footer__link--inline" href="mailto:nyt87@proton.me">nyt87@proton.me</a></p>
         </div>
       </div>
     </footer>

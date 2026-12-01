@@ -36,7 +36,16 @@ const inject = (): Plugin => ({
 });
 
 // English is the default at the root; Korean lives under ko/.
-const pages = ["", "get-started/", "privacy/", "ko/", "ko/get-started/", "ko/privacy/"];
+const pages = [
+  "",
+  "get-started/",
+  "privacy/",
+  "terms/",
+  "ko/",
+  "ko/get-started/",
+  "ko/privacy/",
+  "ko/terms/",
+];
 
 export default defineConfig({
   base: "/magomap/",
