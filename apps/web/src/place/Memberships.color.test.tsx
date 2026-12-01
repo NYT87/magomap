@@ -33,7 +33,7 @@ async function open() {
   const db = openUserDb(`mcolor${n}`);
   await seed(db);
   render(<Memberships placeId={PLACE.id} />);
-  await screen.findByText("제주 카페", { selector: ".mm-chip__name" });
+  await screen.findByText("제주 카페", { selector: ".ds-chip__label" });
   return db;
 }
 const button = (list: string) => screen.queryByRole("button", { name: `Change colour in ${list}` });
@@ -60,7 +60,7 @@ describe("Memberships: changing a colour", () => {
       updatedAt: 1,
       deletedAt: null,
     });
-    await screen.findByText("새 리스트", { selector: ".mm-chip__name" });
+    await screen.findByText("새 리스트", { selector: ".ds-chip__label" });
     expect(button("새 리스트")).toBeNull();
     expect(screen.queryByRole("button", { name: /note.*새 리스트|새 리스트.*note/i })).toBeNull();
   });

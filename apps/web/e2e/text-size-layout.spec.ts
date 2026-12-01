@@ -18,7 +18,7 @@ const MAP_PARTS = ".leaflet-container, .marker-cluster, .mm-pin-host";
 async function cutOff(page: Page) {
   return page.evaluate((mapParts) => {
     const sel =
-      "button, .mm-chip__name, .mm-switch__name, .mm-nav__item, .ds-alert, h1, h2, h3, h4, .mm-picker__title, a";
+      "button, .ds-chip__label, .ds-list__title, .mm-switch__name, .mm-nav__item, .ds-alert, h1, h2, h3, h4, .mm-picker__title, a";
     const bad: string[] = [];
     for (const el of document.querySelectorAll<HTMLElement>(sel)) {
       if (el.closest(mapParts) || el.offsetParent === null) continue;

@@ -35,7 +35,7 @@ test("a place added to her Kakao list without the extension waits, marked, and c
   const kakao = p.getByRole("group", { name: "Kakao Map" });
   await expect(kakao.getByText(/next time you open magomap in Chrome on a computer/)).toBeVisible();
   await kakao.getByRole("button", { name: target.list }).click();
-  const chip = p.locator(".mm-chip", { hasText: target.list });
+  const chip = p.locator(".ds-chip", { hasText: target.list });
   await expect(chip).toContainText("Not yet in Kakao Map");
 
   await other.setOffline(false);
@@ -51,7 +51,7 @@ test("a place added to her Kakao list without the extension waits, marked, and c
   // Cancelled, it's gone here, and the cancel is synced.
   await p.goto(`/places/${target.place}/details`);
   await p.getByRole("button", { name: `Don't add to ${target.list}` }).click();
-  await expect(p.locator(".mm-chip", { hasText: target.list })).toHaveCount(0);
+  await expect(p.locator(".ds-chip", { hasText: target.list })).toHaveCount(0);
   await expect(p.getByRole("status").filter({ hasText: "Synced" })).toBeVisible({
     timeout: 20_000,
   });

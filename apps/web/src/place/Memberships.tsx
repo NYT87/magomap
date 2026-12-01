@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../components/Icon";
 import { currentDb } from "../data/db";
@@ -245,10 +245,14 @@ export function Memberships({ placeId }: { placeId: string }) {
           const canEditNote = isOwned && noteReady;
           return (
             <li key={item.id} className="mm-membership">
-              <div className="mm-chip" data-removed={item.removedAtProvider != null || undefined}>
-                <span className="mm-swatch" style={{ background: color }} aria-hidden />
-                <div className="mm-chip__text">
-                  <span className="mm-chip__name">{list.name}</span>
+              <div
+                className={pending ? "ds-chip ds-chip--pending" : "ds-chip"}
+                style={{ "--ds-chip-dot": color } as CSSProperties}
+                data-removed={item.removedAtProvider != null || undefined}
+              >
+                <span className="ds-chip__dot" aria-hidden />
+                <div className="ds-chip__main">
+                  <span className="ds-chip__label">{list.name}</span>
                   {/* The note is the row's second line; while it's being edited, the box below has it. */}
                   {note && editingNote !== item.id && (
                     <figure
@@ -265,12 +269,12 @@ export function Memberships({ placeId }: { placeId: string }) {
                     </figure>
                   )}
                   {item.removedAtProvider != null && (
-                    <span className="mm-chip__meta">{t("place.removedFromKakao")}</span>
+                    <span className="ds-chip__note">{t("place.removedFromKakao")}</span>
                   )}
                   {pending && (
                     <span
                       id={`pending-${item.id}`}
-                      className="mm-chip__meta"
+                      className="ds-chip__note"
                       data-failed={pending.failed != null || undefined}
                     >
                       {pending.failed === "list_missing"
@@ -284,7 +288,7 @@ export function Memberships({ placeId }: { placeId: string }) {
                 {pending && (
                   <button
                     type="button"
-                    className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg mm-chip__remove"
+                    className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
                     aria-label={t("place.pendingRemove", { name: list.name })}
                     aria-describedby={`pending-${item.id}`}
                     onClick={() => {
@@ -330,7 +334,7 @@ export function Memberships({ placeId }: { placeId: string }) {
                 {section === "mine" && (
                   <button
                     type="button"
-                    className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg mm-chip__remove"
+                    className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
                     aria-label={t("place.removeFrom", { name: list.name })}
                     onClick={() => {
                       // Marked first: the list may redraw before the removal's promise settles.

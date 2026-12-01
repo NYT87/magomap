@@ -596,8 +596,7 @@ a {
   gap: var(--space-sm);
 }
 
-.mm-places__list,
-.mm-picker__list {
+.mm-places__list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -766,16 +765,9 @@ a {
   transform: translateX(18px);
 }
 
-.mm-swatch {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  /* A darker shade of the fill at the edge: Kakao's light colours stay visible on the page. */
-  box-shadow: inset 0 0 0 1px var(--color-pin-edge);
-}
-
-.mm-swatch--ring {
+/* "Saved, not in a list": a ring, not a colour. */
+.mm-dot--ring {
+  background: transparent;
   border: 3px solid var(--color-pine);
   box-shadow: none;
 }
@@ -1361,44 +1353,13 @@ a {
   color: var(--color-text-secondary);
 }
 
-.mm-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-sm);
-  min-height: 44px;
-  padding: 4px 4px 4px 14px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-}
-
-.mm-chip:not(:has(.mm-chip__remove)) {
-  padding-right: 14px;
-}
-
-.mm-chip__text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.3;
-}
-
-.mm-chip__name {
-  font-weight: 600;
-  font-size: var(--mm-text-md);
-}
-
-.mm-chip[data-removed] .mm-chip__name {
+.ds-chip[data-removed] .ds-chip__label {
   text-decoration: line-through;
   color: var(--color-text-secondary);
 }
 
-.mm-chip__meta {
-  color: var(--color-text-secondary);
-  font-size: var(--mm-text-xs);
-}
-
 /* A pending add to a Kakao list that can't go: said in the error colour, not only greyed. */
-.mm-chip__meta[data-failed] {
+.ds-chip__note[data-failed] {
   color: var(--color-error);
 }
 
@@ -1452,35 +1413,6 @@ a {
 
 /* ---------- Lists and import ---------- */
 
-/* A list row: the link (opens the list) takes the room, the switch sits at the end. */
-.mm-list-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.mm-list-row__link {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-  min-height: 56px;
-  padding: var(--space-xs) 0;
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.mm-list-row__link .mm-switch__label {
-  min-width: 0;
-}
-
-/* A long list name wraps onto more lines; larger text must never cut it off. */
-.mm-list-row__link .mm-switch__name {
-  overflow-wrap: anywhere;
-}
-
 .mm-switch--bare {
   flex: none;
   justify-content: center;
@@ -1494,53 +1426,17 @@ a {
   text-decoration: line-through;
 }
 
-.mm-colors {
+/* The list form's own buttons: it sits in a dialog's body, not its footer. */
+.mm-dialog__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--space-sm);
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
 .mm-colors legend {
   width: 100%;
   margin-bottom: var(--space-xs);
-}
-
-.mm-color {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  cursor: pointer;
-}
-
-.mm-color input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.mm-color__dot {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--color-bg);
-}
-
-.mm-color input:checked + .mm-color__dot {
-  box-shadow:
-    0 0 0 2px var(--color-bg),
-    0 0 0 4px var(--color-text);
-}
-
-.mm-color input:focus-visible + .mm-color__dot {
-  outline: 3px solid var(--color-river);
-  outline-offset: 4px;
 }
 
 .mm-progress {
@@ -1840,48 +1736,7 @@ a {
 /* ---------- Colour picker (a place's colour in one list) ---------- */
 
 .mm-color-picker {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs);
-  margin: 0;
-  padding: 0;
-  border: 0;
   min-width: 0;
-}
-
-.mm-color-picker__option {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
-
-.mm-color-picker__dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-  box-shadow: inset 0 0 0 1px var(--color-pin-edge);
-}
-
-.mm-color-picker__option[aria-pressed="true"] .mm-color-picker__dot {
-  border-color: var(--color-text);
-  box-shadow:
-    0 0 0 2px var(--color-surface) inset,
-    0 0 0 3px var(--color-pin-edge) inset;
-}
-
-.mm-color-picker__option:focus-visible {
-  outline: 2px solid var(--color-pine);
-  outline-offset: -2px;
-  border-radius: 50%;
 }
 
 .mm-color-picker__status {
@@ -2053,24 +1908,25 @@ a {
 }
 
 /* On a place, each list takes its whole row: its name, then its icons at the end. */
-.mm-membership .mm-chip {
+.mm-membership .ds-chip {
   display: flex;
   width: 100%;
+  font-size: var(--mm-text-md);
 }
-.mm-membership .mm-chip__text {
+/* Its actions are 44px buttons, not the chip's smaller ones: the same tight end. */
+.ds-chip:has(> .ds-btn) {
+  padding-right: var(--space-1);
+}
+.mm-membership .ds-chip__main {
   flex: 1;
   min-width: 0;
 }
 
 /* A list's Kakao note is the second line of its row, under the name: quieter than the name, with
    no rule of its own (the row's swatch already carries the list's colour). */
-.mm-chip .mm-kakao-note__text {
+.ds-chip .mm-kakao-note__text {
   padding-inline-start: 0;
   color: var(--color-text-secondary);
   font-size: var(--mm-text-sm);
   line-height: 1.4;
-}
-.mm-chip:has(.mm-kakao-note) {
-  padding-block: var(--space-xs);
-  border-radius: var(--radius-card);
 }

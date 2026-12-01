@@ -42,7 +42,7 @@ async function open(
   await db.user_lists.put(access("l_kakao_4", "owner"));
   await extra(db);
   render(<Memberships placeId={PLACE.id} />);
-  await screen.findByText("제주 카페", { selector: ".mm-chip__name" });
+  await screen.findByText("제주 카페", { selector: ".ds-chip__label" });
   return db;
 }
 
@@ -77,8 +77,8 @@ describe("Memberships: her Kakao lists", () => {
     await user.click(screen.getByRole("button", { name: "Add to list" }));
     await user.click(screen.getByRole("button", { name: "새 리스트" }));
     await waitFor(async () => expect((await db.kakao_adds.get(ADD_ID))?.deletedAt).toBeNull());
-    const chip = (await screen.findByText("새 리스트", { selector: ".mm-chip__name" })).closest(
-      ".mm-chip",
+    const chip = (await screen.findByText("새 리스트", { selector: ".ds-chip__label" })).closest(
+      ".ds-chip",
     ) as HTMLElement;
     expect(within(chip).getByText("Not yet in Kakao Map")).toBeInTheDocument();
     await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
@@ -108,7 +108,7 @@ describe("Memberships: her Kakao lists", () => {
     await user.click(await screen.findByRole("button", { name: "Don't add to 새 리스트" }));
     await waitFor(async () => expect((await db.kakao_adds.get(ADD_ID))?.deletedAt).not.toBeNull());
     await waitFor(() =>
-      expect(screen.queryByText("새 리스트", { selector: ".mm-chip__name" })).toBeNull(),
+      expect(screen.queryByText("새 리스트", { selector: ".ds-chip__label" })).toBeNull(),
     );
     // Said, and the keyboard isn't dropped: focus goes to a remaining chip's button.
     expect(screen.getByRole("status")).toHaveTextContent("Won't be added to 새 리스트.");
@@ -126,7 +126,7 @@ describe("Memberships: her Kakao lists", () => {
     await open((db) => db.kakao_adds.put(pendingRow()));
     await user.click(await screen.findByRole("button", { name: "Don't add to 새 리스트" }));
     await waitFor(() =>
-      expect(screen.queryByText("새 리스트", { selector: ".mm-chip__name" })).toBeNull(),
+      expect(screen.queryByText("새 리스트", { selector: ".ds-chip__label" })).toBeNull(),
     );
     await waitFor(() => expect(document.activeElement?.closest(".mm-memberships")).not.toBeNull());
     vi.restoreAllMocks();
