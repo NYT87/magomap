@@ -52,18 +52,42 @@
     <main id="main" class="ds-container">
       <div class="ds-prose">
         <h1>Privacy</h1>
-        <p class="lead">magomap stores only what the map needs.</p>
-        <h2>What's stored</h2>
+        <p class="lead">magomap stores only what the map needs, and nothing for advertising or tracking.</p>
+        <p>Last updated: 1 December 2026</p>
+        <p>magomap is a personal, non-commercial project, open to invited people only. The person responsible for your data is its maker, reachable at <a href="mailto:nyt87@proton.me">nyt87@proton.me</a>.</p>
+        <h2>What's stored on magomap's server</h2>
         <ul>
-          <li>Your Kakao user id and nickname (to sign you in)</li>
-          <li>Your saved places, lists, visit notes and links</li>
-          <li>Previous locations of places</li>
+          <li>Your Kakao user id and nickname, to sign you in</li>
+          <li>Your saved places, lists, visit notes and links, and previous locations of places</li>
+          <li>From a Kakao Map sync: your Kakao Map lists, their places and your notes on them, and which Kakao Map account they came from</li>
           <li>Sign-in sessions (tokens are stored only as hashes)</li>
         </ul>
-        <h2>How to delete it</h2>
-        <p>In the app, go to Account → Delete account. Your data is removed from the server and from that device. Kakao Map and your Kakao account aren't touched.</p>
-        <h2>No tracking</h2>
+        <p>Place details (name, address, location) are shared between everyone who saved the same place. Your visit notes and links are yours only. A Kakao Map list you made public in Kakao Map is the same list for magomap users who follow it there.</p>
+        <h2>What stays on your device</h2>
+        <ul>
+          <li>A copy of your data, so the app works offline</li>
+          <li>Your settings, like the theme and the map</li>
+          <li>One cookie, <code>mm_session</code>, that keeps you signed in for up to 30 days. It is needed for the app to work, so there is no cookie banner. magomap sets no other cookies.</li>
+        </ul>
+        <h2>Who else is involved</h2>
+        <ul>
+          <li><strong>Kakao</strong>: sign-in with Kakao, place search (magomap's server sends Kakao your search words, or the map point you pressed to see nearby places) and, if you choose the Kakao map, Kakao's map, loaded from Kakao.</li>
+          <li><strong>OpenStreetMap</strong>: the default map. Your browser loads map images from OpenStreetMap's servers, which see your IP address.</li>
+          <li><strong>Cloudflare</strong> hosts magomap. Like any web host, it handles your requests and keeps short-lived technical logs.</li>
+        </ul>
+        <p>Each follows its own privacy policy. magomap doesn't sell or share your data with anyone else, and uses no analytics.</p>
+        <h2>The magomap extension</h2>
+        <p>On a computer, the extension reads your lists from Kakao Map in your browser, only when you sync or open a place, and sends them only to your own magomap. It keeps its sign-in token, and for the browser session only, a copy of what it read and note drafts not yet saved; those go when the browser closes.</p>
+        <h2>How long it's kept</h2>
+        <p>Your data stays while you have an account. Lists uploaded during a Kakao Map sync are deleted when the sync finishes, or after 7 days if it's abandoned.</p>
+        <h2>Download or delete your data</h2>
+        <p>In the app, Account → Download my data gives you your notes, links, lists and saved places as a JSON file. Account → Delete account removes your data from the server and from that device. Kakao Map and your Kakao account aren't touched. You can also write to <a href="mailto:nyt87@proton.me">nyt87@proton.me</a>.</p>
+        <h2>Children</h2>
+        <p>magomap isn't meant for children under 14.</p>
+        <h2>This homepage</h2>
         <p>This homepage has no tracking, no analytics and no cookies.</p>
+        <h2>Changes</h2>
+        <p>When this page changes, the date above changes.</p>
       </div>
     </main>
     <footer class="ds-footer">
@@ -71,6 +95,7 @@
         <div class="ds-footer__bottom">
           <p class="ds-footer__credit">&copy; 2026 magomap. Made with <span role="img" aria-label="love" class="ds-footer__heart">&#10084;</span> by <a class="ds-footer__link ds-footer__link--inline" href="https://nyt87.github.io/" target="_blank" rel="noopener noreferrer">nyt87</a>.</p>
           <p class="ds-footer__note">magomap is an independent personal project. It isn't affiliated with Kakao.</p>
+          <p class="ds-footer__note"><a class="ds-footer__link ds-footer__link--inline" href="/magomap/privacy/">Privacy</a> · <a class="ds-footer__link ds-footer__link--inline" href="/magomap/terms/">Terms</a> · <a class="ds-footer__link ds-footer__link--inline" href="mailto:nyt87@proton.me">nyt87@proton.me</a></p>
         </div>
       </div>
     </footer>
