@@ -258,7 +258,7 @@ export function Account({ me }: { me: Me }) {
             <div className="ds-details__row">
               <dt>{t("account.nameShort")}</dt>
               <dd>{me.displayName || "-"}</dd>
-              <div className="ds-details__action">
+              <dd className="ds-details__action">
                 <button
                   ref={editNameButton}
                   type="button"
@@ -274,7 +274,7 @@ export function Account({ me }: { me: Me }) {
                 >
                   <Icon name="pencil" size={18} strokeWidth={1.75} />
                 </button>
-              </div>
+              </dd>
             </div>
             {kakaoTail && (
               <div className="ds-details__row">
