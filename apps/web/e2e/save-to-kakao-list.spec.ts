@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { BADA, devLogin, syncFromKakao } from "./helpers";
+import { BADA, devLogin, ownKakaoListId, syncFromKakao } from "./helpers";
 
 // A phone has no extension: a place added to one of her Kakao lists waits, marked, and is kept
 // across going back online. Each project adds a different place to a different list, and cancels
@@ -11,10 +11,11 @@ test("a place added to her Kakao list without the extension waits, marked, and c
 }, info) => {
   const phone = info.project.name === "phone";
   const target = phone
-    ? { place: BADA, title: "바다정원 카페", list: "서울 맛집", listId: "l_kakao_102" }
-    : { place: "p_kakao_11223344", title: "명동 칼국수", list: "제주 카페", listId: "l_kakao_101" };
+    ? { place: BADA, title: "바다정원 카페", list: "서울 맛집", folder: 102 }
+    : { place: "p_kakao_11223344", title: "명동 칼국수", list: "제주 카페", folder: 101 };
   await devLogin(context, "222");
   await syncFromKakao(page);
+  const listId = await ownKakaoListId(page, target.folder);
 
   // Another browser of hers, with no extension in it.
   const other = await browser.newContext({ locale: "en-US" });
@@ -42,7 +43,7 @@ test("a place added to her Kakao list without the extension waits, marked, and c
     timeout: 20_000,
   });
   // In the list too, marked.
-  await p.goto(`/lists/${target.listId}`);
+  await p.goto(`/lists/${listId}`);
   await expect(p.locator(".mm-place-row", { hasText: target.title })).toContainText(
     "Not yet in Kakao Map",
   );

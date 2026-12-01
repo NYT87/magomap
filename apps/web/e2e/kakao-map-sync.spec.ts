@@ -255,8 +255,9 @@ test("Korean: the same states read naturally", async ({ page, context }, info) =
     `내 magomap은 수지님의 카카오맵 계정(끝자리 ${tail})에서 동기화해요. 지금 이 브라우저는 민수님의 카카오맵 계정(끝자리 8888)으로 로그인되어 있어요.`,
   );
   await expect(mismatch).toContainText(
-    "메모와 저장한 장소는 그대로 남아요. 이 카카오맵 계정에 없는 리스트는 동기화 후 '카카오에서 삭제됨'으로 표시돼요.",
+    "magomap 계정은 처음 연결한 카카오맵 계정에서만 동기화해요.",
   );
+  await expect(mismatch.getByRole("link", { name: /내 계정으로 로그인/ })).toBeVisible();
   await shoot(page, "ko-mismatch");
   await mismatch.getByRole("button", { name: "취소" }).click();
 });

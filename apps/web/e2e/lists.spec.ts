@@ -39,10 +39,10 @@ test("the Lists tab is where lists are switched on and off the map", async ({
   }
 });
 
-test("an old link to the import page lands on Account", async ({ page, context }) => {
+test("an old link to the import page lands on Sync", async ({ page, context }) => {
   await devLogin(context, "111");
   await page.goto("/import");
-  await expect(page).toHaveURL(/\/account$/);
+  await expect(page).toHaveURL(/\/sync$/);
   await expect(page.getByRole("heading", { name: "Sync from Kakao Map" })).toBeVisible();
 });
 

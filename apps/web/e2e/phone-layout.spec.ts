@@ -68,7 +68,8 @@ test("a long header title wraps instead of being clipped, and the sync icon stay
   const after = (await header.boundingBox())?.height ?? 0;
   expect(after).toBeGreaterThan(before);
   expect(after).toBeGreaterThan(44);
-  const icon = await page.locator(".mm-page__header button").last().boundingBox();
+  // The sync status opens the Sync page, so it is a link.
+  const icon = await page.locator(".mm-page__header a").last().boundingBox();
   const width = page.viewportSize()?.width ?? 0;
   expect(icon).not.toBeNull();
   expect((icon?.x ?? 0) + (icon?.width ?? 0)).toBeLessThanOrEqual(width);

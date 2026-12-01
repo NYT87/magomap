@@ -7,17 +7,13 @@ const SCREENS = [
   { name: "Map", path: "/", ready: ".mm-map-top .mm-search__box" },
   { name: "Lists", path: "/lists", ready: ".mm-page__title" },
   { name: "Account", path: "/account", ready: ".mm-page__title" },
+  { name: "Sync", path: "/sync", ready: ".mm-page__title" },
   { name: "a place page", path: `/places/${BADA}/details`, ready: ".mm-section__title" },
   { name: "a place card", path: `/places/${BADA}`, ready: ".mm-place-peek__name" },
 ] as const;
 
 // Map pins and clusters and the map providers' controls are out of scope.
 const MAP_PARTS = ".leaflet-container, .marker-cluster, .mm-pin-host";
-
-async function openSyncSheet(page: Page) {
-  await page.locator('.mm-map-tools button[aria-haspopup="dialog"]').click();
-  await page.locator(".mm-sheet").waitFor();
-}
 
 async function cutOff(page: Page) {
   return page.evaluate((mapParts) => {
@@ -90,9 +86,6 @@ for (const lang of ["en", "ko"] as const) {
         await showAtCap(page, s.path, s.ready);
         expect(await cutOff(page), s.name).toEqual([]);
       }
-      await showAtCap(page, "/", ".mm-map-top .mm-search__box");
-      await openSyncSheet(page);
-      expect(await cutOff(page), "Sync sheet").toEqual([]);
     });
 
     test("tap targets stay at least 44px at the cap", async ({ page }, info) => {
@@ -101,9 +94,6 @@ for (const lang of ["en", "ko"] as const) {
         await showAtCap(page, s.path, s.ready);
         expect(await smallTargets(page), s.name).toEqual([]);
       }
-      await showAtCap(page, "/", ".mm-map-top .mm-search__box");
-      await openSyncSheet(page);
-      expect(await smallTargets(page), "Sync sheet").toEqual([]);
     });
 
     test("a place card stays on screen, above the tabs, at the cap", async ({ page }, info) => {
@@ -115,27 +105,6 @@ for (const lang of ["en", "ko"] as const) {
       expect(card.y).toBeGreaterThanOrEqual(0);
       expect(card.y + card.height).toBeLessThanOrEqual(nav.y + 1);
       await expect(page.locator(".mm-place-peek__name")).toBeInViewport();
-    });
-
-    test("the Sync sheet scrolls at the cap", async ({ page }, info) => {
-      if (info.project.name !== "phone") return;
-      await showAtCap(page, "/", ".mm-map-top .mm-search__box");
-      await openSyncSheet(page);
-      await page.locator(".mm-sheet__body").evaluate((el) => {
-        el.scrollTop = el.scrollHeight;
-      });
-      const close = page.locator(".mm-sheet .mm-icon-button");
-      await close.scrollIntoViewIfNeeded();
-      await expect(close).toBeInViewport();
-      const sheet = await page.locator(".mm-sheet").boundingBox();
-      expect((sheet?.y ?? 0) + (sheet?.height ?? 0)).toBeLessThanOrEqual(
-        (page.viewportSize()?.height ?? 0) + 1,
-      );
-      const actions = page.locator(".mm-sheet__body button");
-      if ((await actions.count()) > 0) {
-        await actions.last().scrollIntoViewIfNeeded();
-        await expect(actions.last()).toBeInViewport();
-      }
     });
   });
 }

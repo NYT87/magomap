@@ -12,6 +12,10 @@ test("a note written offline survives a reload and syncs when back online", asyn
   await page.goto(`/places/${BADA}/details`);
   await expect(page.getByRole("heading", { name: "바다정원 카페" })).toBeVisible();
 
+  // The reload offline is served by the service worker: wait until it has installed.
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
   await context.setOffline(true);
   await page.getByRole("button", { name: "Add visit note" }).click();
   await page.getByRole("textbox", { name: "Note" }).fill(text);
