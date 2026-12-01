@@ -1,5 +1,5 @@
 import type { ListRow } from "@magomap/domain";
-import { type ReactNode, useId } from "react";
+import { type CSSProperties, type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { Icon } from "../components/Icon";
@@ -69,15 +69,17 @@ function Row({
   const { t } = useTranslation();
   const { hidden, setVisible } = useMapPrefs();
   return (
-    <li className="mm-list-row">
-      <Link href={href} className="mm-list-row__link">
-        {swatch}
-        <span className="mm-switch__label">
-          <span className="mm-switch__name">{name}</span>
-          <span className="mm-muted">{detail}</span>
+    <li className="ds-list__item">
+      <Link href={href} className="ds-list__link">
+        <span className="ds-list__lead">{swatch}</span>
+        <span className="ds-list__main">
+          <span className="ds-list__title">{name}</span>
+          {detail && <span className="ds-list__meta">{detail}</span>}
         </span>
-        {readOnly && <Icon name="lock-keyhole" size={16} strokeWidth={1.75} className="mm-muted" />}
-        <Icon name="chevron-right" size={18} strokeWidth={1.75} className="mm-muted" />
+        <span className="ds-list__trail">
+          {readOnly && <Icon name="lock-keyhole" size={16} strokeWidth={1.75} />}
+          <Icon name="chevron-right" size={18} strokeWidth={1.75} />
+        </span>
       </Link>
       <Switch
         checked={!hidden.has(id)}
@@ -115,7 +117,7 @@ function Section({ title, ids, children }: { title: string; ids: string[]; child
           </button>
         </span>
       </div>
-      <ul className="mm-picker__list">{children}</ul>
+      <ul className="ds-list mm-picker__list">{children}</ul>
     </fieldset>
   );
 }
@@ -149,7 +151,13 @@ export function ListPicker({ sections }: { sections: Sections }) {
       ]
         .filter(Boolean)
         .join(" · ")}
-      swatch={<span className="mm-swatch" style={{ background: color }} aria-hidden />}
+      swatch={
+        <span
+          className="ds-list__dot"
+          style={{ "--ds-list-dot": color } as CSSProperties}
+          aria-hidden
+        />
+      }
       readOnly={opts.readOnly}
     />
   );
@@ -172,7 +180,7 @@ export function ListPicker({ sections }: { sections: Sections }) {
               href={`/lists/${SAVED_GROUP}`}
               name={t("picker.saved")}
               detail={t("picker.count", { count: sections.savedNotInList })}
-              swatch={<span className="mm-swatch mm-swatch--ring" aria-hidden />}
+              swatch={<span className="ds-list__dot mm-dot--ring" aria-hidden />}
             />
           )}
         </Section>

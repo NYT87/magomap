@@ -38,7 +38,7 @@
     "@magomap/domain": "workspace:*",
     "@nyt87/icons": "1.1.0",
     "@nyt87/tokens": "^0.1.3",
-    "@nyt87/ui": "^0.2.6",
+    "@nyt87/ui": "^0.2.7",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "i18next": "^26.7.1",

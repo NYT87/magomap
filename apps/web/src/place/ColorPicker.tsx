@@ -1,5 +1,5 @@
 import { KAKAO_PLACE_COLORS } from "@magomap/domain/providers/kakao";
-import { useRef, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ColorError, setPlaceColor } from "./setPlaceColor";
 
@@ -61,19 +61,20 @@ export function ColorPicker({
   };
 
   return (
-    <fieldset className="mm-color-picker" aria-busy={busy}>
+    <fieldset className="ds-swatches mm-color-picker" aria-busy={busy}>
       <legend className="mm-visually-hidden">{t("place.color.in", { name: listName })}</legend>
       {Object.entries(KAKAO_PLACE_COLORS).map(([code, { name, value }]) => (
         // Real buttons, so arrow keys only move focus: a colour is sent only on click or Enter.
         <button
           key={code}
           type="button"
-          className="mm-color-picker__option"
+          className="ds-swatch"
+          style={{ "--ds-swatch": value } as CSSProperties}
           aria-pressed={current === code}
           aria-label={t(`place.color.names.${name}`)}
           onClick={() => choose(code)}
         >
-          <span className="mm-color-picker__dot" style={{ background: value }} aria-hidden />
+          <span className="ds-swatch__dot" aria-hidden />
         </button>
       ))}
       <p role="status" className="mm-muted mm-color-picker__status">

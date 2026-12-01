@@ -1,5 +1,5 @@
 import { LIMITS } from "@magomap/domain/limits";
-import { useId, useState } from "react";
+import { type CSSProperties, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LIST_COLORS } from "./colors";
 
@@ -38,10 +38,14 @@ export function ListForm({
         required
         onChange={(e) => setName(e.target.value)}
       />
-      <fieldset className="mm-colors">
+      <fieldset className="ds-swatches mm-colors">
         <legend className="ds-field__label">{t("lists.color")}</legend>
         {LIST_COLORS.map((c) => (
-          <label key={c.key} className="mm-color">
+          <label
+            key={c.key}
+            className="ds-swatch"
+            style={{ "--ds-swatch": c.value } as CSSProperties}
+          >
             <input
               type="radio"
               name="color"
@@ -49,7 +53,7 @@ export function ListForm({
               checked={color.toUpperCase() === c.value}
               onChange={() => setColor(c.value)}
             />
-            <span className="mm-color__dot" style={{ background: c.value }} aria-hidden />
+            <span className="ds-swatch__dot" aria-hidden />
             <span className="mm-visually-hidden">{t(`lists.colors.${c.key}`)}</span>
           </label>
         ))}

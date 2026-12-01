@@ -38,7 +38,7 @@ async function open() {
   const db = openUserDb(`mnote${n}`);
   await seed(db);
   render(<Memberships placeId={PLACE.id} />);
-  await screen.findByText("제주 카페", { selector: ".mm-chip__name" });
+  await screen.findByText("제주 카페", { selector: ".ds-chip__label" });
   return db;
 }
 const edit = (list: string) => screen.queryByRole("button", { name: `Edit Kakao note in ${list}` });
@@ -59,7 +59,7 @@ describe("Memberships: editing a Kakao note", () => {
     const pencil = await screen.findByRole("button", { name: "Edit Kakao note in 제주 카페" });
     expect(pencil.textContent?.trim()).toBe("");
     expect(pencil).toHaveClass("ds-btn--icon-only");
-    const chip = pencil.closest(".mm-chip");
+    const chip = pencil.closest(".ds-chip");
     expect(chip).not.toBeNull();
     expect(chip?.querySelector("[aria-label='Change colour in 제주 카페']")).not.toBeNull();
     expect(pencil).toHaveAttribute("aria-expanded", "false");

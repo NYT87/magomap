@@ -19,7 +19,7 @@ describe("Memberships", () => {
     const user = userEvent.setup();
     render(<Memberships placeId={PLACE.id} />);
     expect(
-      await screen.findByText("제주 카페", { selector: ".mm-chip__name" }),
+      await screen.findByText("제주 카페", { selector: ".ds-chip__label" }),
     ).toBeInTheDocument();
     // The same note in two lists shows under each of them.
     expect(screen.getAllByText("창가 자리")).toHaveLength(2);
@@ -151,18 +151,18 @@ describe("Memberships", () => {
     await seed(openUserDb(`m${n}`));
     render(<Memberships placeId={PLACE.id} />);
     const note = await screen.findByRole("figure", { name: "Kakao note: 제주 카페" });
-    const text = note.closest(".mm-chip__text");
+    const text = note.closest(".ds-chip__main");
     expect(text).not.toBeNull();
     // The name first, then the note: two lines in one row.
     expect(text?.firstElementChild).toHaveTextContent("제주 카페");
-    expect(text?.querySelector(".mm-chip__name")?.nextElementSibling).toBe(note);
+    expect(text?.querySelector(".ds-chip__label")?.nextElementSibling).toBe(note);
   });
 
   it("names a list once: the list's name isn't repeated above its note", async () => {
     const db = openUserDb(`members${n}`);
     await seed(db);
     render(<Memberships placeId={PLACE.id} />);
-    await screen.findByText("제주 카페", { selector: ".mm-chip__name" });
+    await screen.findByText("제주 카페", { selector: ".ds-chip__label" });
     expect(screen.getAllByText("제주 카페")).toHaveLength(1);
     expect(screen.getAllByText("가을 산책")).toHaveLength(1);
   });
@@ -193,7 +193,7 @@ describe("Memberships", () => {
     await db.list_items.toCollection().modify({ providerNote: null });
     render(<Memberships placeId={PLACE.id} />);
     expect(
-      await screen.findByText("제주 카페", { selector: ".mm-chip__name" }),
+      await screen.findByText("제주 카페", { selector: ".ds-chip__label" }),
     ).toBeInTheDocument();
     expect(screen.queryAllByRole("figure")).toHaveLength(0);
   });
