@@ -3,6 +3,9 @@ packages:
   - packages/*
 # Dependencies must have been published at least 14 days ago.
 minimumReleaseAge: 20160
+# Our own design system (NYT87/design-system, published with npm trusted publishing) is exempt.
+minimumReleaseAgeExclude:
+  - "@nyt87/*"
 # Native or binary install scripts that are allowed to run.
 allowBuilds:
   better-sqlite3: true

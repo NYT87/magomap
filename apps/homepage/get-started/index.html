@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-accent="pine">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>Get started — magomap</title>
     <meta name="description" content="Sign in with Kakao, sync your lists from Kakao Map, and add magomap to your home screen." />
-    <link rel="icon" href="/magomap/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" hreflang="en" href="%SITE_URL%/get-started/" />
     <link rel="alternate" hreflang="x-default" href="%SITE_URL%/get-started/" />
     <link rel="alternate" hreflang="ko" href="%SITE_URL%/ko/get-started/" />
@@ -17,35 +17,58 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="%SITE_URL%/type-1200x630.png" />
     <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/menu.ts"></script>
   </head>
   <body>
-    <header class="wrap top">
-      <a class="mark" href="/magomap/"><img src="/magomap/favicon.svg" alt="" width="28" height="28" />magomap</a>
-      <nav aria-label="About">
-        <a href="/magomap/">About</a>
-        <a href="/magomap/get-started/" aria-current="page">Get started</a>
-        <a href="/magomap/privacy/">Privacy</a>
-        <a href="/magomap/ko/get-started/" hreflang="ko" lang="ko">한국어</a>
+    <a class="ds-skip" href="#main">Skip to content</a>
+    <header class="ds-header">
+      <div class="ds-container ds-header__bar">
+        <a class="ds-brand" href="/magomap/">
+          <span class="ds-brand__mark" aria-hidden="true"><img src="/favicon.svg" alt="" width="28" height="28" /></span>
+          <span class="ds-brand__name">magomap</span>
+        </a>
+        <nav class="ds-header__nav" aria-label="About">
+          <a class="ds-header__link" href="/magomap/">About</a>
+          <a class="ds-header__link" href="/magomap/get-started/" aria-current="page">Get started</a>
+          <a class="ds-header__link" href="/magomap/privacy/">Privacy</a>
+          <a class="ds-header__link" href="/magomap/ko/get-started/" hreflang="ko" lang="ko">한국어</a>
+        </nav>
+        <div class="ds-header__actions">
+          <a class="ds-btn ds-btn--ghost ds-btn--lg ds-btn--icon-only site-github" href="https://github.com/NYT87/magomap" aria-label="magomap on GitHub">%ICON:github%</a>
+          <a class="ds-btn ds-btn--primary ds-btn--sm" data-app-link href="%APP_URL%">Open magomap</a>
+          <button class="ds-header__menu" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Open navigation menu" data-label-open="Open navigation menu" data-label-close="Close navigation menu"><span class="ds-header__burger" aria-hidden="true"></span></button>
+        </div>
+      </div>
+      <nav id="site-menu" class="ds-header__panel" aria-label="About" hidden>
+        <div class="ds-container">
+            <a class="ds-header__link" href="/magomap/">About</a>
+            <a class="ds-header__link" href="/magomap/get-started/" aria-current="page">Get started</a>
+            <a class="ds-header__link" href="/magomap/privacy/">Privacy</a>
+            <a class="ds-header__link" href="/magomap/ko/get-started/" hreflang="ko" lang="ko">한국어</a>
+            <a class="ds-header__link" href="https://github.com/NYT87/magomap">GitHub</a>
+        </div>
       </nav>
     </header>
-    <main class="wrap">
-      <div class="page">
+    <main id="main" class="ds-container">
+      <div class="ds-prose">
         <h1>Get started</h1>
-        <ol class="steps">
-          <li><h2>Sign in with Kakao</h2><p>Open magomap and tap “Sign in with Kakao”. For now, only invited accounts can use it.</p></li>
-          <li><h2>Sync from Kakao Map</h2><p>On a computer, add the <a href="https://github.com/NYT87/magomap/releases?q=extension-v&amp;expanded=true">magomap extension</a> to Chrome and sign in to Kakao Map in the same browser. Then, in magomap, open Account and choose “Sync from Kakao Map”. Syncing again never changes the notes you wrote here.</p></li>
-          <li><h2>Add to your home screen (iPhone)</h2><p>Open magomap in Safari, tap Share, then “Add to Home Screen”.</p></li>
-          <li><h2>Add to your home screen (Android)</h2><p>Open magomap in Chrome, open the menu, then “Install app” or “Add to Home screen”.</p></li>
+        <ol class="ds-steps">
+          <li><h2 class="ds-steps__title">Sign in with Kakao</h2><p class="ds-steps__text">Open magomap and tap “Sign in with Kakao”. For now, only invited accounts can use it.</p></li>
+          <li><h2 class="ds-steps__title">Sync from Kakao Map</h2><p class="ds-steps__text">On a computer, add the <a href="https://github.com/NYT87/magomap/releases?q=extension-v&amp;expanded=true">magomap extension</a> to Chrome and sign in to Kakao Map in the same browser. Then, in magomap, tap the sync status at the top to open Sync, and choose “Sync from Kakao Map”. Syncing again never changes the notes you wrote here.</p></li>
+          <li><h2 class="ds-steps__title">Add to your home screen (iPhone)</h2><p class="ds-steps__text">Open magomap in Safari, tap Share, then “Add to Home Screen”.</p></li>
+          <li><h2 class="ds-steps__title">Add to your home screen (Android)</h2><p class="ds-steps__text">Open magomap in Chrome, open the menu, then “Install app” or “Add to Home screen”.</p></li>
         </ol>
         <div class="actions">
-          <a class="button button--primary" data-app-link href="%APP_URL%">Open magomap</a>
+          <a class="ds-btn ds-btn--primary ds-btn--lg" data-app-link href="%APP_URL%">Open magomap</a>
         </div>
       </div>
     </main>
-    <footer>
-      <div class="wrap">
-        <p class="footer-line">magomap is an independent personal project. It isn't affiliated with Kakao.</p>
-        <p class="footer-line"><a href="https://github.com/NYT87/magomap">The code is on GitHub.</a></p>
+    <footer class="ds-footer">
+      <div class="ds-container">
+        <div class="ds-footer__bottom">
+          <p class="ds-footer__credit">&copy; 2026 magomap. Made with <span role="img" aria-label="love" class="ds-footer__heart">&#10084;</span> by <a class="ds-footer__link ds-footer__link--inline" href="https://nyt87.github.io/" target="_blank" rel="noopener noreferrer">nyt87</a>.</p>
+          <p class="ds-footer__note">magomap is an independent personal project. It isn't affiliated with Kakao.</p>
+        </div>
       </div>
     </footer>
   </body>
