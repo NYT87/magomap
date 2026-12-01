@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+import { type IconName, icon, names } from "@nyt87/icons";
 import { defineTheme } from "@nyt87/tokens/theme";
 import { defineConfig, type Plugin } from "vite";
 import { appUrlOf } from "./scripts/check-pages";
@@ -17,12 +18,20 @@ if (pine.failures.length > 0) {
   throw new Error(`pine theme contrast: ${JSON.stringify(pine.failures)}`);
 }
 
+function iconName(name: string): IconName {
+  const known = names.find((n) => n === name);
+  if (!known) throw new Error(`unknown icon %ICON:${name}%`);
+  return known;
+}
+
 const inject = (): Plugin => ({
   name: "magomap-urls",
   transformIndexHtml: (html) =>
     html
       .replaceAll("%APP_URL%", APP_URL)
       .replaceAll("%SITE_URL%", SITE_URL)
+      // Icons from the design system, inlined: %ICON:github% (decorative; the link carries the name).
+      .replace(/%ICON:([a-z-]+)%/g, (_, name: string) => icon(iconName(name)))
       .replace("</head>", `<style>${pine.css}</style>\n  </head>`),
 });
 

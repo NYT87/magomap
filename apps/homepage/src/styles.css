@@ -13,6 +13,13 @@ body {
   font: var(--text-md) / var(--leading-normal) var(--font-sans);
 }
 
+/* The GitHub icon has no room in the phone header: there it's a link in the menu (the header's breakpoint). */
+@media (max-width: 52rem) {
+  .site-github {
+    display: none;
+  }
+}
+
 /* Text pages (Get started, Privacy) start below the header like the landing page's hero. */
 main > .ds-prose {
   padding-block: var(--space-7) var(--space-8);
