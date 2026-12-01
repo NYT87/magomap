@@ -123,7 +123,7 @@ export function Memberships({ placeId }: { placeId: string }) {
         <button
           ref={addButton}
           type="button"
-          className="mm-icon-button"
+          className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
           aria-label={t("place.addToList")}
           title={t("place.addToList")}
           aria-expanded={open}
@@ -202,14 +202,14 @@ export function Memberships({ placeId }: { placeId: string }) {
             </label>
             <input
               id={nameId}
-              className="mm-input"
+              className="ds-control"
               value={newName}
               placeholder={t("place.newListName")}
               onChange={(e) => setNewName(e.target.value)}
             />
             <button
               type="submit"
-              className="mm-button mm-button--secondary"
+              className="ds-btn ds-btn--secondary ds-btn--lg"
               disabled={!newName.trim()}
             >
               {t("place.createAndAdd")}
@@ -284,7 +284,7 @@ export function Memberships({ placeId }: { placeId: string }) {
                 {pending && (
                   <button
                     type="button"
-                    className="mm-icon-button mm-chip__remove"
+                    className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg mm-chip__remove"
                     aria-label={t("place.pendingRemove", { name: list.name })}
                     aria-describedby={`pending-${item.id}`}
                     onClick={() => {
@@ -303,7 +303,7 @@ export function Memberships({ placeId }: { placeId: string }) {
                 {canEditNote && (
                   <button
                     type="button"
-                    className="mm-icon-button"
+                    className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
                     id={`note-button-${item.id}`}
                     aria-label={t("place.kakaoNoteEdit.edit", { name: list.name })}
                     title={note ? t("place.kakaoNoteEdit.editShort") : t("place.kakaoNoteEdit.add")}
@@ -316,7 +316,7 @@ export function Memberships({ placeId }: { placeId: string }) {
                 {canColor && (
                   <button
                     type="button"
-                    className="mm-icon-button"
+                    className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
                     id={`color-button-${item.id}`}
                     aria-label={t("place.color.change", { name: list.name })}
                     title={t("place.color.change", { name: list.name })}
@@ -330,7 +330,7 @@ export function Memberships({ placeId }: { placeId: string }) {
                 {section === "mine" && (
                   <button
                     type="button"
-                    className="mm-icon-button mm-chip__remove"
+                    className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg mm-chip__remove"
                     aria-label={t("place.removeFrom", { name: list.name })}
                     onClick={() => {
                       // Marked first: the list may redraw before the removal's promise settles.

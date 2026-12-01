@@ -47,37 +47,47 @@ export function SignIn() {
         <img src="/icons/favicon.svg" alt="" width={64} height={64} className="mm-welcome__mark" />
         <h1 className="mm-welcome__title">{t("signin.title")}</h1>
         <p className="mm-welcome__lead">{t("signin.lead")}</p>
-        <p className={announced ? "mm-note" : "mm-visually-hidden"} role="status">
+        <p className={announced ? "ds-alert" : "mm-visually-hidden"} role="status">
           {announced ? t(announced) : ""}
         </p>
-        <a className="mm-button mm-button--primary mm-button--wide" href="/api/auth/kakao/start">
+        <a
+          className="ds-btn ds-btn--primary ds-btn--lg mm-button--wide"
+          href="/api/auth/kakao/start"
+        >
           {t("signin.kakao")}
         </a>
         {/* Another person on this device: Kakao would otherwise reuse the browser's Kakao login. */}
-        <a className="mm-link-button mm-welcome__alt" href="/api/auth/kakao/start?account=other">
+        <a
+          className="ds-btn ds-btn--ghost ds-btn--lg mm-welcome__alt"
+          href="/api/auth/kakao/start?account=other"
+        >
           {t("signin.otherAccount")}
         </a>
         {config?.devLoginEnabled && (
           <form className="mm-card mm-stack" onSubmit={devLogin}>
             <h2 className="mm-h4">{t("signin.devTitle")}</h2>
-            <label className="mm-field">
-              <span className="mm-field__label">{t("signin.devUser")}</span>
+            <label className="ds-field">
+              <span className="ds-field__label">{t("signin.devUser")}</span>
               <input
-                className="mm-input"
+                className="ds-control"
                 value={userId}
                 required
                 onChange={(e) => setUserId(e.target.value)}
               />
             </label>
-            <label className="mm-field">
-              <span className="mm-field__label">{t("signin.devName")}</span>
-              <input className="mm-input" value={name} onChange={(e) => setName(e.target.value)} />
+            <label className="ds-field">
+              <span className="ds-field__label">{t("signin.devName")}</span>
+              <input
+                className="ds-control"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
             </label>
-            <button type="submit" className="mm-button mm-button--secondary">
+            <button type="submit" className="ds-btn ds-btn--secondary ds-btn--lg">
               {t("signin.devSubmit")}
             </button>
             {failed && (
-              <p className="mm-error" role="alert">
+              <p className="ds-field__error" role="alert">
                 {t("signin.devFailed")}
               </p>
             )}

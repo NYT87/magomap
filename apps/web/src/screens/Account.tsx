@@ -211,10 +211,10 @@ export function Account({ me }: { me: Me }) {
               void saveName();
             }}
           >
-            <label className="mm-field">
-              <span className="mm-field__label">{t("account.nameLabel")}</span>
+            <label className="ds-field">
+              <span className="ds-field__label">{t("account.nameLabel")}</span>
               <input
-                className="mm-input"
+                className="ds-control"
                 value={nameDraft}
                 // Not cut while typing (that breaks Korean input mid-syllable): Save waits instead.
                 onChange={(e) => setNameDraft(e.target.value)}
@@ -227,25 +227,25 @@ export function Account({ me }: { me: Me }) {
               />
             </label>
             {/* Always there, so a screen reader announces the limit the moment it's passed. */}
-            <p className={nameTooLong ? "mm-note" : undefined} id={nameLongId} role="status">
+            <p className={nameTooLong ? "ds-alert" : undefined} id={nameLongId} role="status">
               {nameTooLong ? t("account.nameTooLong", { max: LIMITS.nickname }) : ""}
             </p>
             {nameError && (
-              <p className="mm-error" role="alert" id={nameErrorId}>
+              <p className="ds-field__error" role="alert" id={nameErrorId}>
                 {t("account.failed")}
               </p>
             )}
             <div className="mm-editor__actions">
               <button
                 type="submit"
-                className="mm-button mm-button--primary"
+                className="ds-btn ds-btn--primary ds-btn--lg"
                 disabled={savingName || nameTooLong}
               >
                 {t("account.save")}
               </button>
               <button
                 type="button"
-                className="mm-button mm-button--secondary"
+                className="ds-btn ds-btn--secondary ds-btn--lg"
                 onClick={() => setEditingName(false)}
               >
                 {t("account.cancel")}
@@ -261,7 +261,7 @@ export function Account({ me }: { me: Me }) {
               <button
                 ref={editNameButton}
                 type="button"
-                className="mm-icon-button"
+                className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
                 aria-label={t("account.editName")}
                 title={t("account.editName")}
                 disabled={!online}
@@ -285,10 +285,10 @@ export function Account({ me }: { me: Me }) {
       </section>
 
       <section className="mm-card">
-        <label className="mm-field">
-          <span className="mm-field__label">{t("account.language")}</span>
+        <label className="ds-field">
+          <span className="ds-field__label">{t("account.language")}</span>
           <select
-            className="mm-input"
+            className="ds-control ds-control--select"
             value={i18n.language}
             onChange={(e) => setLanguage(e.target.value as Lang)}
           >
@@ -300,10 +300,10 @@ export function Account({ me }: { me: Me }) {
             </option>
           </select>
         </label>
-        <label className="mm-field">
-          <span className="mm-field__label">{t("account.theme")}</span>
+        <label className="ds-field">
+          <span className="ds-field__label">{t("account.theme")}</span>
           <select
-            className="mm-input"
+            className="ds-control ds-control--select"
             value={theme}
             onChange={(e) => {
               setTheme(e.target.value as ThemeChoice);
@@ -314,10 +314,10 @@ export function Account({ me }: { me: Me }) {
             <option value="dark">{t("account.themeDark")}</option>
           </select>
         </label>
-        <label className="mm-field">
-          <span className="mm-field__label">{t("account.map")}</span>
+        <label className="ds-field">
+          <span className="ds-field__label">{t("account.map")}</span>
           <select
-            className="mm-input"
+            className="ds-control ds-control--select"
             value={mapChoice}
             aria-describedby={mapHintId}
             onChange={(e) => setMapChoice(e.target.value as MapChoice)}
@@ -330,7 +330,7 @@ export function Account({ me }: { me: Me }) {
         <p className="mm-muted" id={mapHintId}>
           {t("account.mapHint")}
         </p>
-        {kakaoAvailable === false && <p className="mm-note">{t("account.mapKakaoUnavailable")}</p>}
+        {kakaoAvailable === false && <p className="ds-alert">{t("account.mapKakaoUnavailable")}</p>}
       </section>
 
       <AboutSection />
@@ -338,7 +338,7 @@ export function Account({ me }: { me: Me }) {
       <section className="mm-stack mm-account-actions">
         <button
           type="button"
-          className="mm-button mm-button--secondary mm-button--wide"
+          className="ds-btn ds-btn--secondary ds-btn--lg mm-button--wide"
           disabled={!online || exporting || busy}
           aria-describedby={exportError ? exportErrorId : exportHintId}
           onClick={() => void exportData()}
@@ -349,22 +349,23 @@ export function Account({ me }: { me: Me }) {
           {t("account.exportHint")}
         </p>
         {exportError && (
-          <p className="mm-error" role="alert" id={exportErrorId}>
+          <p className="ds-field__error" role="alert" id={exportErrorId}>
             {t("account.exportFailed")}
           </p>
         )}
-        <label className="mm-check">
+        <label className="ds-choice mm-check">
           <input
+            className="ds-choice__box"
             type="checkbox"
             checked={removeData}
             disabled={busy}
             onChange={(e) => setRemoveData(e.target.checked)}
           />
-          <span>{t("account.removeData")}</span>
+          <span className="ds-choice__text">{t("account.removeData")}</span>
         </label>
         <button
           type="button"
-          className="mm-button mm-button--secondary mm-button--wide"
+          className="ds-btn ds-btn--secondary ds-btn--lg mm-button--wide"
           disabled={busy}
           onClick={() => void signOut(false)}
         >
@@ -372,7 +373,7 @@ export function Account({ me }: { me: Me }) {
         </button>
         <button
           type="button"
-          className="mm-button mm-button--secondary mm-button--wide"
+          className="ds-btn ds-btn--secondary ds-btn--lg mm-button--wide"
           disabled={busy}
           onClick={() => void signOut(true)}
         >
@@ -380,7 +381,7 @@ export function Account({ me }: { me: Me }) {
         </button>
         <button
           type="button"
-          className="mm-button mm-button--danger-outline mm-button--wide"
+          className="ds-btn ds-btn--danger-outline ds-btn--lg mm-button--wide"
           disabled={busy}
           onClick={() => {
             setTyped("");
@@ -390,7 +391,7 @@ export function Account({ me }: { me: Me }) {
           {t("account.deleteAccount")}
         </button>
         {error && (
-          <p className="mm-error" role="alert">
+          <p className="ds-field__error" role="alert">
             {error}
           </p>
         )}
@@ -404,14 +405,14 @@ export function Account({ me }: { me: Me }) {
             <>
               <button
                 type="button"
-                className="mm-button mm-button--secondary"
+                className="ds-btn ds-btn--secondary ds-btn--lg"
                 onClick={() => setDialog(null)}
               >
                 {t("account.cancel")}
               </button>
               <button
                 type="button"
-                className="mm-button mm-button--primary"
+                className="ds-btn ds-btn--primary ds-btn--lg"
                 onClick={() => {
                   const everywhere = dialog.everywhere;
                   setDialog(null);
@@ -437,14 +438,14 @@ export function Account({ me }: { me: Me }) {
             <>
               <button
                 type="button"
-                className="mm-button mm-button--secondary"
+                className="ds-btn ds-btn--secondary ds-btn--lg"
                 onClick={() => setDialog(null)}
               >
                 {t("account.cancel")}
               </button>
               <button
                 type="button"
-                className="mm-button mm-button--danger"
+                className="ds-btn ds-btn--danger ds-btn--lg"
                 disabled={typed.trim() !== word || busy}
                 onClick={() => void deleteAccount()}
               >
@@ -457,10 +458,10 @@ export function Account({ me }: { me: Me }) {
           {sync.unsynced > 0 && (
             <p className="mm-strong">{t("account.deleteUnsynced", { count: sync.unsynced })}</p>
           )}
-          <label className="mm-field">
-            <span className="mm-field__label">{t("account.deletePrompt", { word })}</span>
+          <label className="ds-field">
+            <span className="ds-field__label">{t("account.deletePrompt", { word })}</span>
             <input
-              className="mm-input"
+              className="ds-control"
               value={typed}
               autoComplete="off"
               onChange={(e) => setTyped(e.target.value)}

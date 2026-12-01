@@ -54,7 +54,7 @@ export function PlaceScreen({ id }: { id: string }) {
         {links && (
           // An icon in the header's top-right corner; its name is the text a screen reader says.
           <a
-            className="mm-icon-button mm-place__kakao"
+            className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg mm-place__kakao"
             href={layout === "phone" ? links.app : links.web}
             target={layout === "phone" ? undefined : "_blank"}
             rel="noopener noreferrer"
@@ -71,7 +71,7 @@ export function PlaceScreen({ id }: { id: string }) {
         )}
         {place.phone && (
           <div className="mm-place__actions">
-            <a className="mm-button mm-button--tertiary" href={`tel:${place.phone}`}>
+            <a className="ds-btn ds-btn--ghost ds-btn--lg" href={`tel:${place.phone}`}>
               <Phone aria-hidden size={18} strokeWidth={1.75} />
               {t("place.call")}
             </a>

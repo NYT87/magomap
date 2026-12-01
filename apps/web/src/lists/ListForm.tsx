@@ -27,19 +27,19 @@ export function ListForm({
         if (name.trim()) onSubmit({ name: name.trim(), color });
       }}
     >
-      <label className="mm-field" htmlFor={nameId}>
-        <span className="mm-field__label">{t("lists.name")}</span>
+      <label className="ds-field" htmlFor={nameId}>
+        <span className="ds-field__label">{t("lists.name")}</span>
       </label>
       <input
         id={nameId}
-        className="mm-input"
+        className="ds-control"
         value={name}
         maxLength={LIMITS.listName}
         required
         onChange={(e) => setName(e.target.value)}
       />
       <fieldset className="mm-colors">
-        <legend className="mm-field__label">{t("lists.color")}</legend>
+        <legend className="ds-field__label">{t("lists.color")}</legend>
         {LIST_COLORS.map((c) => (
           <label key={c.key} className="mm-color">
             <input
@@ -55,10 +55,10 @@ export function ListForm({
         ))}
       </fieldset>
       <div className="mm-dialog__actions">
-        <button type="button" className="mm-button mm-button--secondary" onClick={onCancel}>
+        <button type="button" className="ds-btn ds-btn--secondary ds-btn--lg" onClick={onCancel}>
           {t("lists.cancel")}
         </button>
-        <button type="submit" className="mm-button mm-button--primary" disabled={!name.trim()}>
+        <button type="submit" className="ds-btn ds-btn--primary ds-btn--lg" disabled={!name.trim()}>
           {submitLabel}
         </button>
       </div>

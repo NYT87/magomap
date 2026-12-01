@@ -322,133 +322,16 @@ a {
   line-height: 1.5;
 }
 
-.mm-error {
-  color: var(--color-error);
-  font-size: var(--mm-text-md);
-}
-
-.mm-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
-
-.mm-field__label {
-  color: var(--color-text-secondary);
-  font-size: var(--mm-text-md);
-}
-
-.mm-input {
-  min-height: 44px;
-  width: 100%;
-  padding: 10px 12px;
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-input);
-  font: inherit;
-}
-
-.mm-input:focus-visible {
-  border-color: var(--color-pine);
-}
-
-.mm-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-sm);
-  min-height: 44px;
-  padding: 10px 18px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-button);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.mm-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-}
-
-.mm-button--primary {
-  color: var(--color-on-primary);
-  background: var(--color-pine);
-}
-
-.mm-button--primary:hover:not(:disabled) {
-  background: var(--color-pine-deep);
-}
-
-.mm-button--secondary {
-  color: var(--color-pine);
-  background: transparent;
-  border-color: var(--color-border);
-}
-
-.mm-button--tertiary {
-  color: var(--color-text-secondary);
-  background: transparent;
-}
-
-.mm-button--danger {
-  color: var(--color-on-danger);
-  background: var(--color-danger-bg);
-}
-
-.mm-button--danger-text {
-  color: var(--color-error);
-  background: transparent;
-}
-
+/* Full width (the design system has no such button). */
 .mm-button--wide {
   width: 100%;
 }
 
 /* A checkbox with its label: the whole row is the target. */
+/* The delete-account checkbox: a 44px tap row, centred. */
 .mm-check {
-  display: flex;
   align-items: center;
-  gap: var(--space-sm);
   min-height: 44px;
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.mm-check input {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--color-pine);
-}
-
-.mm-button--danger-outline {
-  color: var(--color-error);
-  background: transparent;
-  border-color: var(--color-error);
-}
-
-.mm-button--danger-outline:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--color-error) 8%, transparent);
-}
-
-.mm-icon-button {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--color-text);
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-}
-
-.mm-icon-button:hover {
-  background: var(--color-surface);
 }
 
 /* ---------- Dialogs ---------- */
@@ -718,27 +601,16 @@ a {
   pointer-events: none;
 }
 
+/* Notes over the map float: a shadow, and they take taps (the notes area itself lets them through). */
+.mm-map-notes .ds-alert {
+  box-shadow: var(--shadow-md);
+  pointer-events: auto;
+}
+
 .mm-map-notes__live {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-}
-
-.mm-note {
-  padding: var(--space-sm) var(--space-md);
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-clay);
-  border-radius: var(--radius-button);
-  box-shadow: var(--shadow-md);
-  font-size: var(--mm-text-md);
-  line-height: 1.5;
-  pointer-events: auto;
-}
-
-.mm-panel .mm-note {
-  box-shadow: none;
 }
 
 .mm-list-overlay {
@@ -867,18 +739,6 @@ a {
 .mm-picker__bulk {
   display: inline-flex;
   gap: var(--space-xs);
-}
-
-.mm-link-button {
-  min-height: 44px;
-  padding: 0 var(--space-sm);
-  color: var(--color-pine);
-  background: none;
-  border: 0;
-  font: inherit;
-  font-size: var(--mm-text-md);
-  font-weight: 600;
-  cursor: pointer;
 }
 
 .mm-switch {
@@ -1073,7 +933,7 @@ a {
 }
 
 .mm-map-menu__row[aria-disabled="true"],
-.mm-map-menu__body .mm-button[aria-disabled="true"] {
+.mm-map-menu__body .ds-btn[aria-disabled="true"] {
   cursor: default;
   opacity: 0.6;
 }
@@ -1284,25 +1144,9 @@ a {
   font-weight: 600;
 }
 
-.mm-badge {
-  flex: none;
-  padding: 2px 10px;
-  color: var(--color-pine);
-  background: color-mix(in srgb, var(--color-pine) 12%, transparent);
-  border-radius: var(--radius-pill);
-  font-size: var(--mm-text-xs);
-  font-weight: 600;
-}
-
 /* In the save menu, pine-deep: 4.5:1 or more on the badge's tint over a hovered row, in both themes. */
-.mm-map-menu__body .mm-badge {
+.mm-map-menu__body .ds-badge {
   color: var(--color-pine-deep);
-}
-
-.mm-button--small {
-  min-height: 44px;
-  padding: 6px 14px;
-  font-size: var(--mm-text-md);
 }
 
 /* ---------- Place page ---------- */
@@ -1506,15 +1350,6 @@ a {
   color: var(--color-error);
 }
 
-.mm-link-button--danger {
-  color: var(--color-error);
-}
-
-.mm-badge--quiet {
-  color: var(--color-text-secondary);
-  background: var(--color-bg);
-}
-
 .mm-editor {
   display: flex;
   flex-direction: column;
@@ -1700,7 +1535,7 @@ a {
   gap: var(--space-sm);
 }
 
-.mm-inline-form .mm-input {
+.mm-inline-form .ds-control {
   flex: 1;
 }
 

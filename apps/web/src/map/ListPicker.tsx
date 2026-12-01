@@ -99,10 +99,18 @@ function Section({ title, ids, children }: { title: string; ids: string[]; child
           {title}
         </h2>
         <span className="mm-picker__bulk">
-          <button type="button" className="mm-link-button" onClick={() => setVisible(ids, true)}>
+          <button
+            type="button"
+            className="ds-btn ds-btn--ghost ds-btn--lg"
+            onClick={() => setVisible(ids, true)}
+          >
             {t("picker.showAll")}
           </button>
-          <button type="button" className="mm-link-button" onClick={() => setVisible(ids, false)}>
+          <button
+            type="button"
+            className="ds-btn ds-btn--ghost ds-btn--lg"
+            onClick={() => setVisible(ids, false)}
+          >
             {t("picker.hideAll")}
           </button>
         </span>

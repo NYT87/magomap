@@ -18,7 +18,7 @@ const MAP_PARTS = ".leaflet-container, .marker-cluster, .mm-pin-host";
 async function cutOff(page: Page) {
   return page.evaluate((mapParts) => {
     const sel =
-      "button, .mm-chip__name, .mm-switch__name, .mm-nav__item, .mm-note, h1, h2, h3, h4, .mm-picker__title, a";
+      "button, .mm-chip__name, .mm-switch__name, .mm-nav__item, .ds-alert, h1, h2, h3, h4, .mm-picker__title, a";
     const bad: string[] = [];
     for (const el of document.querySelectorAll<HTMLElement>(sel)) {
       if (el.closest(mapParts) || el.offsetParent === null) continue;
@@ -72,7 +72,7 @@ for (const lang of ["en", "ko"] as const) {
       await showAtCap(page, "/", ".mm-map-top .mm-search__box");
       const search = await page.locator(".mm-map-top .mm-search__box").boundingBox();
       const nav = await page.locator(".mm-nav").boundingBox();
-      const hasNote = (await page.locator(".mm-map-notes .mm-note").count()) > 0;
+      const hasNote = (await page.locator(".mm-map-notes .ds-alert").count()) > 0;
       const notes = hasNote ? await page.locator(".mm-map-notes").boundingBox() : null;
       const height = page.viewportSize()?.height ?? 0;
       const used =

@@ -37,7 +37,11 @@ export function PreviousLocationCard({
     <section ref={ref} className="mm-floating-card" aria-label={place.title} tabIndex={-1}>
       <div className="mm-floating-card__head">
         <h2 className="mm-h4">{place.title}</h2>
-        <button type="button" className="mm-icon-button" onClick={onClose}>
+        <button
+          type="button"
+          className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
+          onClick={onClose}
+        >
           <X aria-hidden size={20} strokeWidth={1.75} />
           <span className="mm-visually-hidden">{t("map.close")}</span>
         </button>
@@ -49,7 +53,7 @@ export function PreviousLocationCard({
       <Link
         href={`/places/${encodeURIComponent(place.id)}`}
         replace={switchesPlace(current)}
-        className="mm-button mm-button--primary"
+        className="ds-btn ds-btn--primary ds-btn--lg"
       >
         {t("map.openPlace")}
       </Link>

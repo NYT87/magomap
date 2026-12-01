@@ -73,12 +73,12 @@ export function AboutSection({ children }: { children?: ReactNode }) {
           </dl>
         )}
         {server.state === "offline" && <p className="mm-muted">{t("about.offline")}</p>}
-        {note && <p className="mm-note">{note}</p>}
+        {note && <p className="ds-alert">{note}</p>}
       </div>
       {waiting && (
         <button
           type="button"
-          className="mm-button mm-button--primary mm-about__update"
+          className="ds-btn ds-btn--primary ds-btn--lg mm-about__update"
           aria-disabled={updating || undefined}
           onClick={() => void update()}
         >

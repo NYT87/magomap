@@ -49,12 +49,12 @@ function LinkForm({
         void save();
       }}
     >
-      <label className="mm-field" htmlFor={urlId}>
-        <span className="mm-field__label">{t("place.url")}</span>
+      <label className="ds-field" htmlFor={urlId}>
+        <span className="ds-field__label">{t("place.url")}</span>
       </label>
       <input
         id={urlId}
-        className="mm-input"
+        className="ds-control"
         type="url"
         inputMode="url"
         autoComplete="off"
@@ -66,24 +66,24 @@ function LinkForm({
         }}
       />
       {bad && (
-        <p className="mm-error" role="alert">
+        <p className="ds-field__error" role="alert">
           {t("place.badUrl")}
         </p>
       )}
-      <label className="mm-field" htmlFor={titleId}>
-        <span className="mm-field__label">{t("place.linkTitle")}</span>
+      <label className="ds-field" htmlFor={titleId}>
+        <span className="ds-field__label">{t("place.linkTitle")}</span>
       </label>
       <input
         id={titleId}
-        className="mm-input"
+        className="ds-control"
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
       <div className="mm-editor__actions">
-        <button type="button" className="mm-button mm-button--tertiary" onClick={onDone}>
+        <button type="button" className="ds-btn ds-btn--ghost ds-btn--lg" onClick={onDone}>
           {t("place.cancel")}
         </button>
-        <button type="submit" className="mm-button mm-button--primary" disabled={!url.trim()}>
+        <button type="submit" className="ds-btn ds-btn--primary ds-btn--lg" disabled={!url.trim()}>
           {t("place.saveLink")}
         </button>
       </div>
@@ -107,7 +107,7 @@ export function Links({ placeId }: { placeId: string }) {
         {/* As Lists does: a + beside the title that opens and closes the new link. */}
         <button
           type="button"
-          className="mm-icon-button"
+          className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
           aria-label={t("place.addLink")}
           title={t("place.addLink")}
           aria-expanded={editing === "new"}
@@ -156,7 +156,7 @@ export function Links({ placeId }: { placeId: string }) {
                 )}
                 <button
                   type="button"
-                  className="mm-link-button"
+                  className="ds-btn ds-btn--ghost ds-btn--lg"
                   onClick={() => setEditing(link.id)}
                   aria-label={t("place.editLink", { name: link.title || host(link.url) })}
                 >
@@ -164,7 +164,7 @@ export function Links({ placeId }: { placeId: string }) {
                 </button>
                 <button
                   type="button"
-                  className="mm-link-button mm-link-button--danger"
+                  className="ds-btn ds-btn--danger-outline ds-btn--lg"
                   onClick={() => setDeleting(link)}
                   aria-label={t("place.deleteLink", { name: link.title || host(link.url) })}
                 >
@@ -183,14 +183,14 @@ export function Links({ placeId }: { placeId: string }) {
             <>
               <button
                 type="button"
-                className="mm-button mm-button--secondary"
+                className="ds-btn ds-btn--secondary ds-btn--lg"
                 onClick={() => setDeleting(null)}
               >
                 {t("place.cancel")}
               </button>
               <button
                 type="button"
-                className="mm-button mm-button--danger"
+                className="ds-btn ds-btn--danger ds-btn--lg"
                 onClick={() => {
                   void deleteLink(deleting.id);
                   setDeleting(null);

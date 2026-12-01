@@ -61,7 +61,11 @@ export function Sheet({
           <h2 id={id} className="mm-h4">
             {title}
           </h2>
-          <button type="button" className="mm-icon-button" onClick={onClose}>
+          <button
+            type="button"
+            className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
+            onClick={onClose}
+          >
             <X aria-hidden size={20} strokeWidth={1.75} />
             <span className="mm-visually-hidden">{t("map.close")}</span>
           </button>

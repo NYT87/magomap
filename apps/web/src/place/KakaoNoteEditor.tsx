@@ -107,7 +107,7 @@ export function KakaoNoteEditor({
       <textarea
         id={boxId}
         ref={box}
-        className="mm-input mm-note-editor__box"
+        className="ds-control ds-control--area mm-note-editor__box"
         rows={4}
         maxLength={LIMITS.importText}
         value={text}
@@ -142,14 +142,14 @@ export function KakaoNoteEditor({
           <div className="mm-note-editor__actions">
             <button
               type="button"
-              className="mm-button mm-button--primary"
+              className="ds-btn ds-btn--primary ds-btn--lg"
               onClick={() => save(true)}
             >
               {t("place.kakaoNoteEdit.overwrite")}
             </button>
             <button
               type="button"
-              className="mm-button mm-button--secondary"
+              className="ds-btn ds-btn--secondary ds-btn--lg"
               onClick={() => setChanged(null)}
             >
               {t("place.kakaoNoteEdit.keepEditing")}
@@ -160,14 +160,14 @@ export function KakaoNoteEditor({
       <div className="mm-note-editor__actions">
         <button
           type="submit"
-          className="mm-button mm-button--primary"
+          className="ds-btn ds-btn--primary ds-btn--lg"
           disabled={busy || changed !== null}
         >
           {t("place.kakaoNoteEdit.save")}
         </button>
         <button
           type="button"
-          className="mm-button mm-button--secondary"
+          className="ds-btn ds-btn--secondary ds-btn--lg"
           disabled={busy}
           onClick={cancel}
         >
@@ -178,7 +178,7 @@ export function KakaoNoteEditor({
         {busy ? t("place.kakaoNoteEdit.saving") : ""}
       </p>
       {error && (
-        <p id={errorId} role="alert" className="mm-error">
+        <p id={errorId} role="alert" className="ds-field__error">
           {t(errorKey(error))}
         </p>
       )}

@@ -44,14 +44,14 @@ export function ListScreen({ id }: { id: string }) {
           <p className="mm-muted">{t("picker.by", { name: list.ownerName })}</p>
         )}
         {list && !own && (
-          <p className="mm-note">{t(meta?.addable ? "lists.readOnlyOwn" : "lists.readOnly")}</p>
+          <p className="ds-alert">{t(meta?.addable ? "lists.readOnlyOwn" : "lists.readOnly")}</p>
         )}
         {list && (
           <div className="mm-place__actions">
             {own && (
               <button
                 type="button"
-                className="mm-button mm-button--secondary"
+                className="ds-btn ds-btn--secondary ds-btn--lg"
                 onClick={() => setEditing(true)}
               >
                 {t("lists.edit")}
@@ -59,7 +59,7 @@ export function ListScreen({ id }: { id: string }) {
             )}
             <button
               type="button"
-              className="mm-button mm-button--secondary"
+              className="ds-btn ds-btn--secondary ds-btn--lg"
               // A Kakao list whose places are still arriving would copy only what is here so far.
               disabled={list.provider != null && arrival != null}
               onClick={() => setDuplicating(true)}
@@ -69,7 +69,7 @@ export function ListScreen({ id }: { id: string }) {
             {own && (
               <button
                 type="button"
-                className="mm-button mm-button--danger-text"
+                className="ds-btn ds-btn--danger-outline ds-btn--lg"
                 onClick={() => setDeleting(true)}
               >
                 {t("lists.delete")}
@@ -136,14 +136,14 @@ export function ListScreen({ id }: { id: string }) {
             <>
               <button
                 type="button"
-                className="mm-button mm-button--secondary"
+                className="ds-btn ds-btn--secondary ds-btn--lg"
                 onClick={() => setDeleting(false)}
               >
                 {t("lists.cancel")}
               </button>
               <button
                 type="button"
-                className="mm-button mm-button--danger"
+                className="ds-btn ds-btn--danger ds-btn--lg"
                 onClick={() => void deleteList(list.id).then(() => navigate("/lists"))}
               >
                 {t("lists.delete")}

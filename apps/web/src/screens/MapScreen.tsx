@@ -31,7 +31,7 @@ function useLocate() {
 export function MissingLocationNote({ count }: { count: number }) {
   const { t } = useTranslation();
   if (count === 0) return null;
-  return <p className="mm-note">{t("map.noLocation", { count })}</p>;
+  return <p className="ds-alert">{t("map.noLocation", { count })}</p>;
 }
 
 /** The always-mounted map, with its phone controls at the root. */
@@ -90,10 +90,10 @@ export function MapScreen() {
           </div>
           <div className="mm-map-notes">
             <div className="mm-map-notes__live" aria-live="polite">
-              {denied && <p className="mm-note">{t("map.locationDenied")}</p>}
+              {denied && <p className="ds-alert">{t("map.locationDenied")}</p>}
               <MissingLocationNote count={data?.withoutLocation ?? 0} />
               {data && data.shownPlaces.length === 0 && !asList && (
-                <p className="mm-note">{t("map.empty")}</p>
+                <p className="ds-alert">{t("map.empty")}</p>
               )}
             </div>
             <NoticeSlot />
@@ -112,7 +112,7 @@ export function MapScreen() {
             <LocateFixed aria-hidden size={22} strokeWidth={1.75} />
             <span className="mm-visually-hidden">{t("map.myLocation")}</span>
           </button>
-          <div role="status">{denied && <p className="mm-note">{t("map.locationDenied")}</p>}</div>
+          <div role="status">{denied && <p className="ds-alert">{t("map.locationDenied")}</p>}</div>
         </div>
       )}
     </>

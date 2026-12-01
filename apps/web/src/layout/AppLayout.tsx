@@ -164,7 +164,11 @@ export function AppLayout({ map, children, status, notice }: Props) {
       ) : (
         <main className="mm-page" ref={page}>
           <header className="mm-page__header">
-            <button type="button" className="mm-icon-button" onClick={back}>
+            <button
+              type="button"
+              className="ds-btn ds-btn--ghost ds-btn--icon-only ds-btn--lg"
+              onClick={back}
+            >
               <ArrowLeft aria-hidden size={22} strokeWidth={1.75} />
               <span className="mm-visually-hidden">{t("nav.back")}</span>
             </button>

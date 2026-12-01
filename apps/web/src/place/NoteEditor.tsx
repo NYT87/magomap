@@ -129,12 +129,12 @@ function Editor({ placeId, note, onDone, draftKey: key }: Props & { draftKey: st
       }}
     >
       {restored && <p className="mm-muted">{t("place.draftRestored")}</p>}
-      <label className="mm-field" htmlFor={dateId}>
-        <span className="mm-field__label">{t("place.date")}</span>
+      <label className="ds-field" htmlFor={dateId}>
+        <span className="ds-field__label">{t("place.date")}</span>
       </label>
       <input
         id={dateId}
-        className="mm-input mm-input--date"
+        className="ds-control mm-input--date"
         type="date"
         value={visitedOn}
         max={localToday()}
@@ -143,13 +143,13 @@ function Editor({ placeId, note, onDone, draftKey: key }: Props & { draftKey: st
           setVisitedOn(e.target.value);
         }}
       />
-      <label className="mm-field" htmlFor={bodyId}>
-        <span className="mm-field__label">{t("place.note")}</span>
+      <label className="ds-field" htmlFor={bodyId}>
+        <span className="ds-field__label">{t("place.note")}</span>
       </label>
       <textarea
         ref={textarea}
         id={bodyId}
-        className="mm-input mm-editor__body"
+        className="ds-control ds-control--area mm-editor__body"
         rows={6}
         value={body}
         required
@@ -161,7 +161,7 @@ function Editor({ placeId, note, onDone, draftKey: key }: Props & { draftKey: st
         }}
       />
       {(tooLong || failed) && (
-        <p className="mm-error" role="alert" id={errorId}>
+        <p className="ds-field__error" role="alert" id={errorId}>
           {tooLong ? t("place.tooLong") : t("place.saveFailed")}
         </p>
       )}
@@ -170,18 +170,18 @@ function Editor({ placeId, note, onDone, draftKey: key }: Props & { draftKey: st
         {(restored || body.trim().length > 0) && (
           <button
             type="button"
-            className="mm-button mm-button--danger-text mm-editor__discard"
+            className="ds-btn ds-btn--danger-outline ds-btn--lg mm-editor__discard"
             onClick={() => void discard()}
           >
             {t("place.discardDraft")}
           </button>
         )}
-        <button type="button" className="mm-button mm-button--tertiary" onClick={onDone}>
+        <button type="button" className="ds-btn ds-btn--ghost ds-btn--lg" onClick={onDone}>
           {t("place.close")}
         </button>
         <button
           type="submit"
-          className="mm-button mm-button--primary"
+          className="ds-btn ds-btn--primary ds-btn--lg"
           disabled={saving || !body.trim() || tooLong}
         >
           {t("place.saveNote")}

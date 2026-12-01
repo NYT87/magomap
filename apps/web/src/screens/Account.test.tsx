@@ -314,7 +314,7 @@ describe("Account", () => {
     renderAccount();
     for (const name of ["Sign out", "Sign out on every device", "Delete account"]) {
       const b = screen.getByRole("button", { name });
-      expect(b.className).toMatch(/mm-button--(secondary|danger-outline)/);
+      expect(b.className).toMatch(/ds-btn--(secondary|danger-outline)/);
       expect(b.className).not.toMatch(/tertiary|danger-text/);
     }
   });

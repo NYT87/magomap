@@ -274,7 +274,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
   const syncAction = (o: ConfirmOutcome, label: string) => (
     <button
       type="button"
-      className="mm-button mm-button--primary"
+      className="ds-btn ds-btn--primary ds-btn--lg"
       disabled={blocked}
       aria-describedby={blocked ? dialogReasonId : undefined}
       onClick={() => start(o)}
@@ -283,7 +283,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
     </button>
   );
   const cancelAction = (
-    <button type="button" className="mm-button mm-button--secondary" onClick={cancelConfirm}>
+    <button type="button" className="ds-btn ds-btn--secondary ds-btn--lg" onClick={cancelConfirm}>
       {t("account.cancel")}
     </button>
   );
@@ -294,7 +294,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
       </h2>
       <p className="mm-muted">{t("kakaoMap.lead")}</p>
       {!online && (
-        <p className="mm-note" id={offlineId}>
+        <p className="ds-alert" id={offlineId}>
           {t("kakaoMap.offline")}
         </p>
       )}
@@ -302,11 +302,11 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
       {!running &&
         extension === "missing" &&
         (layout === "phone" ? (
-          <p className="mm-note">{t("kakaoMap.missingPhone")}</p>
+          <p className="ds-alert">{t("kakaoMap.missingPhone")}</p>
         ) : (
           <>
-            <p className="mm-note">{t("kakaoMap.missingDesktop")}</p>
-            <OutLink href={EXTENSION_RELEASES} className="mm-button mm-button--secondary">
+            <p className="ds-alert">{t("kakaoMap.missingDesktop")}</p>
+            <OutLink href={EXTENSION_RELEASES} className="ds-btn ds-btn--secondary ds-btn--lg">
               {t("kakaoMap.install")}
             </OutLink>
           </>
@@ -329,7 +329,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
       )}
       <div aria-live="polite" className="mm-stack" ref={region} tabIndex={-1}>
         {running && <span className="mm-visually-hidden">{t("kakaoMap.started")}</span>}
-        {interrupted && <p className="mm-note">{t("kakaoMap.interrupted")}</p>}
+        {interrupted && <p className="ds-alert">{t("kakaoMap.interrupted")}</p>}
         {outcome.kind === "done" && (
           <div>
             <p className="mm-strong">{t("kakaoMap.done")}</p>
@@ -339,11 +339,11 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
       </div>
       {outcome.kind === "failed" && (
         <div className="mm-stack">
-          <p className="mm-note" role="alert">
+          <p className="ds-alert" role="alert">
             {t(errorKey(outcome.code))}
           </p>
           {outcome.code === "kakao_signed_out" && (
-            <OutLink href={KAKAO_MAP} className="mm-button mm-button--secondary">
+            <OutLink href={KAKAO_MAP} className="ds-btn ds-btn--secondary ds-btn--lg">
               {t("kakaoMap.openKakaoMap")}
             </OutLink>
           )}
@@ -352,7 +352,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
       {(ready || running) && (
         <button
           type="button"
-          className="mm-button mm-button--primary"
+          className="ds-btn ds-btn--primary ds-btn--lg"
           disabled={blocked || running || !ready}
           aria-describedby={reason}
           onClick={() => start()}
@@ -387,7 +387,7 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
                 {/* No switching: a magomap account only syncs from the Kakao Map it was linked to. */}
                 <OutLink
                   href={KAKAO_MAP}
-                  className="mm-button mm-button--secondary"
+                  className="ds-btn ds-btn--secondary ds-btn--lg"
                   onClick={cancelConfirm}
                 >
                   {t("kakaoMap.signInToYours")}
@@ -431,12 +431,12 @@ export function KakaoMapSyncSection({ me }: { me: Me }) {
             </>
           )}
           {outcome.error && (
-            <p className="mm-note" role="alert">
+            <p className="ds-alert" role="alert">
               {t(errorKey(outcome.error))}
             </p>
           )}
           {blocked && (
-            <p className="mm-note" id={dialogReasonId}>
+            <p className="ds-alert" id={dialogReasonId}>
               {t("kakaoMap.offline")}
             </p>
           )}
