@@ -15,6 +15,14 @@ afterEach(() => {
   setColorScheme("light");
 });
 
+/** jsdom's <dialog> has no showModal() or close(): opening and closing just set the open attribute. */
+HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+  this.setAttribute("open", "");
+};
+HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+  this.removeAttribute("open");
+};
+
 /** jsdom has no matchMedia: answer width queries from a settable viewport width. */
 let width = 390;
 export function setViewportWidth(w: number) {
