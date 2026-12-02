@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.1.20](https://github.com/NYT87/magomap/compare/magomap-v0.1.19...magomap-v0.1.20) (2026-12-01)
+
+
+### Features
+
+* **homepage:** GitHub in the header and in Ready to start; a one-part footer ([214b2a7](https://github.com/NYT87/magomap/commit/214b2a79960db856b2e72aaa14c3e445b6850d65))
+* **homepage:** use the nyt87 design system, in magomap's pine ([bd463bd](https://github.com/NYT87/magomap/commit/bd463bdef35887f70b3ee1ceab9f59b57531e8ad))
+* **homepage:** use the nyt87 design system, in magomap's pine ([fa08575](https://github.com/NYT87/magomap/commit/fa08575894eb6ba883aa8d9f1e06313c119efbe8))
+* **web:** @nyt87/ui 0.3.0; the account's edit button is a details &lt;dd&gt; ([fc7ea06](https://github.com/NYT87/magomap/commit/fc7ea06bcbc36de6c25a503a4f3227e0f963d5d0))
+* **web:** buttons from the design system ([9282bcb](https://github.com/NYT87/magomap/commit/9282bcbed3bc3f21407c4cdee497d6b911d5fff8))
+* **web:** dialogs and bottom sheets are the design system's, on native &lt;dialog&gt; ([ded5261](https://github.com/NYT87/magomap/commit/ded52614b5686fbedac034e73768353406333351))
+* **web:** dialogs and bottom sheets are the design system's, on native &lt;dialog&gt; ([50dcc3f](https://github.com/NYT87/magomap/commit/50dcc3faacbf2472cf64ed2b33c18b8e97b8570a))
+* **web:** fields, inputs, alerts and badges from the design system ([960be88](https://github.com/NYT87/magomap/commit/960be88c5c73a70094c6f5a49f020de6f6a53fd2))
+* **web:** fields, inputs, alerts and badges from the design system ([3b595d7](https://github.com/NYT87/magomap/commit/3b595d79f35b05f438ab802afbbf698e15706cf6))
+* **web:** icons from the design system's sprite ([f5d7522](https://github.com/NYT87/magomap/commit/f5d752276a3aa5ca9c443045585bc408ede5c475))
+* **web:** icons from the design system's sprite ([a17080a](https://github.com/NYT87/magomap/commit/a17080a9f27d7a0ea7c0f11b98dc002ae7c97bd4))
+* **web:** list rows, chips and colour swatches are the design system's ([81b559c](https://github.com/NYT87/magomap/commit/81b559c47145889acc165c3efc716c7b6008d8e2))
+* **web:** list rows, chips and colour swatches are the design system's ([c9ea25f](https://github.com/NYT87/magomap/commit/c9ea25fe5419b5877e06bb5e73ccb31405f7cd50))
+* **web:** tab bar, search, toasts, map buttons, progress and details from the design system ([069b7d1](https://github.com/NYT87/magomap/commit/069b7d10da2eefefc3b5936aaa42528cd95bb003))
+* **web:** tab bar, search, toasts, map buttons, progress and details from the design system ([42fa361](https://github.com/NYT87/magomap/commit/42fa3613988387de64bb7c1ca2c30f339609c048))
+* **web:** the app on the nyt87 design system's tokens, in pine ([10d2aa3](https://github.com/NYT87/magomap/commit/10d2aa32d0ee473492ad73dfdf7cdafae8249bd3))
+* **web:** the app on the nyt87 design system's tokens, in pine ([a30a68b](https://github.com/NYT87/magomap/commit/a30a68b73cd10739b568fd04c07a00d7c70bc79f))
+
+
+### Bug Fixes
+
+* **homepage:** image paths without the base, so the dev server shows them ([65d458e](https://github.com/NYT87/magomap/commit/65d458eeb9771501ea3106b42f2657a2627ab1cf))
+
 ## [0.1.19](https://github.com/NYT87/magomap/compare/magomap-v0.1.18...magomap-v0.1.19) (2026-11-30)
 
 
