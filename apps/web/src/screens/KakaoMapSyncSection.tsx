@@ -33,7 +33,7 @@ import { useLayout } from "../layout/useLayout";
 
 /** Where the extension is published: the repo's releases tagged `extension-v…`. */
 export const EXTENSION_RELEASES =
-  "https://github.com/NYT87/magomap/releases?q=extension-v&expanded=true";
+  "https://github.com/NYT87/magomap/releases?q=extension&expanded=true";
 const KAKAO_MAP = "https://map.kakao.com";
 
 interface ConfirmOutcome {

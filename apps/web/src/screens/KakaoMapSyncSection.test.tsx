@@ -89,7 +89,9 @@ describe("KakaoMapSyncSection", () => {
     detectExtension.mockResolvedValue("missing");
     render(<KakaoMapSyncSection me={me} />);
     const link = await screen.findByRole("link", { name: /Get the magomap extension/ });
-    expect(link.getAttribute("href")).toMatch(/github\.com\/.+\/releases.*extension-v/);
+    expect(link.getAttribute("href")).toBe(
+      "https://github.com/NYT87/magomap/releases?q=extension&expanded=true",
+    );
     expect(screen.queryByRole("button", { name: "Sync from Kakao Map" })).toBeNull();
   });
 

@@ -256,8 +256,8 @@ importers:
         specifier: ^0.1.3
         version: 0.1.3
       '@nyt87/ui':
-        specifier: ^0.2.5
-        version: 0.2.5
+        specifier: ^0.3.4
+        version: 0.3.4
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
@@ -1541,11 +1541,14 @@ packages:
   '@nyt87/tokens@0.1.4':
     resolution: {integrity: sha512-2MZyI5nC1CPV9IGoFwMr63V2Y90a7yqQLuHkUzwo2m47eRoOV7LdFj20rW/Rq+Nemq66MysbwuN7kKWCqZ6x2w==}
 
-  '@nyt87/ui@0.2.5':
-    resolution: {integrity: sha512-/5S+ce2lhn29MQFfkhDlYFMavmE81ExXL+PQc6vwTLpLaatLfVpHNRdnzWeBVL74wlYFJruHUwbGFrIGb3r9Rw==}
+  '@nyt87/tokens@0.1.5':
+    resolution: {integrity: sha512-uegaHtkHlT1x9O6X00uL89JTSBxP1gdYoK+JDxEvrLZhcLVIS+u3RZNjIQKKy0Zh1XYS2B2ZQzx4tCM7XDO0CQ==}
 
   '@nyt87/ui@0.3.0':
     resolution: {integrity: sha512-r/Lt80nNDnhNrKN3Hlwckmjx0BS61DPjGO55tEloZsq2p+8e4KE3TrfXGGudT7CW8Nm4co8qkSAwe34NR3RUbw==}
+
+  '@nyt87/ui@0.3.4':
+    resolution: {integrity: sha512-CclNrnNL+IaG2hYD/sxUIDF1vo1fMS9v7QdIqU008BgjZP8tywMM+wDs+eoQXBT/pfVoSsl+o/sroWIcwB5A/A==}
 
   '@open-draft/until@3.0.1':
     resolution: {integrity: sha512-s7/9ELP4aP9YZtW7RJaa0Xf3RISaRH9+EFN18FtykJYRHGNrl8f9ymvoNXzjhrjmftFvkQudtuDU9RYhk0xs3A==}
@@ -4830,13 +4833,15 @@ snapshots:
 
   '@nyt87/tokens@0.1.4': {}
 
-  '@nyt87/ui@0.2.5':
-    dependencies:
-      '@nyt87/tokens': 0.1.3
+  '@nyt87/tokens@0.1.5': {}
 
   '@nyt87/ui@0.3.0':
     dependencies:
       '@nyt87/tokens': 0.1.4
+
+  '@nyt87/ui@0.3.4':
+    dependencies:
+      '@nyt87/tokens': 0.1.5
 
   '@open-draft/until@3.0.1': {}
 

@@ -21,16 +21,14 @@
   </head>
   <body>
     <a class="ds-skip" href="#main">Skip to content</a>
-    <header class="ds-header">
+    <header class="ds-header ds-header--sticky">
       <div class="ds-container ds-header__bar">
         <a class="ds-brand" href="/magomap/">
           <span class="ds-brand__mark" aria-hidden="true"><img src="/favicon.svg" alt="" width="28" height="28" /></span>
           <span class="ds-brand__name">magomap</span>
         </a>
         <nav class="ds-header__nav" aria-label="About">
-          <a class="ds-header__link" href="/magomap/" aria-current="page">About</a>
           <a class="ds-header__link" href="/magomap/get-started/">Get started</a>
-          <a class="ds-header__link" href="/magomap/privacy/">Privacy</a>
           <a class="ds-header__link" href="/magomap/ko/" hreflang="ko" lang="ko">한국어</a>
         </nav>
         <div class="ds-header__actions">
@@ -41,9 +39,7 @@
       </div>
       <nav id="site-menu" class="ds-header__panel" aria-label="About" hidden>
         <div class="ds-container">
-            <a class="ds-header__link" href="/magomap/" aria-current="page">About</a>
             <a class="ds-header__link" href="/magomap/get-started/">Get started</a>
-            <a class="ds-header__link" href="/magomap/privacy/">Privacy</a>
             <a class="ds-header__link" href="/magomap/ko/" hreflang="ko" lang="ko">한국어</a>
             <a class="ds-header__link" href="https://github.com/NYT87/magomap">GitHub</a>
         </div>
@@ -93,17 +89,39 @@
         <p class="lead">Sign in with Kakao and you're in.</p>
         <div class="actions">
           <a class="ds-btn ds-btn--primary ds-btn--lg" data-app-link href="%APP_URL%">Open magomap</a>
-          <a class="ds-btn ds-btn--secondary ds-btn--lg" href="https://github.com/NYT87/magomap/releases?q=extension-v&amp;expanded=true">Get the magomap extension</a>
+          <a class="ds-btn ds-btn--secondary ds-btn--lg" href="https://github.com/NYT87/magomap/releases?q=extension&amp;expanded=true">Get the magomap extension</a>
           <a class="ds-btn ds-btn--secondary ds-btn--lg" href="https://github.com/NYT87/magomap">%ICON:github% View on GitHub</a>
         </div>
       </section>
     </main>
     <footer class="ds-footer">
       <div class="ds-container">
+        <div class="ds-footer__top">
+          <div class="ds-footer__brand">
+            <a class="ds-brand" href="/magomap/">
+              <span class="ds-brand__mark" aria-hidden="true"><img src="/favicon.svg" alt="" width="28" height="28" /></span>
+              <span class="ds-brand__name">magomap</span>
+            </a>
+            <p class="ds-footer__tagline">magomap is an independent personal project. It isn't affiliated with Kakao.</p>
+          </div>
+          <div class="ds-footer__links">
+            <nav class="ds-footer__col" aria-label="Product">
+              <h2 class="ds-footer__heading">Product</h2>
+              <ul>
+                <li><a class="ds-footer__link" href="/magomap/get-started/">Get started</a></li>
+              </ul>
+            </nav>
+            <nav class="ds-footer__col" aria-label="Legal">
+              <h2 class="ds-footer__heading">Legal</h2>
+              <ul>
+                <li><a class="ds-footer__link" href="/magomap/privacy/">Privacy</a></li>
+                <li><a class="ds-footer__link" href="/magomap/terms/">Terms</a></li>
+              </ul>
+            </nav>
+          </div>
+        </div>
         <div class="ds-footer__bottom">
-          <p class="ds-footer__credit">&copy; 2026 magomap. Made with <span role="img" aria-label="love" class="ds-footer__heart">&#10084;</span> by <a class="ds-footer__link ds-footer__link--inline" href="https://nyt87.github.io/" target="_blank" rel="noopener noreferrer">nyt87</a>.</p>
-          <p class="ds-footer__note">magomap is an independent personal project. It isn't affiliated with Kakao.</p>
-          <p class="ds-footer__note"><a class="ds-footer__link ds-footer__link--inline" href="/magomap/privacy/">Privacy</a> · <a class="ds-footer__link ds-footer__link--inline" href="/magomap/terms/">Terms</a> · <a class="ds-footer__link ds-footer__link--inline" href="mailto:nyt87@proton.me">nyt87@proton.me</a></p>
+          <p class="ds-footer__credit">&copy; 2026 magomap from <a class="ds-footer__link ds-footer__link--inline" href="https://nyt87.github.io/" target="_blank" rel="noopener noreferrer">nyt87</a></p>
         </div>
       </div>
     </footer>

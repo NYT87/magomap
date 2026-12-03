@@ -21,16 +21,14 @@
   </head>
   <body>
     <a class="ds-skip" href="#main">본문으로 건너뛰기</a>
-    <header class="ds-header">
+    <header class="ds-header ds-header--sticky">
       <div class="ds-container ds-header__bar">
         <a class="ds-brand" href="/magomap/ko/">
           <span class="ds-brand__mark" aria-hidden="true"><img src="/favicon.svg" alt="" width="28" height="28" /></span>
           <span class="ds-brand__name">magomap</span>
         </a>
         <nav class="ds-header__nav" aria-label="소개">
-          <a class="ds-header__link" href="/magomap/ko/" aria-current="page">소개</a>
           <a class="ds-header__link" href="/magomap/ko/get-started/">시작하기</a>
-          <a class="ds-header__link" href="/magomap/ko/privacy/">개인정보</a>
           <a class="ds-header__link" href="/magomap/" hreflang="en" lang="en">English</a>
         </nav>
         <div class="ds-header__actions">
@@ -41,9 +39,7 @@
       </div>
       <nav id="site-menu" class="ds-header__panel" aria-label="소개" hidden>
         <div class="ds-container">
-            <a class="ds-header__link" href="/magomap/ko/" aria-current="page">소개</a>
             <a class="ds-header__link" href="/magomap/ko/get-started/">시작하기</a>
-            <a class="ds-header__link" href="/magomap/ko/privacy/">개인정보</a>
             <a class="ds-header__link" href="/magomap/" hreflang="en" lang="en">English</a>
             <a class="ds-header__link" href="https://github.com/NYT87/magomap">GitHub</a>
         </div>
@@ -93,17 +89,39 @@
         <p class="lead">카카오로 로그인하면 바로 쓸 수 있어요.</p>
         <div class="actions">
           <a class="ds-btn ds-btn--primary ds-btn--lg" data-app-link href="%APP_URL%">magomap 열기</a>
-          <a class="ds-btn ds-btn--secondary ds-btn--lg" href="https://github.com/NYT87/magomap/releases?q=extension-v&amp;expanded=true">magomap 확장 프로그램 받기</a>
+          <a class="ds-btn ds-btn--secondary ds-btn--lg" href="https://github.com/NYT87/magomap/releases?q=extension&amp;expanded=true">magomap 확장 프로그램 받기</a>
           <a class="ds-btn ds-btn--secondary ds-btn--lg" href="https://github.com/NYT87/magomap">%ICON:github% GitHub에서 보기</a>
         </div>
       </section>
     </main>
     <footer class="ds-footer">
       <div class="ds-container">
+        <div class="ds-footer__top">
+          <div class="ds-footer__brand">
+            <a class="ds-brand" href="/magomap/ko/">
+              <span class="ds-brand__mark" aria-hidden="true"><img src="/favicon.svg" alt="" width="28" height="28" /></span>
+              <span class="ds-brand__name">magomap</span>
+            </a>
+            <p class="ds-footer__tagline">magomap은 개인이 만든 독립 프로젝트예요. 카카오와는 관련이 없어요.</p>
+          </div>
+          <div class="ds-footer__links">
+            <nav class="ds-footer__col" aria-label="제품">
+              <h2 class="ds-footer__heading">제품</h2>
+              <ul>
+                <li><a class="ds-footer__link" href="/magomap/ko/get-started/">시작하기</a></li>
+              </ul>
+            </nav>
+            <nav class="ds-footer__col" aria-label="약관">
+              <h2 class="ds-footer__heading">약관</h2>
+              <ul>
+                <li><a class="ds-footer__link" href="/magomap/ko/privacy/">개인정보</a></li>
+                <li><a class="ds-footer__link" href="/magomap/ko/terms/">이용약관</a></li>
+              </ul>
+            </nav>
+          </div>
+        </div>
         <div class="ds-footer__bottom">
-          <p class="ds-footer__credit">&copy; 2026 magomap. <a class="ds-footer__link ds-footer__link--inline" href="https://nyt87.github.io/" target="_blank" rel="noopener noreferrer">nyt87</a>이 <span role="img" aria-label="사랑" class="ds-footer__heart">&#10084;</span>을 담아 만들었어요.</p>
-          <p class="ds-footer__note">magomap은 개인이 만든 독립 프로젝트예요. 카카오와는 관련이 없어요.</p>
-          <p class="ds-footer__note"><a class="ds-footer__link ds-footer__link--inline" href="/magomap/ko/privacy/">개인정보</a> · <a class="ds-footer__link ds-footer__link--inline" href="/magomap/ko/terms/">이용약관</a> · <a class="ds-footer__link ds-footer__link--inline" href="mailto:nyt87@proton.me">nyt87@proton.me</a></p>
+          <p class="ds-footer__credit">&copy; 2026 magomap from <a class="ds-footer__link ds-footer__link--inline" href="https://nyt87.github.io/" target="_blank" rel="noopener noreferrer">nyt87</a></p>
         </div>
       </div>
     </footer>

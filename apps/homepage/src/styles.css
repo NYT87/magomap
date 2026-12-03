@@ -85,3 +85,20 @@ img.dark-only {
     display: block;
   }
 }
+
+/* The footer's link columns sit together on the right, not spread across it; on phones they start at the left. */
+.ds-footer__links {
+  grid-template-columns: repeat(auto-fit, minmax(9rem, max-content));
+  justify-content: end;
+  column-gap: var(--space-7);
+}
+@media (max-width: 40rem) {
+  .ds-footer__links {
+    justify-content: start;
+  }
+}
+
+/* The sticky header's line only appears once the page scrolls under it (src/menu.ts sets data-scrolled). */
+.ds-header--sticky:not([data-scrolled]) {
+  border-bottom-color: transparent;
+}

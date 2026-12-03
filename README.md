@@ -51,7 +51,7 @@ To run the API locally with sample data, see "Local development" in [docs/deploy
 
 "Sync from Kakao Map" on the Sync page needs the magomap extension in Chrome or Brave on a computer (phones can't sync this way yet):
 
-1. Download `magomap-extension.zip` from the latest [`extension-v…` release](https://github.com/NYT87/magomap/releases?q=extension-v&expanded=true) and unzip it (or build it: `pnpm --filter @magomap/extension build`).
+1. Download `magomap-extension.zip` from the latest [`extension-v…` release](https://github.com/NYT87/magomap/releases?q=extension&expanded=true) and unzip it (or build it: `pnpm --filter @magomap/extension build`).
 2. Open `chrome://extensions` (or `brave://extensions`), turn on **Developer mode**, click **Load unpacked** and choose the unzipped folder. The id shown must be `eccgkehfioodkgllihgbgkgfcifmghif`.
 3. Sign in to [Kakao Map](https://map.kakao.com) in the same browser, then open magomap → the sync status at the top → **Sync from Kakao Map**.
 
