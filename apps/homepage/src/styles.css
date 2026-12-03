@@ -93,8 +93,12 @@ img.dark-only {
   column-gap: var(--space-7);
 }
 @media (max-width: 40rem) {
-  .ds-footer__links { justify-content: start; }
+  .ds-footer__links {
+    justify-content: start;
+  }
 }
 
 /* The sticky header's line only appears once the page scrolls under it (src/menu.ts sets data-scrolled). */
-.ds-header--sticky:not([data-scrolled]) { border-bottom-color: transparent; }
+.ds-header--sticky:not([data-scrolled]) {
+  border-bottom-color: transparent;
+}
