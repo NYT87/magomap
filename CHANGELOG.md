@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.21](https://github.com/NYT87/magomap/compare/magomap-v0.1.20...magomap-v0.1.21) (2026-12-03)
+
+
+### Features
+
+* **homepage:** the shared footer, a sticky header, and extension links that find every release ([ff4488e](https://github.com/NYT87/magomap/commit/ff4488eeead098921afcead21fbbb2f8ba42e586))
+* **homepage:** the shared footer, a sticky header, and extension links that find every release ([f56f991](https://github.com/NYT87/magomap/commit/f56f991f20a830a94b0ef06a27e7c6e29ed63e51))
+
 ## [0.1.20](https://github.com/NYT87/magomap/compare/magomap-v0.1.19...magomap-v0.1.20) (2026-12-01)
 
 
