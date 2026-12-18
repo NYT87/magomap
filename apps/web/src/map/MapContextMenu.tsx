@@ -8,7 +8,6 @@ import { Icon } from "../components/Icon";
 import { Sheet } from "../components/Sheet";
 import { currentDb } from "../data/db";
 import { holdPushes } from "../data/events";
-import { setPreview } from "../data/placePreview";
 import { type PlaceState, placeStatesOf } from "../data/placeState";
 import { isKakaoPlaceKey, useLists } from "../data/queries";
 import { type SavedFromMap, savePlaceToList } from "../data/saveFromMap";
@@ -16,6 +15,7 @@ import { switchesPlace } from "../layout/placeRoute";
 import { useLayout } from "../layout/useLayout";
 import type { ContextPress } from "./MapAdapter";
 import { fetchNearby, type NearbyFailure, nearbyFailure } from "./nearby";
+import { openFoundPlace } from "./openFound";
 
 type Lookup =
   | { kind: "loading" }
@@ -295,15 +295,8 @@ export function MapContextMenu({
     }
   };
 
-  /**
-   * A place she has opens its page; another opens as a preview, saved only if she then adds it
-   * to a list there (its + opens this menu's list step for it).
-   */
   const openPlace = (row: NearbyResult, saved: boolean) => {
-    if (!saved) setPreview(row);
-    navigate(saved ? `/places/${encodeURIComponent(idOf(row))}` : "/places/preview", {
-      replace: switchesPlace(location),
-    });
+    openFoundPlace(row, saved, navigate, location);
     onClose();
   };
 
