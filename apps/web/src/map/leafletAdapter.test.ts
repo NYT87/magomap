@@ -150,6 +150,16 @@ describe("Leaflet adapter", () => {
     el.remove();
   });
 
+  it("accepts onTap and never calls it, even on a map click", async () => {
+    const { el, map } = await mountedMap();
+    const taps: unknown[] = [];
+    map.onTap((p) => taps.push(p));
+    el.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: 200, clientY: 200 }));
+    expect(taps).toHaveLength(0);
+    map.destroy();
+    el.remove();
+  });
+
   it("reports a long-press on the map, at the point under the finger", async () => {
     const { el, map } = await mountedMap();
     const presses: ContextPress[] = [];

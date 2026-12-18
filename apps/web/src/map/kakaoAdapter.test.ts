@@ -190,6 +190,48 @@ describe("Kakao adapter", () => {
     el.remove();
   });
 
+  it("reports Kakao's map click as a tap with its point", () => {
+    const { listeners } = stubKakao();
+    const map = createKakaoAdapter();
+    const el = host();
+    map.mount(el, { center: { lat: 37.5, lng: 127 }, zoom: 10 });
+    const taps: unknown[] = [];
+    map.onTap((p) => taps.push(p));
+    const click = listeners.find((l) => l.type === "click");
+    expect(click).toBeDefined();
+    const { LatLng, Point } = (
+      window as unknown as {
+        kakao: {
+          maps: {
+            LatLng: new (a: number, b: number) => unknown;
+            Point: new (x: number, y: number) => unknown;
+          };
+        };
+      }
+    ).kakao.maps;
+    click?.cb({ latLng: new LatLng(37.4, 127.1), point: new Point(30, 40) });
+    expect(taps).toEqual([{ lat: 37.4, lng: 127.1 }]);
+    map.destroy();
+    el.remove();
+  });
+
+  it("makes every marker overlay clickable, so a marker click never reaches the map", () => {
+    const { overlays } = stubKakao();
+    const map = createKakaoAdapter();
+    map.mount(document.createElement("div"), { center: { lat: 37.5, lng: 127 }, zoom: 10 });
+    const at = { lat: 37.5, lng: 127 };
+    const pin = (id: string, kind: "saved" | "search") => ({
+      id,
+      position: at,
+      color: "#123456",
+      label: id,
+      kind,
+    });
+    map.setMarkers([pin("a", "saved"), pin("b", "search")]);
+    expect(overlays).toHaveLength(2);
+    for (const o of overlays) expect((o.opts as { clickable?: boolean }).clickable).toBe(true);
+  });
+
   it("makes the map focusable, as Leaflet does", () => {
     stubKakao();
     const map = createKakaoAdapter();

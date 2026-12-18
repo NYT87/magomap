@@ -205,6 +205,7 @@ export function createLeafletAdapter(): MapAdapter {
     onContextPress(cb) {
       contextPress = cb;
     },
+    onTap() {},
     showMyLocation(p, opts = {}) {
       myLoc = p;
       if (!map || !L) {
