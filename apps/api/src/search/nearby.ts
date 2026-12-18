@@ -2,8 +2,10 @@ import type { NearbyResult } from "@magomap/domain";
 import { type KakaoDocument, toSearchResult } from "./kakaoLocal";
 import { signSearchResult } from "./signing";
 
-/** How far around the pressed point to look. */
+/** How far around the pressed point to look, and the widest a caller may ask for. */
 export const NEARBY_RADIUS_M = 50;
+/** The narrowest radius a caller may ask for. */
+export const NEARBY_MIN_RADIUS_M = 10;
 /** How many places one press shows at most. */
 export const NEARBY_MAX_RESULTS = 8;
 /**
@@ -26,6 +28,14 @@ export function parseNearbyPoint(
   return point;
 }
 
+/** The radius in a nearby query: 50 m when absent, null when not a number, else kept within 10–50 m. */
+export function parseNearbyRadius(raw: string | undefined): number | null {
+  if (raw === undefined) return NEARBY_RADIUS_M;
+  const metres = raw.trim() ? Number(raw) : Number.NaN;
+  if (!Number.isFinite(metres)) return null;
+  return Math.min(NEARBY_RADIUS_M, Math.max(NEARBY_MIN_RADIUS_M, Math.round(metres)));
+}
+
 type Unsigned = NonNullable<ReturnType<typeof toSearchResult>>;
 
 /** Great-circle distance in metres. */
@@ -43,13 +53,14 @@ async function askGroup(
   apiKey: string,
   point: NearbyPoint,
   group: string,
+  radiusM: number,
 ): Promise<KakaoDocument[]> {
   // Kakao Local category search: https://developers.kakao.com/docs/latest/en/local/dev-guide#search-by-category
   const url = new URL("https://dapi.kakao.com/v2/local/search/category.json");
   url.searchParams.set("category_group_code", group);
   url.searchParams.set("x", String(point.lng));
   url.searchParams.set("y", String(point.lat));
-  url.searchParams.set("radius", String(NEARBY_RADIUS_M));
+  url.searchParams.set("radius", String(radiusM));
   url.searchParams.set("sort", "distance");
   url.searchParams.set("size", String(NEARBY_MAX_RESULTS));
   const res = await fetch(url, { headers: { authorization: `KakaoAK ${apiKey}` } });
@@ -67,9 +78,10 @@ export async function findNearby(
   secret: string,
   point: NearbyPoint,
   now: number,
+  radiusM = NEARBY_RADIUS_M,
 ): Promise<NearbyResult[] | null> {
   const answers = await Promise.allSettled(
-    NEARBY_CATEGORY_GROUPS.map((group) => askGroup(apiKey, point, group)),
+    NEARBY_CATEGORY_GROUPS.map((group) => askGroup(apiKey, point, group, radiusM)),
   );
   if (answers.every((a) => a.status === "rejected")) return null;
 
