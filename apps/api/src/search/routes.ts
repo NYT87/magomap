@@ -28,8 +28,8 @@ searchRoutes.get("/search/places", async (c) => {
   const lng = Number(c.req.query("lng"));
   if (c.req.query("lat") && c.req.query("lng") && Number.isFinite(lat) && Number.isFinite(lng)) {
     url.searchParams.set("x", String(lng));
+    // Nearby places rank first; no radius, so a place elsewhere in Korea is still found.
     url.searchParams.set("y", String(lat));
-    url.searchParams.set("radius", "20000");
   }
 
   let res: Response;
