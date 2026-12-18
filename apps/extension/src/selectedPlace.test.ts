@@ -6,6 +6,7 @@ import {
   isPlaceKey,
   placeKeyFromUrl,
   placeOfPageResult,
+  withPanelTitle,
 } from "./selectedPlace";
 
 describe("placeKeyFromUrl", () => {
@@ -42,6 +43,18 @@ describe("findSelectedPlaceInPage", () => {
       href: "https://place.map.kakao.com/26338954",
       title: "협재 카페",
     });
+  });
+
+  it("finds the place open in the side panel from the map's URL", () => {
+    history.replaceState(null, "", "/place/26338954?tab=map");
+    expect(findSelectedPlaceInPage()).toEqual({
+      href: "https://place.map.kakao.com/26338954",
+      title: "",
+    });
+    document.body.classList.add("place-panel-hidden");
+    expect(findSelectedPlaceInPage()).toBeNull();
+    document.body.classList.remove("place-panel-hidden");
+    history.replaceState(null, "", "/");
   });
 
   it("skips a hidden link", () => {
@@ -166,5 +179,20 @@ describe("isPlaceKey", () => {
     ]) {
       expect(isPlaceKey(key), key).toBe(KAKAO_PLACE_KEY.test(key));
     }
+  });
+});
+
+describe("withPanelTitle", () => {
+  const top = { href: "https://place.map.kakao.com/26338954", title: "" };
+
+  it("names the map's place from the panel frame showing it", () => {
+    const frame = { href: "https://place.map.kakao.com/26338954?service=x", title: "협재 카페" };
+    expect(withPanelTitle(top, [null, frame])).toEqual({ ...top, title: "협재 카페" });
+  });
+
+  it("keeps the map's answer when no frame shows that place", () => {
+    const other = { href: "https://place.map.kakao.com/1", title: "다른 곳" };
+    expect(withPanelTitle(top, [other])).toBe(top);
+    expect(withPanelTitle(null, [other])).toBeNull();
   });
 });

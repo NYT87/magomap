@@ -44,12 +44,22 @@ export function placeKeyFromUrl(url: string): string | null {
 
 /**
  * Runs in the map.kakao.com page (`executeScript`, serialised: nothing from outside its body).
- * The first visible link to a place page in the open place's tooltip, else in the map.
+ * The place open in the side panel (its name comes from the panel's own frame), else the first
+ * visible link to a place page in the open place's tooltip, else in the map.
  */
 export function findSelectedPlaceInPage():
   | { href: string; title: string }
   | { address: string; road: string; x?: number; y?: number }
   | null {
+  // Inside the place panel's frame (a place page): the place and the name its title gives.
+  if (location.hostname === "place.map.kakao.com") {
+    return { href: location.href, title: document.title.split(" | ")[0]?.trim() ?? "" };
+  }
+  // Since Dec 2026 a place opens in a side panel, and the map's URL is `/place/<key>` meanwhile.
+  const panel = /^\/place\/([A-Za-z0-9]+)\/?$/.exec(location.pathname);
+  if (panel && !document.body.classList.contains("place-panel-hidden")) {
+    return { href: `https://place.map.kakao.com/${panel[1]}`, title: "" };
+  }
   const selectors = [
     '#view\\.mapContainer div.head_tooltip > strong > a.name[href*="place.map.kakao.com/"]',
     '#view\\.mapContainer div.head_tooltip a.name[href*="place.map.kakao.com/"]',
@@ -99,6 +109,19 @@ export function findSelectedPlaceInPage():
     return { address: name.textContent?.trim() ?? "", road };
   }
   return null;
+}
+
+/** The map's answer, named by the place panel's frame when it shows the same place untitled. */
+export function withPanelTitle(top: unknown, frames: unknown[]): unknown {
+  const found = placeOfPageResult(top);
+  if (!found || !("key" in found) || found.title) return top;
+  for (const frame of frames) {
+    const inFrame = placeOfPageResult(frame);
+    if (inFrame && "key" in inFrame && inFrame.key === found.key && inFrame.title) {
+      return { href: `https://place.map.kakao.com/${found.key}`, title: inFrame.title };
+    }
+  }
+  return top;
 }
 
 /** The page's answer, checked: a place-page link gives a place; an address card, its lines. */
