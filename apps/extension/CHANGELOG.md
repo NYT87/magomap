@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.1.11](https://github.com/NYT87/magomap/compare/extension-v0.1.10...extension-v0.1.11) (2026-12-18)
+
+
+### Features
+
+* **extension:** the dev build is its own extension, beside the release ([6bd18e4](https://github.com/NYT87/magomap/commit/6bd18e481541d61bfa80f22f61cb1253323ef1c7))
+* **extension:** the dev build is its own extension, beside the release ([284dd75](https://github.com/NYT87/magomap/commit/284dd7560db9d4b1dcccda689fa4289842faf34a))
+
+
+### Bug Fixes
+
+* **extension:** find the place Kakao Map opens in its new side panel ([d38ff2e](https://github.com/NYT87/magomap/commit/d38ff2e506cd815c026c3c0f0c01978f860d1278))
+* **extension:** find the place Kakao Map opens in its new side panel ([f8e527d](https://github.com/NYT87/magomap/commit/f8e527d812489db59cd37734cb6e23245c597542))
+
 ## [0.1.10](https://github.com/NYT87/magomap/compare/extension-v0.1.9...extension-v0.1.10) (2026-11-30)
 
 
