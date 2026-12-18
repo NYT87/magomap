@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { DEV_EXTENSION_KEY } from "./extensionId";
 import { allowedOrigins, apiOrigin, connectableMatches } from "./origins";
 import type { ReadResult } from "./readInPage";
 
@@ -83,13 +84,15 @@ describe("the built extension", () => {
 
       expect(manifest).toEqual({
         ...source,
+        // The dev build is a separate extension (its own key, so its own id), named apart.
+        ...(isDev ? { key: DEV_EXTENSION_KEY, name: "magomap (dev)" } : {}),
         host_permissions: [...(source.host_permissions ?? []), `${apiOrigin(isDev)}/*`],
         externally_connectable: { matches: connectableMatches(isDev) },
       });
       expect(manifest.manifest_version).toBe(3);
-      expect(manifest.name).toBe("magomap");
+      expect(manifest.name).toBe(isDev ? "magomap (dev)" : "magomap");
       expect(manifest.version).toBe(pkg.version);
-      expect(manifest.key).toBe(source.key);
+      expect(manifest.key).toBe(isDev ? DEV_EXTENSION_KEY : source.key);
       expect(manifest.permissions).toEqual(["scripting", "identity", "storage"]);
       // magomap's API too, so the popup's requests from the worker need no CORS.
       // place.map.kakao.com only so the popup can read a place page's URL and title.

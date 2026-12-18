@@ -5,6 +5,7 @@
       "apps/**",
       "packages/**",
       "!**/dist",
+      "!**/dist-dev",
       "!**/.wrangler",
       "!apps/extension/CHANGELOG.md",
       "!apps/extension/manifest.json"

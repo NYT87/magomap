@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { EXTENSION_ID } from "./extensionId";
+import { DEV_EXTENSION_ID, DEV_EXTENSION_KEY, EXTENSION_ID } from "./extensionId";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
@@ -26,5 +26,12 @@ describe("extension id", () => {
 
     expect(id).toBe(EXTENSION_ID);
     expect(read("../README.md")).toContain(id);
+  });
+
+  it("the dev build has its own id, from its own key, so it never replaces the release", () => {
+    expect(DEV_EXTENSION_KEY).toMatch(/^MII[A-Za-z0-9+/]+=*$/);
+    expect(idFromKey(DEV_EXTENSION_KEY)).toBe(DEV_EXTENSION_ID);
+    expect(DEV_EXTENSION_ID).not.toBe(EXTENSION_ID);
+    expect(read("../README.md")).toContain(DEV_EXTENSION_ID);
   });
 });

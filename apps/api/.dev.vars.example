@@ -6,3 +6,5 @@ ALLOW_DEV_LOGIN=true
 ALLOW_DEV_UPLOAD=true
 # Signs search results; generate with: openssl rand -hex 32
 SIGNING_SECRET=change-me-to-32-or-more-random-characters-0000
+# The extension sign-in redirects allowed locally: the release build and the dev build (its own id).
+KAKAO_EXTENSION_REDIRECT_URIS=https://eccgkehfioodkgllihgbgkgfcifmghif.chromiumapp.org/kakao,https://hfdbfjjkkldiepmhpbjdjnbljcgdplge.chromiumapp.org/kakao

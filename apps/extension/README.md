@@ -15,7 +15,15 @@ A small Chrome/Brave desktop extension (Manifest V3) for magomap's **Sync from K
 eccgkehfioodkgllihgbgkgfcifmghif
 ```
 
-The id is fixed by the public `key` in `manifest.json`, so it is the same on every computer and for every unpacked load. magomap's web app uses it to reach the extension. `src/extensionId.ts` holds the same value, and a test recomputes it from the key (sha256 of the key, first 32 hex digits, `0-f` written as `a-p`).
+That is the release build's id. The dev build (`build:dev`) is a separate extension with its own id:
+
+```
+hfdbfjjkkldiepmhpbjdjnbljcgdplge
+```
+
+so loading it never replaces the release extension: both can be installed side by side (it shows as "magomap (dev)").
+
+The release id is fixed by the public `key` in `manifest.json`, so it is the same on every computer and for every unpacked load. The dev id is fixed the same way by `DEV_EXTENSION_KEY` in `src/extensionId.ts`, which `vite.config.ts` writes into the dev build's manifest; it has no private key at all. magomap's web app uses it to reach the extension. `src/extensionId.ts` holds both ids, and a test recomputes each from the key (sha256 of the key, first 32 hex digits, `0-f` written as `a-p`).
 
 ### The key
 
@@ -27,18 +35,19 @@ The id is fixed by the public `key` in `manifest.json`, so it is the same on eve
 
 ```sh
 pnpm --filter @magomap/extension build       # release build, production magomap only → apps/extension/dist/
-pnpm --filter @magomap/extension build:dev   # dev build, also localhost:5173 and :8787 → apps/extension/dist/
+pnpm --filter @magomap/extension build:dev   # dev build, also localhost:5173 and :8787 → apps/extension/dist-dev/
 pnpm --filter @magomap/extension bundle      # release build, then apps/extension/magomap-extension.zip
 ```
 
-Both builds write `dist/` and have the same id. For local development (magomap on `http://localhost:5173` or `:8787`), load the **dev build**. For everyday use, load the **release build** (or the zip): it doesn't answer pages on localhost, so no other local program can read her lists through it. Rebuild with `build` before going back to everyday use.
+The two builds are two extensions: the release in `dist/` with the release id, the dev build in `dist-dev/` with the dev id. Keep the **release build** (or the zip) for everyday use: it doesn't answer pages on localhost, so no other local program can read her lists through it. Load the **dev build** beside it for local development (magomap on `http://localhost:5173` or `:8787`); on those pages magomap talks to the dev id. Turn the dev build off when you don't need it.
 
 1. Open `chrome://extensions` (or `brave://extensions`) and turn on **Developer mode**.
-2. Click **Load unpacked** and choose `apps/extension/dist`.
-3. Check that the id shown is `eccgkehfioodkgllihgbgkgfcifmghif`.
+2. Click **Load unpacked** and choose `apps/extension/dist` (release) or `apps/extension/dist-dev` (dev).
+3. Check that the id shown is `eccgkehfioodkgllihgbgkgfcifmghif` (release) or `hfdbfjjkkldiepmhpbjdjnbljcgdplge` (dev).
 4. From the magomap page's console (production with the release build, `http://localhost:5173` with the dev build):
 
    ```js
+   // the release id on production; the dev id, hfdbfjjkkldiepmhpbjdjnbljcgdplge, on localhost
    chrome.runtime.sendMessage("eccgkehfioodkgllihgbgkgfcifmghif", { type: "magomap.ping" }, console.log)
    // { ok: true, version: "0.1.0" }
    ```
@@ -100,7 +109,7 @@ Click the toolbar button on `map.kakao.com` with a place open (issue #98, `docs/
 - **magomap in the background:** her links and diary notes (`GET /api/places/kakao/:key`); adding one goes through `/api/sync/push`.
 - **Sign-in first:** signed out, the popup shows only "Sign in with Kakao" and checks nothing in the tab. A header shows the status (reading, saving, saved) on the left and an account button on the right, which opens the account page: her magomap name, the last 4 digits of the Kakao account the extension signed in with, the extension version, "Open magomap" and "Sign out".
 - **Account check on open:** the popup asks magomap (`POST /api/import/kakao-map/account`, the sync's own check) whether the tab's Kakao Map is the one linked to the extension's magomap account. If not, a warning names both (nickname and the id's last 4) and offers "Use another Kakao account", which signs in again with Kakao asking which account (`prompt=login`).
-- **Sign-in:** "Sign in with Kakao" runs Kakao Login through `chrome.identity.launchWebAuthFlow` (redirect `https://eccgkehfioodkgllihgbgkgfcifmghif.chromiumapp.org/kakao`, which must be listed in the Kakao app and in `KAKAO_EXTENSION_REDIRECT_URIS`). magomap's server exchanges the code and answers a session token, kept in `chrome.storage.local` and sent only by the worker as `Authorization: Bearer`. A 401 forgets it.
+- **Sign-in:** "Sign in with Kakao" runs Kakao Login through `chrome.identity.launchWebAuthFlow` (redirect `https://eccgkehfioodkgllihgbgkgfcifmghif.chromiumapp.org/kakao`, or `https://hfdbfjjkkldiepmhpbjdjnbljcgdplge.chromiumapp.org/kakao` for the dev build; each must be listed in the Kakao app and in `KAKAO_EXTENSION_REDIRECT_URIS`, the dev one only in the local `apps/api/.dev.vars`). magomap's server exchanges the code and answers a session token, kept in `chrome.storage.local` and sent only by the worker as `Authorization: Bearer`. A 401 forgets it.
 - Text from Kakao or magomap is always set as text, and only `http(s)` links are made clickable. Nothing read is logged.
 - Strings: `_locales/ko` and `_locales/en`.
 
