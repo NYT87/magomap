@@ -9,9 +9,19 @@ import { ApiError } from "../api/client";
 import { currentDb, dbUserId } from "../data/db";
 import { codeOf, driveRun, ImportError, post } from "./runImport";
 
-/** The extension's id (apps/extension/src/extensionId.ts); overridable for a differently keyed build. */
+/**
+ * The extension's id for a page origin (apps/extension/src/extensionId.ts): the dev build is a
+ * separate extension, reached from the local dev servers (its DEV_ORIGINS); the release elsewhere.
+ */
+export function extensionIdFor(origin: string): string {
+  return ["http://localhost:5173", "http://localhost:8787"].includes(origin)
+    ? "hfdbfjjkkldiepmhpbjdjnbljcgdplge"
+    : "eccgkehfioodkgllihgbgkgfcifmghif";
+}
+
+/** Overridable for a differently keyed build. */
 const EXTENSION_ID =
-  import.meta.env.VITE_MAGOMAP_EXTENSION_ID || "eccgkehfioodkgllihgbgkgfcifmghif";
+  import.meta.env.VITE_MAGOMAP_EXTENSION_ID || extensionIdFor(window.location.origin);
 
 /** How long the extension has to answer a ping before it counts as missing. */
 const PING_TIMEOUT_MS = 1500;

@@ -8,9 +8,8 @@ vi.mock("../api/client", async (orig) => {
 });
 const sync = vi.fn(async () => ({ pushed: 0, pulled: 0, rejected: 0 }));
 vi.mock("../data/sync", () => ({ syncNow: () => sync() }));
-const { detectExtension, forgetKakaoMapRead, KakaoMapSyncError, runKakaoMapSync } = await import(
-  "./kakaoMap"
-);
+const { detectExtension, extensionIdFor, forgetKakaoMapRead, KakaoMapSyncError, runKakaoMapSync } =
+  await import("./kakaoMap");
 const { openUserDb } = await import("../data/db");
 const { forgetImportJob } = await import("./importJob");
 
@@ -374,5 +373,16 @@ describe("runKakaoMapSync", () => {
       account: { nickname: "수지", idTail: "7800" },
       bound: { nickname: "호세", idTail: "1234" },
     });
+  });
+});
+
+describe("extensionIdFor", () => {
+  it("talks to the dev extension on the local dev servers, the release one elsewhere", () => {
+    expect(extensionIdFor("http://localhost:5173")).toBe("hfdbfjjkkldiepmhpbjdjnbljcgdplge");
+    expect(extensionIdFor("http://localhost:8787")).toBe("hfdbfjjkkldiepmhpbjdjnbljcgdplge");
+    expect(extensionIdFor("https://magomap.jmn8718.workers.dev")).toBe(
+      "eccgkehfioodkgllihgbgkgfcifmghif",
+    );
+    expect(extensionIdFor("http://localhost:3000")).toBe("eccgkehfioodkgllihgbgkgfcifmghif");
   });
 });

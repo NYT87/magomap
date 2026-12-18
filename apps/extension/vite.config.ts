@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { defineConfig } from "vite";
+import { DEV_EXTENSION_KEY } from "./src/extensionId.ts";
 import { apiOrigin, connectableMatches } from "./src/origins.ts";
 
 // One service worker file, the toolbar popup (popup.html), its strings (_locales), plus
@@ -15,7 +16,8 @@ export default defineConfig(({ mode }) => {
     publicDir: false,
     define: { __MAGOMAP_ORIGIN__: JSON.stringify(apiOrigin(dev)) },
     build: {
-      outDir: "dist",
+      // Apart from the release's dist/, so rebuilding one never changes the other's files.
+      outDir: dev ? "dist-dev" : "dist",
       emptyOutDir: true,
       target: "chrome120",
       minify: false,
@@ -35,6 +37,11 @@ export default defineConfig(({ mode }) => {
           const manifest = JSON.parse(
             readFileSync(new URL("./manifest.json", import.meta.url), "utf8"),
           ) as Record<string, unknown>;
+          // The dev build is its own extension (its own id), beside the release, never over it.
+          if (dev) {
+            manifest.key = DEV_EXTENSION_KEY;
+            manifest.name = `${manifest.name} (dev)`;
+          }
           manifest.externally_connectable = { matches: connectableMatches(dev) };
           // The popup's magomap requests come from the worker: host access avoids CORS.
           manifest.host_permissions = [
