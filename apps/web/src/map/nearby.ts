@@ -3,8 +3,9 @@ import { ApiError, apiFetch, NetworkError } from "../api/client";
 import type { LatLng } from "./MapAdapter";
 
 /** The Kakao places nearest a point on the map, nearest first (needs a connection). */
-export async function fetchNearby(point: LatLng): Promise<NearbyResult[]> {
+export async function fetchNearby(point: LatLng, radiusM?: number): Promise<NearbyResult[]> {
   const query = new URLSearchParams({ lat: String(point.lat), lng: String(point.lng) });
+  if (radiusM !== undefined) query.set("radius", String(radiusM));
   const body = await apiFetch<{ results: NearbyResult[] }>(`/api/search/nearby?${query}`);
   return body.results;
 }

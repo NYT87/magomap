@@ -16,6 +16,15 @@ describe("fetchNearby", () => {
     expect(url.pathname).toBe("/api/search/nearby");
     expect(url.searchParams.get("lat")).toBe("33.4627");
     expect(url.searchParams.get("lng")).toBe("126.3095");
+    expect(url.searchParams.has("radius")).toBe(false);
+  });
+
+  it("sends the radius when given", async () => {
+    const fetch = vi.fn(async (_url: string) => new Response(JSON.stringify({ results: [] })));
+    vi.stubGlobal("fetch", fetch);
+    await fetchNearby({ lat: 1, lng: 2 }, 30);
+    const url = new URL(String(fetch.mock.calls[0]?.[0]), "http://x");
+    expect(url.searchParams.get("radius")).toBe("30");
   });
 
   it("lets a network or server failure through", async () => {

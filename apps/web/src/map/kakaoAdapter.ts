@@ -43,9 +43,14 @@ interface KakaoMaps {
     xAnchor?: number;
     zIndex?: number;
     map?: unknown;
+    clickable?: boolean;
   }) => { setMap(m: unknown): void };
   event: {
-    addListener(target: unknown, type: "rightclick", cb: (e: KakaoMouseEvent) => void): void;
+    addListener(
+      target: unknown,
+      type: "rightclick" | "click",
+      cb: (e: KakaoMouseEvent) => void,
+    ): void;
     addListener(target: unknown, type: string, cb: () => void): void;
   };
   MarkerClusterer: new (opts: {
@@ -74,6 +79,7 @@ export function createKakaoAdapter(): MapAdapter {
   let select: (id: string) => void = () => {};
   let viewChange: () => void = () => {};
   let contextPress: (press: ContextPress) => void = () => {};
+  let tap: (point: LatLng) => void = () => {};
   let stopLongPress: (() => void) | null = null;
   const noBrowserMenu = (e: Event) => e.preventDefault();
   let host: HTMLElement | null = null;
@@ -90,6 +96,8 @@ export function createKakaoAdapter(): MapAdapter {
       position: new k.LatLng(m.position.lat, m.position.lng),
       content: el,
       yAnchor: m.kind === "search" ? 0.5 : 1,
+      // A click on a pin must not also reach the map's "click".
+      clickable: true,
       // The open place is drawn above every other pin.
       ...(m.selected ? { zIndex: SELECTED_Z } : {}),
     });
@@ -117,6 +125,10 @@ export function createKakaoAdapter(): MapAdapter {
           at: { x: box.left + e.point.x, y: box.top + e.point.y },
         });
       });
+      // https://apis.map.kakao.com/web/documentation/#Map_click
+      k.event.addListener(map, "click", (e) =>
+        tap({ lat: e.latLng.getLat(), lng: e.latLng.getLng() }),
+      );
       // Focusable, as Leaflet makes its map: the keyboard opens the save menu from here.
       if (el.tabIndex < 0) el.tabIndex = 0;
       el.addEventListener("contextmenu", noBrowserMenu);
@@ -192,6 +204,9 @@ export function createKakaoAdapter(): MapAdapter {
     },
     onContextPress(cb) {
       contextPress = cb;
+    },
+    onTap(cb) {
+      tap = cb;
     },
     showMyLocation(p, opts = {}) {
       myLoc = p;

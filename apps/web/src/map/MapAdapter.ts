@@ -52,6 +52,11 @@ export interface MapAdapter {
    * browser's own context menu is kept off the map.
    */
   onContextPress(cb: (press: ContextPress) => void): void;
+  /**
+   * A plain click or tap on the map itself (not a marker, a pan, a pinch or a long-press). The
+   * Leaflet map never calls it.
+   */
+  onTap(cb: (point: LatLng) => void): void;
   /** Shows where I am, and by default moves the map there. */
   showMyLocation(p: LatLng, opts?: { recenter?: boolean }): void;
   destroy(): void;

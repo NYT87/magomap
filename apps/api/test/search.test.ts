@@ -141,6 +141,37 @@ interface NearbyBody {
 }
 
 describe("nearby places", () => {
+  it("asks Kakao with the radius given, kept within 10–50 m", async () => {
+    const cookie = await devLogin("111");
+    const asked: URL[] = [];
+    network.use(
+      http.get(KAKAO_CATEGORY, ({ request }) => {
+        asked.push(new URL(request.url));
+        return HttpResponse.json(categoryAnswer([]));
+      }),
+    );
+    for (const [given, sent] of [
+      ["20", "20"],
+      ["3", "10"],
+      ["5000", "50"],
+    ]) {
+      asked.length = 0;
+      await call(`/api/search/nearby?lat=33.46&lng=126.31&radius=${given}`, {
+        headers: { cookie },
+      });
+      expect(asked).toHaveLength(GROUPS.length);
+      expect(asked.every((u) => u.searchParams.get("radius") === sent)).toBe(true);
+    }
+  });
+
+  it("refuses a radius that isn't a number", async () => {
+    const cookie = await devLogin("111");
+    const res = await call("/api/search/nearby?lat=33.46&lng=126.31&radius=abc", {
+      headers: { cookie },
+    });
+    expect(res.status).toBe(400);
+  });
+
   it("returns the nearest places first, merged across groups, de-duplicated by id, capped at 8, signed", async () => {
     const cookie = await devLogin("111");
     const byGroup: Record<string, ReturnType<typeof categoryDoc>[]> = {

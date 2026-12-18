@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { requireUser } from "../auth/session";
 import type { AppEnv } from "../env";
 import { type KakaoDocument, toSearchResult } from "./kakaoLocal";
-import { findNearby, NEARBY_CATEGORY_GROUPS, parseNearbyPoint } from "./nearby";
+import { findNearby, NEARBY_CATEGORY_GROUPS, parseNearbyPoint, parseNearbyRadius } from "./nearby";
 import { signSearchResult } from "./signing";
 
 export const searchRoutes = new Hono<AppEnv>();
@@ -52,7 +52,8 @@ searchRoutes.get("/search/places", async (c) => {
 /** The Kakao places nearest a point on the map (a right-click or long-press), nearest first. */
 searchRoutes.get("/search/nearby", async (c) => {
   const point = parseNearbyPoint(c.req.query("lat"), c.req.query("lng"));
-  if (!point) return c.json({ error: "invalid" }, 400);
+  const radiusM = parseNearbyRadius(c.req.query("radius"));
+  if (!point || radiusM === null) return c.json({ error: "invalid" }, 400);
 
   // One search per Kakao call a press makes (six), all charged before any call: the per-user
   // limit then guards the Kakao daily quota as it does for keyword search.
@@ -68,6 +69,7 @@ searchRoutes.get("/search/nearby", async (c) => {
     c.env.SIGNING_SECRET,
     point,
     Date.now(),
+    radiusM,
   );
   if (!results) return c.json({ error: "search_unavailable" }, 502);
   return c.json({ results });
