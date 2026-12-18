@@ -29,7 +29,7 @@ import { createMagomapApi } from "./magomapApi";
 import { DEV_ORIGINS, RELEASE_ORIGINS } from "./origins";
 import { createPopupJobs, type Edit } from "./popupJobs";
 import { type ReadResult, readInPage } from "./readInPage";
-import { findSelectedPlaceInPage, isPlaceKey } from "./selectedPlace";
+import { findSelectedPlaceInPage, isPlaceKey, withPanelTitle } from "./selectedPlace";
 import { type WriteError, type WritePlace, type WriteRequest, writeInPage } from "./writeList";
 
 /**
@@ -475,12 +475,12 @@ export interface PopupApi {
   tabs: ExtensionApi["tabs"];
   scripting: {
     executeScript: (injection: {
-      target: { tabId: number };
+      target: { tabId: number; allFrames?: boolean };
       world?: "MAIN";
       // Any injected function: `never[]` accepts every parameter list.
       func: (...args: never[]) => unknown;
       args?: unknown[];
-    }) => Promise<{ result?: unknown }[]>;
+    }) => Promise<{ result?: unknown; frameId?: number }[]>;
   };
   storage: { session: KeyValueArea; local: KeyValueArea };
   identity: {
@@ -549,8 +549,21 @@ export function installPopup(
       return { url: tab.url, title: tab.title };
     },
     // In the page's own context: it reads the page's request records (an address's point).
-    findPlace: (tabId) =>
-      inject(tabId, { world: "MAIN", func: findSelectedPlaceInPage }, TAB_LOAD_TIMEOUT_MS),
+    // In every frame: the place panel's frame (place.map.kakao.com) knows the open place's name.
+    findPlace: async (tabId) => {
+      const frames = await withTimeout(
+        api.scripting.executeScript({
+          target: { tabId, allFrames: true },
+          world: "MAIN",
+          func: findSelectedPlaceInPage,
+        }),
+        TAB_LOAD_TIMEOUT_MS,
+      );
+      return withPanelTitle(
+        frames.find((f) => f.frameId === 0)?.result,
+        frames.filter((f) => f.frameId !== 0).map((f) => f.result),
+      );
+    },
     readTab: (target) =>
       inTarget(
         target,
