@@ -1,7 +1,7 @@
 import type { NearbyResult } from "@magomap/domain";
 import { placeRowId } from "@magomap/domain/ids";
 import { describe, expect, it, vi } from "vitest";
-import { readPreview } from "../data/placePreview";
+import { readPreview, setPreview } from "../data/placePreview";
 import { openFoundPlace, tapRadiusM } from "./openFound";
 
 const row = {
@@ -27,10 +27,13 @@ describe("openFoundPlace", () => {
 
   it("opens a saved place's page, from a place replacing the route", () => {
     const navigate = vi.fn();
+    const other = { ...row, distanceM: 99 } as NearbyResult;
+    setPreview(other);
     openFoundPlace(row, true, navigate, "/places/x");
     expect(navigate).toHaveBeenCalledWith(
       `/places/${encodeURIComponent(placeRowId("kakao", "123"))}`,
       { replace: true },
     );
+    expect(readPreview()).toEqual(other);
   });
 });
