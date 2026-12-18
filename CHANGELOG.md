@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.1.21](https://github.com/NYT87/magomap/compare/magomap-v0.1.20...magomap-v0.1.21) (2026-12-18)
+
+
+### Features
+
+* **extension:** the dev build is its own extension, beside the release ([6bd18e4](https://github.com/NYT87/magomap/commit/6bd18e481541d61bfa80f22f61cb1253323ef1c7))
+* **extension:** the dev build is its own extension, beside the release ([284dd75](https://github.com/NYT87/magomap/commit/284dd7560db9d4b1dcccda689fa4289842faf34a))
+* **homepage:** the shared footer, a sticky header, and extension links that find every release ([ff4488e](https://github.com/NYT87/magomap/commit/ff4488eeead098921afcead21fbbb2f8ba42e586))
+* **homepage:** the shared footer, a sticky header, and extension links that find every release ([f56f991](https://github.com/NYT87/magomap/commit/f56f991f20a830a94b0ef06a27e7c6e29ed63e51))
+* **map:** one tap on a Kakao place opens it ([659e859](https://github.com/NYT87/magomap/commit/659e85924c1497d15ad27c1c5b7a9881eb62a803))
+* **map:** tap a Kakao place on the map to open it ([009519d](https://github.com/NYT87/magomap/commit/009519d4b96e85eafa2b8b03dd1ab08eae6ceaed))
+* **map:** the Kakao map reports a plain tap ([d7ff875](https://github.com/NYT87/magomap/commit/d7ff875a034fd4c4f5ac9c4c1212a1f909ef30be))
+* **search:** nearby lookup takes a radius of 10–50 m ([639237b](https://github.com/NYT87/magomap/commit/639237b716f519e08a4c9c41849312472d9376df))
+
+
+### Bug Fixes
+
+* **extension:** find the place Kakao Map opens in its new side panel ([d38ff2e](https://github.com/NYT87/magomap/commit/d38ff2e506cd815c026c3c0f0c01978f860d1278))
+* **extension:** find the place Kakao Map opens in its new side panel ([f8e527d](https://github.com/NYT87/magomap/commit/f8e527d812489db59cd37734cb6e23245c597542))
+* **map:** drop stale tap answers and taps that close the menu ([7b8993e](https://github.com/NYT87/magomap/commit/7b8993e7cbb0dac017c50ea81f0d434616777e79))
+* **search:** find places anywhere, not only within 20 km of the map ([4482234](https://github.com/NYT87/magomap/commit/448223489fae1adbf2e78b4f1040f478f429c91f))
+* **search:** find places anywhere, not only within 20 km of the map ([fbefbb4](https://github.com/NYT87/magomap/commit/fbefbb40b3719916ea82d3d016c3c4d064252ba9))
+
 ## [0.1.20](https://github.com/NYT87/magomap/compare/magomap-v0.1.19...magomap-v0.1.20) (2026-12-01)
 
 
