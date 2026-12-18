@@ -27,6 +27,7 @@ import { providerFor } from "./providerChoice";
 import { SaveConfirmation } from "./SaveConfirmation";
 import { swapAdapter } from "./swapAdapter";
 import type { useMapData } from "./useMapData";
+import { useTapToOpen } from "./useTapToOpen";
 
 type Data = NonNullable<ReturnType<typeof useMapData>>;
 
@@ -84,6 +85,7 @@ export function MapView({ data }: { data: Data | null }) {
     n: number;
   } | null>(null);
   const savedCount = useRef(0);
+  useTapToOpen(adapter, press !== null);
 
   // When the map will be Leaflet, start its download now, not after config and data.
   useEffect(() => {
