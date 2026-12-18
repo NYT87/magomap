@@ -67,7 +67,8 @@ describe("place search", () => {
     expect(asked?.searchParams.get("query")).toBe("카페");
     expect(asked?.searchParams.get("x")).toBe("126.31");
     expect(asked?.searchParams.get("y")).toBe("33.46");
-    expect(asked?.searchParams.get("radius")).toBe("20000");
+    // The map's centre ranks nearby places first; it never limits the search to them.
+    expect(asked?.searchParams.has("radius")).toBe(false);
     expect(asked?.searchParams.get("sort")).toBe("accuracy");
   });
 
